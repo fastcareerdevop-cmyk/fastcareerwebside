@@ -31,11 +31,11 @@ jobs:
           npm run build
       
       - name: Deploy to Hostinger via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: 193.203.185.174
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          server-dir: /home/u515085866/domains/fast-india.com/public_html/
-          local-dir: frontend/dist/
+        run: |
+          sudo apt-get update && sudo apt-get install -y lftp
+          lftp -c "
+            set ftp:ssl-allow no;
+            open -u ${{ secrets.FTP_USERNAME }},${{ secrets.FTP_PASSWORD }} 193.203.185.174;
+            mirror -R frontend/dist/ /home/u515085866/domains/fast-india.com/public_html/ --delete;
+            bye;
+          "
