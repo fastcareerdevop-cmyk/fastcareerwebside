@@ -31,11 +31,10 @@ jobs:
           npm run build
       
       - name: Deploy to Hostinger via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        uses: trstringer/manual-ftp-deploy@latest
         with:
-          server: ftp.fast-india.com
+          server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          server-dir: /home/u515085866/domains/fast-india.com/public_html/
           local-dir: frontend/dist/
+          server-dir: /home/u515085866/domains/fast-india.com/public_html/
