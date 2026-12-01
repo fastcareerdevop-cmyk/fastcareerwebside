@@ -27,8 +27,8 @@ const contactOptions = [
 export const Contact = () => (
   <div className="w-full">
     {/* Hero Section */}
-    <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900 pt-32 sm:pt-36 pb-12 px-4 border-b border-slate-200">
-      <div className="max-w-7xl mx-auto text-center">
+    <section className="fast-page-hero bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900 px-4 border-b border-slate-200">
+      <div className="fast-container text-center">
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -48,8 +48,8 @@ export const Contact = () => (
       </div>
     </section>
 
-    <section className="bg-gray-50 px-4 py-16">
-      <div className="mx-auto max-w-7xl">
+    <section className="fast-section fast-section-muted">
+      <div className="fast-container">
         <div className="grid gap-4 sm:grid-cols-3">
           {contactOptions.map(({ label, detail, href, icon: Icon, opensInNewTab }) => (
             <a
@@ -57,7 +57,7 @@ export const Contact = () => (
               href={href}
               target={opensInNewTab ? '_blank' : undefined}
               rel={opensInNewTab ? 'noopener noreferrer' : undefined}
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="fast-surface flex items-center gap-4 p-4 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
             >
               <span className="shrink-0 rounded-xl bg-blue-50 p-3 text-blue-600">
                 <Icon className="h-5 w-5" aria-hidden="true" />

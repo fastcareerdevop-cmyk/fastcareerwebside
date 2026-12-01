@@ -28,8 +28,8 @@ const candidateHighlights = [
 
 export const CandidateSection = () => {
   return (
-    <section className="py-10 sm:py-14 bg-white overflow-hidden relative border-b border-slate-200" id="candidates">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="fast-section bg-white overflow-hidden relative border-b border-slate-200" id="candidates">
+      <div className="fast-container">
         <div className="grid lg:grid-cols-12 gap-10 items-center">
           
           {/* Left Text */}
@@ -43,7 +43,7 @@ export const CandidateSection = () => {
             <span className="text-blue-600 font-semibold tracking-wider uppercase text-xs mb-2.5 block">
               For CA Candidates (Freshers &amp; Experienced)
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 leading-tight tracking-[-0.03em]">
+            <h2 className="fast-section-title mb-4 leading-tight tracking-[-0.03em]">
               Start Your Finance Career with <br />
               <span className="text-blue-700">India’s Top Corporates</span>
             </h2>

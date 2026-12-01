@@ -34,8 +34,8 @@ export const About = () => {
     <div className="w-full bg-slate-50">
       
       {/* Hero Section - Clean Light Corporate Design */}
-      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 pt-32 pb-16 px-4 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto text-center relative z-10">
+      <section className="fast-page-hero bg-gradient-to-b from-slate-50 via-white to-slate-50 px-4 border-b border-slate-200">
+        <div className="fast-container text-center relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-4">
             <Sparkles size={15} className="text-blue-700" />
             <span>India's Largest CA Placement Company • Since 2008</span>
@@ -88,7 +88,7 @@ export const About = () => {
 
       {/* Our Story */}
       <section className="py-20 px-4 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+        <div className="fast-container grid lg:grid-cols-2 gap-16 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
               <span>Our Heritage & Journey</span>
@@ -171,7 +171,7 @@ export const About = () => {
 
       {/* Core Values */}
       <section className="py-20 px-4 bg-slate-50">
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           <div className="text-center mb-16">
             <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">Our Core Values</h2>
             <p className="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">The foundational principles that guide our daily recruitment operations and executive commitments.</p>

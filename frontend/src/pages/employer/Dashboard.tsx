@@ -130,7 +130,7 @@ export const EmployerDashboard = () => {
   return (
     <EmployerLayout>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="fast-workspace-heading mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-2">
             <Building size={14} /> Company Portal
@@ -146,7 +146,7 @@ export const EmployerDashboard = () => {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+        <div className="fast-surface flex flex-col justify-between p-5">
           <div className="flex justify-between items-start mb-3">
             <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider">Assigned Candidates</p>
             <div className="bg-indigo-50 text-indigo-600 p-2.5 rounded-xl"><Users size={20} /></div>
@@ -155,7 +155,7 @@ export const EmployerDashboard = () => {
           <p className="text-xs text-gray-400 mt-2">Shared by Fast Careers Admin</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+        <div className="fast-surface flex flex-col justify-between p-5">
           <div className="flex justify-between items-start mb-3">
             <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider">CA Final / Qualified</p>
             <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl"><GraduationCap size={20} /></div>
@@ -166,7 +166,7 @@ export const EmployerDashboard = () => {
           <p className="text-xs text-gray-400 mt-2">Qualified finance candidates</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+        <div className="fast-surface flex flex-col justify-between p-5">
           <div className="flex justify-between items-start mb-3">
             <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider">Shortlisted Candidates</p>
             <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl"><CheckCircle2 size={20} /></div>

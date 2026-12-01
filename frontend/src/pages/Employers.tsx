@@ -8,9 +8,9 @@ export const Employers = () => {
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="pt-32 sm:pt-36 pb-20 px-4 bg-gray-50 relative overflow-hidden">
+      <section className="fast-page-hero  px-4 bg-gray-50 relative overflow-hidden">
         <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-blue-100 rounded-full blur-3xl opacity-50 pointer-events-none"></div>
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -83,7 +83,7 @@ export const Employers = () => {
 
       {/* Features */}
       <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           <div className="text-center mb-16 max-w-2xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-text mb-4">Why Employers Choose FAST</h2>
             <p className="text-gray-600">Our platform is designed to minimize your time-to-hire while maximizing the quality of your candidates.</p>

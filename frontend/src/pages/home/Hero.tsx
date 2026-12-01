@@ -159,7 +159,7 @@ export const Hero = () => {
           </span>
         </motion.div>
 
-        <motion.h1
+        <motion.h2
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
@@ -169,7 +169,7 @@ export const Hero = () => {
           <span className="text-[#1d64f2]">(Experienced &amp; Freshers)</span> <br />
           From India's Largest CA <br />
           Placement Company
-        </motion.h1>
+        </motion.h2>
 
         <motion.p
           initial={{ opacity: 0, y: 15 }}
@@ -272,7 +272,7 @@ export const Hero = () => {
           </span>
         </motion.div>
 
-        <motion.h1
+        <motion.h2
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
@@ -282,7 +282,7 @@ export const Hero = () => {
           <span className="text-blue-700">Non-IT for India</span> <br />
           Finance, Accounts &amp; <br />
           Commerce Talent
-        </motion.h1>
+        </motion.h2>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -360,7 +360,7 @@ export const Hero = () => {
           </span>
         </motion.div>
 
-        <motion.h1
+        <motion.h2
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
@@ -370,7 +370,7 @@ export const Hero = () => {
           <span className="text-[#16a34a]">&amp; Placement</span> <br />
           Industrial Training <br />
           for CA Students
-        </motion.h1>
+        </motion.h2>
 
         <motion.p
           initial={{ opacity: 0, y: 15 }}
@@ -452,7 +452,7 @@ export const Hero = () => {
   return (
     <>
       <section
-        className="relative bg-gradient-to-b from-[#eaf3fd] via-[#f5f9fe] to-white pt-[108px] pb-2 sm:pt-[114px] sm:pb-3 lg:pt-[118px] lg:pb-3 border-b border-slate-200/80 overflow-hidden"
+        className="relative bg-gradient-to-b from-[#eaf3fd] via-[#f5f9fe] to-white pt-8 pb-4 sm:pt-12 sm:pb-5 border-b border-slate-200/80 overflow-hidden"
       >
         {/* Background Soft Glow — changes per slide */}
         <motion.div

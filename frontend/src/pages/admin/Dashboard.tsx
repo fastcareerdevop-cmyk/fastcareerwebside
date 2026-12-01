@@ -651,7 +651,7 @@ export const AdminDashboard = () => {
   return (
     <AdminLayout>
       {/* Top Header */}
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-5 gap-3">
+      <div className="fast-workspace-heading flex flex-col 2xl:flex-row justify-between items-start 2xl:items-center mb-5 gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
             <Users className="text-indigo-600" /> Candidates Database

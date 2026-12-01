@@ -30,8 +30,8 @@ export const TestimonialSection = () => {
   const prev = () => setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
 
   return (
-    <section className="py-10 sm:py-12 bg-slate-50 border-b border-slate-200 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="fast-section bg-slate-50 border-b border-slate-200 overflow-hidden">
+      <div className="fast-container">
         
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -44,7 +44,7 @@ export const TestimonialSection = () => {
             <Award size={16} className="text-blue-600 animate-pulse" />
             <span>Success Stories</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-[-0.03em]">
+          <h2 className="fast-section-title mb-3 tracking-[-0.03em]">
             Trusted by Recruiters &amp; Candidates
           </h2>
           <p className="text-slate-600 text-sm sm:text-base font-normal">

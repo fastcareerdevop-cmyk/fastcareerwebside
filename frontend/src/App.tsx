@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { Navbar } from './layouts/Navbar';
 import { Footer } from './layouts/Footer';
@@ -54,6 +55,7 @@ import { StudentBarcodeSheet2 } from './pages/admin/StudentBarcodeSheet2';
 function App() {
   return (
     <Router>
+      <MotionConfig reducedMotion="user">
       <Toaster
         position="top-right"
         toastOptions={{
@@ -82,10 +84,11 @@ function App() {
           },
         }}
       />
+      <a className="fast-skip-link" href="#main-content">Skip to content</a>
       <ScrollToTop />
       <div className="flex flex-col min-h-screen bg-slate-50/30">
         <Navbar />
-        <main className="flex-grow flex flex-col min-h-[calc(100vh-80px)]">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-grow flex flex-col min-h-[calc(100vh-80px)]">
           <Suspense fallback={
             <div className="flex-grow flex flex-col items-center justify-center min-h-[calc(100vh-140px)] w-full py-16 bg-white/60">
               <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-700 rounded-full animate-spin"></div>
@@ -161,6 +164,7 @@ function App() {
         </main>
         <Footer />
       </div>
+      </MotionConfig>
     </Router>
   );
 }
