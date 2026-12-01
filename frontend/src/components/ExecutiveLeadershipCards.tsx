@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Phone, Mail, Globe, Building2, MessageCircle } from 'lucide-react';
+import { Phone, Mail, Building2, MessageCircle } from 'lucide-react';
 
 interface ExecutiveLeadershipCardsProps {
   className?: string;
@@ -18,7 +18,6 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
       img: '/sarthak_jain.jpg',
       phone: '+91 92000 79000',
       email: 'sarthak@fast-india.com',
-      website: 'https://sarthakjainca.com/',
       whatsapp: '919200079000',
       dept: 'Executive Consultations',
     },
@@ -28,7 +27,6 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
       img: '/ritesh_gupta_new.jpg?v=2',
       phone: '+91 92291 13040',
       email: 'ritesh@fast-india.com',
-      website: 'https://fast-india.com',
       whatsapp: '919229113040',
       dept: 'Corporate Recruitments',
     },
@@ -82,10 +80,6 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
               <a href={`mailto:${c.email}`} className="flex items-center gap-2 hover:text-[#2563EB] transition-colors">
                 <Mail size={12} className="shrink-0 text-[#2563EB]" />
                 <span className="truncate font-medium">{c.email}</span>
-              </a>
-              <a href={c.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-[#2563EB] transition-colors">
-                <Globe size={12} className="shrink-0 text-[#2563EB]" />
-                <span className="truncate font-medium">{c.website.replace(/^https?:\/\//, '')}</span>
               </a>
             </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { Link, Globe, MessageCircle, Camera } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 
 export const Footer = () => {
   return (
@@ -13,9 +13,9 @@ export const Footer = () => {
               Since 2008, connecting exceptional professionals with organizations across finance, accounting, compliance, and specialized domains.
             </p>
             <div className="flex space-x-4">
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn" className="text-gray-400 hover:text-white transition-colors"><Link size={20} /></a>
-              <a href="https://wa.me/919229113040" target="_blank" rel="noopener noreferrer" title="WhatsApp (+91 92291 13040)" className="text-gray-400 hover:text-emerald-400 transition-colors"><MessageCircle size={20} /></a>
-              <a href="mailto:info@fastcareers.com" title="Email Us" className="text-gray-400 hover:text-white transition-colors"><Globe size={20} /></a>
+              <a href="https://wa.me/919229113040" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp FAST Careers" title="WhatsApp" className="text-gray-400 hover:text-emerald-400 transition-colors"><MessageCircle size={20} /></a>
+              <a href="mailto:contact@fast-india.com" aria-label="Email FAST Careers" title="Email" className="text-gray-400 hover:text-white transition-colors"><Mail size={20} /></a>
+              <a href="tel:+919229113040" aria-label="Call FAST Careers" title="Call" className="text-gray-400 hover:text-white transition-colors"><Phone size={20} /></a>
             </div>
           </div>
 
