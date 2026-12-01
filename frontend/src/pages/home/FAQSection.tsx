@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown, HelpCircle, MessageSquare, PhoneCall } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -43,18 +43,19 @@ const FAQS: FAQItem[] = [
 ];
 
 export const FAQSection: React.FC = () => {
+  const reduceMotion = useReducedMotion();
   const [openId, setOpenId] = useState<number | null>(1);
 
   const toggleFAQ = (id: number) => {
-    setOpenId(openId === id ? null : id);
+    setOpenId((current) => current === id ? null : id);
   };
 
   return (
-    <section className="py-10 sm:py-14 bg-white relative overflow-hidden border-b border-slate-200" id="faq">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="scroll-mt-28 border-b border-slate-200 bg-slate-50 py-14 sm:py-20" id="faq">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
@@ -83,15 +84,17 @@ export const FAQSection: React.FC = () => {
                 key={faq.id}
                 className={`bg-white rounded-xl border transition-all duration-200 overflow-hidden ${
                   isOpen
-                    ? 'border-blue-200 shadow-sm ring-1 ring-blue-100'
+                    ? 'border-blue-200 shadow-sm'
                     : 'border-slate-200 hover:border-slate-300'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleFAQ(faq.id)}
-                  className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer select-none focus:outline-none group"
+                  className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 group"
+                  id={`faq-question-${faq.id}`}
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${faq.id}`}
                 >
                   <span className="font-semibold text-sm sm:text-base text-slate-900 group-hover:text-blue-700 transition-colors">
                     {faq.question}
@@ -99,28 +102,30 @@ export const FAQSection: React.FC = () => {
 
                   <motion.div
                     animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.25 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.25 }}
                     className="flex-shrink-0 text-slate-600 p-1"
                   >
-                    <ChevronDown size={18} />
+                    <ChevronDown size={18} aria-hidden="true" />
                   </motion.div>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-slate-600 text-sm leading-relaxed border-t border-slate-100">
-                        <p className="pt-2.5">{faq.answer}</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div id={`faq-answer-${faq.id}`} role="region" aria-labelledby={`faq-question-${faq.id}`}>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-slate-600 text-sm leading-relaxed">
+                          <p>{faq.answer}</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             );
           })}
@@ -138,11 +143,9 @@ export const FAQSection: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 flex-shrink-0">
-            <Link to="/contact">
-              <button className="px-4 py-2.5 bg-white hover:bg-gray-100 text-gray-900 font-medium rounded-xl text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+            <Link to="/contact" className="px-4 py-2.5 bg-white hover:bg-gray-100 text-gray-900 font-medium rounded-xl text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
                 <PhoneCall size={14} />
                 <span>Contact Us</span>
-              </button>
             </Link>
             <a
               href="https://wa.me/918839250427"
