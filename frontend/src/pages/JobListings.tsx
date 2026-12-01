@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, MapPin, Briefcase, IndianRupee, Clock, Flame } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { mockJobs } from '../data/mockJobs';
 
-const categories = ['All', 'Finance', 'Accounting', 'Compliance', 'Tech'];
-
 export const JobListings = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchParams, setSearchParams] = useSearchParams();
-  const category = searchParams.get('category') || 'All';
-  const categoryFilter = categories.includes(category) ? category : 'All';
+  const [categoryFilter, setCategoryFilter] = useState('All');
+
+  const categories = ['All', 'Finance', 'Accounting', 'Compliance', 'Tech'];
 
   const filteredJobs = mockJobs.filter(job => {
     const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -23,7 +21,7 @@ export const JobListings = () => {
   return (
     <div className="w-full bg-gray-50 ">
       {/* Search Header */}
-      <section className="fast-page-hero bg-secondary px-4">
+      <section className="bg-secondary py-16 px-4">
         <div className="max-w-5xl mx-auto">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-8 text-center">Find Your Next Career Move</h1>
           
@@ -71,7 +69,7 @@ export const JobListings = () => {
                       name="category" 
                       className="form-radio text-primary focus:ring-primary h-4 w-4"
                       checked={categoryFilter === cat}
-                      onChange={() => setSearchParams(cat === 'All' ? {} : { category: cat }, { replace: true })}
+                      onChange={() => setCategoryFilter(cat)}
                     />
                     <span className="text-gray-700">{cat}</span>
                   </label>

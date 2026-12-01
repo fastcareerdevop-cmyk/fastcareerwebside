@@ -49,8 +49,8 @@ export const Expertise = () => {
     <div className="w-full bg-slate-50">
       
       {/* Hero Section */}
-      <section className="fast-page-hero bg-slate-900 text-white px-4 border-b border-slate-800">
-        <div className="fast-container text-center">
+      <section className="bg-slate-900 text-white pt-32 pb-20 px-4 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 text-blue-300 text-xs sm:text-sm font-semibold mb-4 border border-blue-400/30">
             <Sparkles size={15} className="text-blue-400" />
             <span>Bird's Eye Focus on Finance Domain</span>
@@ -67,7 +67,7 @@ export const Expertise = () => {
 
       {/* Expertise Grid */}
       <section className="py-20 px-4 bg-white border-b border-slate-200">
-        <div className="fast-container">
+        <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {domains.map((domain, index) => (
               <div 
@@ -127,7 +127,7 @@ export const Expertise = () => {
 
       {/* Executive Leadership Contacts */}
       <section className="py-16 px-4 bg-white border-t border-slate-200">
-        <div className="fast-container">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="text-xs font-bold text-blue-600 bg-blue-50 px-3.5 py-1 rounded-full border border-blue-200 uppercase tracking-wider">
               Direct Leadership Access

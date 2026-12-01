@@ -103,8 +103,8 @@ export const Services = () => {
     <div className="w-full bg-slate-50">
       
       {/* Hero Section */}
-      <section className="fast-page-hero bg-gradient-to-b from-slate-50 via-white to-slate-50 px-4 border-b border-slate-200">
-        <div className="fast-container text-center">
+      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 pt-32 pb-16 px-4 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-4">
             <Sparkles size={15} className="text-blue-700" />
             <span>Fast Career Consultants Private Limited</span>
@@ -121,7 +121,7 @@ export const Services = () => {
 
       {/* 3 Core Delivery Modes */}
       <section className="py-20 px-4 bg-white border-b border-slate-200">
-        <div className="fast-container">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
               3 Specialized Modes for CA Recruitment
@@ -188,7 +188,7 @@ export const Services = () => {
 
       {/* How FAST CA Campus Works (5 Steps) */}
       <section className="py-20 px-4 bg-slate-50 border-b border-slate-200">
-        <div className="fast-container">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
               How Does FAST CA CAMPUS Work?

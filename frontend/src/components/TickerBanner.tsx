@@ -10,10 +10,10 @@ export const TickerBanner: React.FC = () => {
   const tickerText = "Looking for CA-IT? Know More...!";
   const repeatCount = 8;
 
-  const renderGroup = (group: string) => (
-    <div className="flex items-center shrink-0" aria-hidden="true">
+  const renderGroup = (isDuplicate = false) => (
+    <div className="flex items-center shrink-0" aria-hidden={isDuplicate || undefined}>
       {Array.from({ length: repeatCount }).map((_, idx) => (
-        <span key={`${group}-${idx}`} className="inline-flex items-center gap-2 pr-10">
+        <span key={idx} className="inline-flex items-center gap-2 pr-10">
           <Sparkles size={13} className="text-amber-300 shrink-0" />
           {tickerText}
         </span>
@@ -27,11 +27,10 @@ export const TickerBanner: React.FC = () => {
       style={{ backgroundColor: '#02436A' }}
     >
       <div className="flex items-center h-9 pr-28 sm:pr-36">
-        <Link to="/ca-it" aria-label={tickerText}
-          className="group min-w-0 flex-1 overflow-hidden block">
-          <div className="animate-marquee group-focus-within:[animation-play-state:paused] whitespace-nowrap flex items-center text-xs sm:text-[13px] font-medium tracking-wide">
-            {renderGroup('first')}
-            {renderGroup('second')}
+        <Link to="/ca-it" className="flex-1 overflow-hidden block">
+          <div className="animate-marquee whitespace-nowrap flex items-center text-xs sm:text-[13px] font-medium tracking-wide">
+            {renderGroup(false)}
+            {renderGroup(true)}
           </div>
         </Link>
 

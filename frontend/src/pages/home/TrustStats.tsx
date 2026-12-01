@@ -80,7 +80,7 @@ const StatItem = ({
 export const TrustStats = () => {
   return (
     <section className="py-8 bg-slate-50 relative z-10 border-b border-slate-200/80 overflow-hidden">
-      <div className="fast-container">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           <StatItem 
             label="Registered CAs" 

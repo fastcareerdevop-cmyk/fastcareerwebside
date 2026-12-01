@@ -596,7 +596,7 @@ export const IndustrialTrainingPage: React.FC = () => {
   };
 
   return (
-    <div className="fast-form-shell min-h-screen pb-6 pt-28 sm:pb-10 px-2.5 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 py-6 sm:py-10 px-2.5 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
 
         {/* Breadcrumb Navigation */}

@@ -1171,7 +1171,7 @@ export const Register = () => {
   };
 
   return (
-    <div className="fast-form-shell min-h-screen flex flex-col justify-between pt-20 sm:pt-24 pb-10 px-2 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/25 to-slate-100 flex flex-col justify-between pt-20 sm:pt-24 pb-10 px-2 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto w-full pt-2 pb-6">
         <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-3.5 sm:p-9">
           
@@ -1529,7 +1529,7 @@ export const Register = () => {
                     )}
                   </div>
 
-                  {role === 'candidate' && (
+                  {role === 'candidate' ? (
                     <div id="dateOfBirth">
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Date of Birth <span className="text-red-500">*</span>
@@ -1629,10 +1629,84 @@ export const Register = () => {
                         </p>
                       )}
                     </div>
+                  ) : (
+                    /* Searchable City Location for Employer */
+                    <div className="relative" ref={cityDropdownRef}>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Current Location *
+                      </label>
+                      <div
+                        id="employerCurrentCity"
+                        onClick={() => {
+                          setCityDropdownOpen(prev => !prev);
+                          setTimeout(() => cityInputRef.current?.focus(), 100);
+                        }}
+                        className={`w-full px-3.5 py-2.5 border rounded-xl flex items-center justify-between cursor-pointer bg-white transition-all shadow-2xs ${
+                          fieldErrors.currentCity
+                            ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                            : cityDropdownOpen
+                            ? 'border-primary ring-2 ring-primary/20'
+                            : 'border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <MapPin size={16} className={currentCity ? 'text-primary shrink-0' : 'text-slate-400 shrink-0'} />
+                          <span className={`block truncate text-sm ${currentCity ? 'font-medium text-slate-900' : 'text-slate-400'}`}>
+                            {currentCity || 'Select Primary City'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 ml-1.5">
+                          {currentCity && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCurrentCity('');
+                                setCitySearchQuery('');
+                              }}
+                              className="p-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
+                              title="Clear city"
+                            >
+                              <X size={13} />
+                            </button>
+                          )}
+                          <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${cityDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
+                        </div>
+                      </div>
+                      {fieldErrors.currentCity && (
+                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
+                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
+                          <span>{fieldErrors.currentCity}</span>
+                        </p>
+                      )}
+                      <input
+                        type="text"
+                        tabIndex={-1}
+                        value={currentCity}
+                        onChange={() => {}}
+                        className="opacity-0 absolute inset-x-0 bottom-0 h-0 pointer-events-none"
+                      />
+                      {currentCity === 'Other' && (
+                        <div className="mt-2 animate-in fade-in">
+                          <input
+                            type="text"
+                            value={customCityInput}
+                            onChange={(e) => {
+                              setCustomCityInput(e.target.value);
+                              if (fieldErrors.currentCity) setFieldErrors(prev => ({ ...prev, currentCity: '' }));
+                            }}
+                            placeholder="Please enter your city name"
+                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white font-medium"
+                          />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {/* Candidate Location & LinkedIn row */}
+                {role === 'candidate' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Searchable City Location */}
                     <div className="relative" ref={cityDropdownRef}>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -1817,46 +1891,46 @@ export const Register = () => {
                       )}
                     </div>
 
-                    {role === 'candidate' && (
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label htmlFor="linkedinUrl" className="block text-xs font-semibold text-slate-700">
-                            LinkedIn Profile URL <span className="text-slate-400 font-normal">(Optional)</span>
-                          </label>
-                          <span className="text-[10.5px] text-slate-400 font-medium">e.g. linkedin.com/in/username</span>
-                        </div>
-                        <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <svg className="w-4 h-4 fill-[#0077b5]" viewBox="0 0 24 24">
-                              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                            </svg>
-                          </div>
-                          <input
-                            type="text"
-                            id="linkedinUrl"
-                            name="linkedinUrl"
-                            value={linkedinUrl}
-                            onChange={(e) => {
-                              setLinkedinUrl(e.target.value);
-                              if (fieldErrors.linkedinUrl) setFieldErrors(prev => ({ ...prev, linkedinUrl: '' }));
-                            }}
-                            placeholder="https://www.linkedin.com/in/your-profile"
-                            className={`w-full pl-10 pr-3.5 py-2.5 border rounded-xl text-sm focus:outline-none transition-all ${
-                              fieldErrors.linkedinUrl
-                                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                : 'border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary'
-                            }`}
-                          />
-                        </div>
-                        {fieldErrors.linkedinUrl && (
-                          <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
-                            <AlertCircle size={13} className="shrink-0 text-rose-600" />
-                            <span>{fieldErrors.linkedinUrl}</span>
-                          </p>
-                        )}
+                    {/* LinkedIn Profile ID / URL */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label htmlFor="linkedinUrl" className="block text-xs font-semibold text-slate-700">
+                          LinkedIn Profile URL <span className="text-slate-400 font-normal">(Optional)</span>
+                        </label>
+                        <span className="text-[10.5px] text-slate-400 font-medium">e.g. linkedin.com/in/username</span>
                       </div>
-                    )}
-                </div>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                          <svg className="w-4 h-4 fill-[#0077b5]" viewBox="0 0 24 24">
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                          </svg>
+                        </div>
+                        <input
+                          type="text"
+                          id="linkedinUrl"
+                          name="linkedinUrl"
+                          value={linkedinUrl}
+                          onChange={(e) => {
+                            setLinkedinUrl(e.target.value);
+                            if (fieldErrors.linkedinUrl) setFieldErrors(prev => ({ ...prev, linkedinUrl: '' }));
+                          }}
+                          placeholder="https://www.linkedin.com/in/your-profile"
+                          className={`w-full pl-10 pr-3.5 py-2.5 border rounded-xl text-sm focus:outline-none transition-all ${
+                            fieldErrors.linkedinUrl
+                              ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                              : 'border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary'
+                          }`}
+                        />
+                      </div>
+                      {fieldErrors.linkedinUrl && (
+                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
+                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
+                          <span>{fieldErrors.linkedinUrl}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Candidate Career Stage & Resume Upload */}
                 {role === 'candidate' && (

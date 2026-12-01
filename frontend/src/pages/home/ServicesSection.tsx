@@ -90,12 +90,12 @@ const deliveryModes = [
 
 export const ServicesSection = () => {
   return (
-    <section className="fast-section bg-slate-50 border-b border-slate-200" id="services">
-      <div className="fast-container">
+    <section className="py-10 sm:py-14 bg-slate-50 border-b border-slate-200" id="services">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-          <h2 className="fast-section-title tracking-[-0.03em] mb-3">
+          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-[-0.03em] mb-3">
             Recruitment Solutions
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">

@@ -141,7 +141,7 @@ export const JobDetails = () => {
   return (
     <div className="w-full bg-gray-50 min-h-screen pb-20 relative">
       {/* Job Header */}
-      <div className="fast-page-hero bg-secondary px-4">
+      <div className="bg-secondary pt-32 pb-16 px-4">
         <div className="max-w-4xl mx-auto text-white">
           <Link to="/jobs" className="inline-flex items-center text-gray-400 hover:text-white transition-colors mb-6">
             <ArrowLeft size={16} className="mr-2" /> Back to jobs

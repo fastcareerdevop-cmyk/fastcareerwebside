@@ -274,7 +274,7 @@ export const PlacementDriveForm = () => {
   }
 
   return (
-    <div className="fast-form-shell min-h-screen pt-32 pb-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 pt-32 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden mt-8">
         <div className="bg-primary py-6 px-8 text-white">
           <h2 className="text-3xl font-bold">CA Placement Drive Registration</h2>

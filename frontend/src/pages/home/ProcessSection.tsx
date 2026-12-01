@@ -38,8 +38,8 @@ const steps = [
 
 export const ProcessSection = () => {
   return (
-    <section className="fast-section bg-white overflow-hidden border-b border-slate-200" id="process">
-      <div className="fast-container">
+    <section className="py-10 sm:py-12 bg-white overflow-hidden border-b border-slate-200" id="process">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <motion.div 
@@ -52,7 +52,7 @@ export const ProcessSection = () => {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs sm:text-sm font-bold mb-3 hover:scale-105 transition-transform">
             <span>Workflow & Execution</span>
           </div>
-          <h2 className="fast-section-title mb-4 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
             How Does FAST CA CAMPUS Work?
           </h2>
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed font-normal">

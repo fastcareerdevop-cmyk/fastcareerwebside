@@ -20,7 +20,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
       email: 'sarthak@fast-india.com',
       whatsapp: '919200079000',
       dept: 'Executive Consultations',
-      gradient: 'from-accent-light to-accent-gradientStart',
+      gradient: 'from-sky-200 to-blue-400',
     },
     {
       name: 'Ritesh Gupta',
@@ -30,12 +30,12 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
       email: 'ritesh@fast-india.com',
       whatsapp: '919229113040',
       dept: 'Corporate Recruitments',
-      gradient: 'from-accent-light to-primary',
+      gradient: 'from-blue-400 to-violet-300',
     },
   ];
 
   return (
-    <div className={`mx-auto flex w-full flex-col items-center gap-3 md:flex-row md:items-stretch md:justify-center ${className}`}>
+    <div className={`mx-auto flex w-full flex-col items-center gap-3 md:flex-row md:items-start md:justify-center ${className}`}>
       {cards.map((c, i) => (
         <motion.div
           key={c.name}
@@ -43,7 +43,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
           whileInView={animate ? { opacity: 1, y: 0 } : undefined}
           viewport={{ once: true }}
           transition={{ duration: 0.4, delay: i * 0.07 }}
-          className="fast-surface fast-person-card flex w-full max-w-[17rem] flex-col overflow-hidden"
+          className="w-full max-w-[16rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/15 md:even:mt-6"
         >
           <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${c.gradient}`}>
             <img
@@ -54,7 +54,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
             />
           </div>
 
-          <div className="flex flex-1 flex-col px-4 py-4">
+          <div className="px-4 py-4">
             <h3 className="text-lg font-extrabold leading-tight text-slate-900">{c.name}</h3>
             <p className="mt-1 text-xs font-medium text-slate-600">{c.title}</p>
 
@@ -69,22 +69,20 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
               </a>
             </div>
 
-            <div className="mt-auto pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
-                  <Building2 size={12} className="shrink-0" aria-hidden="true" />
-                  {c.dept}
-                </span>
-                <a
-                  href={`https://wa.me/${c.whatsapp}?text=Hello`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
-                >
-                  <MessageCircle size={12} aria-hidden="true" />
-                  WhatsApp
-                </a>
-              </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
+                <Building2 size={12} className="shrink-0" aria-hidden="true" />
+                {c.dept}
+              </span>
+              <a
+                href={`https://wa.me/${c.whatsapp}?text=Hello`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
+              >
+                <MessageCircle size={12} aria-hidden="true" />
+                WhatsApp
+              </a>
             </div>
           </div>
         </motion.div>
