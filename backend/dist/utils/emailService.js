@@ -12,32 +12,41 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendCandidateSharedEmail = exports.sendPasswordResetOtp = void 0;
+exports.sendCandidateSharedEmail = exports.sendPasswordResetOtp = exports.isEmailDeliveryConfigured = void 0;
 const nodemailer_1 = __importDefault(require("nodemailer"));
-// Helper to create Nodemailer Transporter
-const createTransporter = () => {
-    const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-    const pass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
-    if (process.env.SMTP_HOST) {
-        return nodemailer_1.default.createTransport({
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: process.env.SMTP_SECURE === 'true',
-            auth: { user, pass },
-        });
+const getEmailCredentials = () => {
+    var _a, _b, _c;
+    const smtp = { user: (_a = process.env.SMTP_USER) === null || _a === void 0 ? void 0 : _a.trim(), pass: process.env.SMTP_PASS };
+    const email = { user: (_b = process.env.EMAIL_USER) === null || _b === void 0 ? void 0 : _b.trim(), pass: process.env.EMAIL_PASS };
+    if (((_c = process.env.SMTP_HOST) === null || _c === void 0 ? void 0 : _c.trim()) && smtp.user && smtp.pass)
+        return smtp;
+    if (email.user && email.pass)
+        return email;
+    return { user: smtp.user || email.user, pass: smtp.pass || email.pass };
+};
+const isEmailDeliveryConfigured = () => {
+    const { user, pass } = getEmailCredentials();
+    return Boolean(user && pass);
+};
+exports.isEmailDeliveryConfigured = isEmailDeliveryConfigured;
+const createTransporter = (user, pass) => {
+    var _a;
+    const host = (_a = process.env.SMTP_HOST) === null || _a === void 0 ? void 0 : _a.trim();
+    const auth = { user, pass };
+    const timeouts = { connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 };
+    if (host) {
+        const port = Number(process.env.SMTP_PORT) || (process.env.SMTP_SECURE === 'true' ? 465 : 587);
+        return nodemailer_1.default.createTransport(Object.assign({ host,
+            port, secure: port === 465 || process.env.SMTP_SECURE === 'true', auth }, timeouts));
     }
-    return nodemailer_1.default.createTransport({
-        service: 'gmail',
-        auth: { user, pass },
-    });
+    return nodemailer_1.default.createTransport(Object.assign({ service: 'gmail', auth }, timeouts));
 };
 const sendPasswordResetOtp = (email, otp) => __awaiter(void 0, void 0, void 0, function* () {
-    const emailUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-    const emailPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+    const { user: emailUser, pass: emailPass } = getEmailCredentials();
     if (!emailUser || !emailPass) {
         throw new Error('Email delivery is not configured.');
     }
-    yield createTransporter().sendMail({
+    const delivery = yield createTransporter(emailUser, emailPass).sendMail({
         from: `Fast Careers <${emailUser}>`,
         to: email,
         subject: 'Your Fast Careers password reset code',
@@ -51,6 +60,9 @@ const sendPasswordResetOtp = (email, otp) => __awaiter(void 0, void 0, void 0, f
       </div>
     `,
     });
+    if (delivery.accepted.length === 0) {
+        throw new Error('SMTP did not accept the password reset email.');
+    }
 });
 exports.sendPasswordResetOtp = sendPasswordResetOtp;
 /**
@@ -62,8 +74,7 @@ const sendCandidateSharedEmail = (employerEmail, employerName, companyName, cand
             console.warn('Skipping email notification: No employer email provided.');
             return;
         }
-        const emailUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-        const emailPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+        const { user: emailUser, pass: emailPass } = getEmailCredentials();
         if (!emailUser || !emailPass) {
             console.warn('EMAIL_USER/EMAIL_PASS not configured in environment. Logged email notification for HR:', {
                 to: employerEmail,
@@ -72,7 +83,7 @@ const sendCandidateSharedEmail = (employerEmail, employerName, companyName, cand
             });
             return;
         }
-        const transporter = createTransporter();
+        const transporter = createTransporter(emailUser, emailPass);
         const portalUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
         // Format candidate rows for HTML email
         const candidateRowsHtml = candidates.map((c, index) => {

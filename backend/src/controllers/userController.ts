@@ -7,7 +7,7 @@ import Application from '../models/Application';
 import bcrypt from 'bcrypt';
 import generateToken from '../utils/generateToken';
 import { createHash, randomBytes, randomInt } from 'crypto';
-import { sendPasswordResetOtp } from '../utils/emailService';
+import { isEmailDeliveryConfigured, sendPasswordResetOtp } from '../utils/emailService';
 
 const normalizePhone = (phone: string) => phone.replace(/\D/g, '');
 
@@ -1715,60 +1715,64 @@ export const requestPasswordResetOtp = async (req: Request, res: Response) => {
     return;
   }
 
+  if (!isEmailDeliveryConfigured()) {
+    console.warn('Password reset SMTP credentials are missing.');
+    res.status(503).json({ message: 'Password reset email is temporarily unavailable. Please try again later.' });
+    return;
+  }
+
   const genericResponse = {
-    message: 'If an account exists for this email, a verification code has been sent.',
+    message: 'If this email is registered, check your inbox and spam folder for a verification code.',
   };
 
   try {
-    const user: any = await findUserByEmail(email);
+    const user = await findUserByEmail(email);
     if (!user) {
       res.json(genericResponse);
       return;
     }
 
     const now = new Date();
-    if (user.passwordResetOtpSentAt && now.getTime() - user.passwordResetOtpSentAt.getTime() < 60_000) {
+    const retryCutoff = new Date(now.getTime() - 60_000);
+    if (user.passwordResetOtpSentAt && user.passwordResetOtpSentAt > retryCutoff) {
       res.json(genericResponse);
       return;
     }
 
     const otp = randomInt(0, 10_000).toString().padStart(4, '0');
     const otpHash = await bcrypt.hash(otp, 10);
-    const otpExpires = new Date(now.getTime() + 10 * 60_000);
+    const otpState = {
+      passwordResetOtpHash: otpHash,
+      passwordResetOtpExpires: new Date(now.getTime() + 10 * 60_000),
+      passwordResetOtpSentAt: now,
+      passwordResetOtpAttempts: 0,
+      passwordResetTokenHash: null,
+      passwordResetTokenExpires: null,
+    };
 
-    if (prisma && (user as any).id) {
-      await prisma.user.update({
-        where: { id: (user as any).id },
-        data: {
-          passwordResetOtpHash: otpHash,
-          passwordResetOtpExpires: otpExpires,
-          passwordResetOtpSentAt: now,
-          passwordResetOtpAttempts: 0,
-          passwordResetTokenHash: null,
-          passwordResetTokenExpires: null,
+    const cooldown = [{ passwordResetOtpSentAt: null }, { passwordResetOtpSentAt: { lte: retryCutoff } }];
+    const reserved = 'save' in user
+      ? (await User.updateOne({
+          _id: user._id,
+          $or: [{ passwordResetOtpSentAt: null }, { passwordResetOtpSentAt: { $lte: retryCutoff } }],
+        }, { $set: otpState })).modifiedCount
+      : (await prisma!.user.updateMany({ where: { id: user.id, OR: cooldown }, data: otpState })).count;
+
+    if (reserved) {
+      try {
+        await sendPasswordResetOtp(user.email, otp);
+      } catch (error: unknown) {
+        const code = (error as { code?: string } | undefined)?.code;
+        console.warn('Password reset SMTP delivery failed:', code || 'SMTP_ERROR');
+
+        // Only clear the attempted code. A later request may already have issued a new one.
+        const clearOtp = { passwordResetOtpHash: null, passwordResetOtpExpires: null, passwordResetOtpSentAt: null };
+        if ('save' in user) {
+          await User.updateOne({ _id: user._id, passwordResetOtpHash: otpHash }, { $set: clearOtp });
+        } else {
+          await prisma!.user.updateMany({ where: { id: user.id, passwordResetOtpHash: otpHash }, data: clearOtp });
         }
-      });
-    } else if (typeof (user as any).save === 'function') {
-      user.passwordResetOtpHash = otpHash;
-      user.passwordResetOtpExpires = otpExpires;
-      user.passwordResetOtpSentAt = now;
-      user.passwordResetOtpAttempts = 0;
-      user.passwordResetTokenHash = undefined;
-      user.passwordResetTokenExpires = undefined;
-      await user.save();
-    }
-
-    try {
-      await sendPasswordResetOtp(user.email, otp);
-    } catch (error: any) {
-      console.warn('Unable to send password reset email via SMTP (not configured or network issue):', error?.message || error);
-      console.log(`[PASSWORD RESET OTP] Generated for ${user.email}: ${otp}`);
-      res.json({
-        message: 'If an account exists for this email, a verification code has been sent.',
-        debugOtp: otp,
-        notice: 'Email service not configured yet. Configure EMAIL_USER and EMAIL_PASS in Hostinger.'
-      });
-      return;
+      }
     }
 
     res.json(genericResponse);
@@ -1803,7 +1807,7 @@ export const verifyPasswordResetOtp = async (req: Request, res: Response) => {
 
     if (!(await bcrypt.compare(otp, user.passwordResetOtpHash))) {
       const newAttempts = (user.passwordResetOtpAttempts || 0) + 1;
-      if (prisma && (user as any).id) {
+      if (prisma && typeof user.save !== 'function' && user.id) {
         await prisma.user.update({
           where: { id: (user as any).id },
           data: { passwordResetOtpAttempts: newAttempts }
@@ -1824,7 +1828,7 @@ export const verifyPasswordResetOtp = async (req: Request, res: Response) => {
     const tokenHash = createHash('sha256').update(resetToken).digest('hex');
     const tokenExpires = new Date(now.getTime() + 10 * 60_000);
 
-    if (prisma && (user as any).id) {
+    if (prisma && typeof user.save !== 'function' && user.id) {
       await prisma.user.update({
         where: { id: (user as any).id },
         data: {
@@ -1876,7 +1880,7 @@ export const resetPassword = async (req: Request, res: Response) => {
       return;
     }
 
-    if (prisma && (user as any).id) {
+    if (prisma && typeof user.save !== 'function' && user.id) {
       const hashedPassword = await bcrypt.hash(password, 10);
       await prisma.user.update({
         where: { id: (user as any).id },

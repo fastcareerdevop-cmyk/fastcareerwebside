@@ -111,15 +111,11 @@ export const Login = () => {
     setIsResetLoading(true);
     setResetError('');
     try {
-      const response: any = await authService.requestPasswordResetOtp(trimmedEmail);
+      const response = await authService.requestPasswordResetOtp(trimmedEmail);
       setForgotEmail(trimmedEmail);
       setForgotStep('otp');
-      if (response?.debugOtp) {
-        setResetOtp(response.debugOtp);
-        setResetNotice(`Verification code: ${response.debugOtp}`);
-      } else {
-        setResetNotice(response.message);
-      }
+      setResetOtp('');
+      setResetNotice(response.message);
     } catch (error) {
       const message = isAxiosError<{ message?: string }>(error)
         ? error.response?.data?.message
