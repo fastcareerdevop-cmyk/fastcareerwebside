@@ -105,3 +105,42 @@ body:has(.fast-scroll-stack) {
     position: sticky;
   }
 }
+
+.fast-review-row {
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.fast-review-track { animation-duration: 36s; }
+
+.fast-review-group {
+  display: flex;
+  flex: none;
+  gap: 1.25rem;
+  padding: .2rem 1.25rem .25rem 0;
+}
+
+.fast-review-card { width: clamp(17rem, 32vw, 28rem); }
+
+.fast-review-carousel[data-paused="true"] .fast-review-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .fast-review-carousel:hover .fast-review-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fast-review-row { mask-image: none; }
+  .fast-review-track { width: 100%; animation: none; }
+  .fast-review-group {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    padding: .25rem 1rem;
+  }
+  .fast-review-card { width: auto; }
+  .fast-review-repeat, .fast-review-controls { display: none; }
+}
