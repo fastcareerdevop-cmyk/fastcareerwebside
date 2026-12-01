@@ -110,7 +110,13 @@ body:has(.fast-scroll-stack) {
   mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
 
-.fast-review-track { animation-duration: 36s; }
+.fast-review-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.fast-review-track-reverse { animation-direction: reverse; }
 
 .fast-review-group {
   display: flex;
@@ -123,12 +129,6 @@ body:has(.fast-scroll-stack) {
 
 .fast-review-carousel[data-paused="true"] .fast-review-track {
   animation-play-state: paused;
-}
-
-@media (hover: hover) {
-  .fast-review-carousel:hover .fast-review-track {
-    animation-play-state: paused;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
