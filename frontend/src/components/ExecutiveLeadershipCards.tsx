@@ -33,7 +33,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
   ];
 
   return (
-    <div className={`mx-auto grid w-full grid-cols-1 justify-items-center gap-4 md:grid-cols-2 ${className}`}>
+    <div className={`mx-auto flex w-full flex-col items-center gap-2 md:flex-row md:items-stretch md:justify-center md:gap-0 ${className}`}>
       {cards.map((c, i) => (
         <motion.div
           key={i}
