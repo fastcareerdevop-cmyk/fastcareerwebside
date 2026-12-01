@@ -40,7 +40,8 @@ export const Login = () => {
 
   useEffect(() => {
     if (!user) return;
-    const destination = user.role === 'candidate' ? '/candidate/dashboard'
+    const destination = user.role === 'candidate'
+      ? (user.isReturningCandidate ? '/candidate/openings' : '/candidate/dashboard')
       : user.role === 'employer' ? '/employer/dashboard'
       : user.role === 'admin' || user.role === 'employee' ? '/admin/dashboard'
       : '/';
