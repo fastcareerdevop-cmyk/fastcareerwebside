@@ -2,16 +2,14 @@
 
 ## Deployment
 
-Configure the existing Hostinger Node.js deployment to watch the `main` branch
-with the repository root as its working directory.
+Configure the existing Hostinger Express app to deploy from the repository
+root on the `main` branch. Select npm and use `index.js` as the entry file.
+Enable automatic deployment for GitHub pushes to `main`.
 
-- Build command: `bash build.sh`
-- Start command: `npm start --prefix backend`
-- Entry file (if required): `backend/dist/server.js`
-
-The build compiles the Express backend and builds Vite from the same commit.
-Express serves the resulting frontend from `backend/public`. With auto-deploy
-enabled, pushes and merges to `main` deploy source changes for both apps.
+The root npm install runs `bash build.sh` through `postinstall`. It compiles
+the Express backend and builds Vite from the same commit. The entry file
+starts Express with the backend working directory, and Express serves the
+frontend from `backend/public`.
 
 Check the deployment log for `Build complete!`, then verify
 `https://fast-india.com/contact` and `https://fast-india.com/api/health`.
