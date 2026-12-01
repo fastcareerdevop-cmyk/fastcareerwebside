@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Navbar } from './layouts/Navbar';
 import { Footer } from './layouts/Footer';
@@ -93,7 +93,10 @@ function App() {
             </div>
           }>
               <Routes>
-            <Route path="/" element={<Home />} />
+            <Route element={<><Home /><Outlet /></>}>
+              <Route path="/" element={null} />
+              <Route path="/login" element={<Login />} />
+            </Route>
             <Route path="/index.html" element={<Navigate to="/" replace />} />
             <Route path="/about" element={<About />} />
             <Route path="/ca-campus" element={<OurTeam />} />
@@ -105,7 +108,6 @@ function App() {
             <Route path="/jobs" element={<JobListings />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/jobs/:id" element={<JobDetails />} />
-            <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/placement-drive" element={<PlacementDriveForm />} />
             <Route path="/industrial-training" element={<IndustrialTrainingPage />} />

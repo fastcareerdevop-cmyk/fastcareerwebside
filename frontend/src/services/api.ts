@@ -40,7 +40,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isLoginRequest = error.config?.method === 'post' && error.config?.url === '/users/login';
+    if (error.response?.status === 401 && !isLoginRequest) {
       console.warn('Received 401 Unauthorized. Clearing stale authentication tokens.');
       localStorage.removeItem('token');
       localStorage.removeItem('user');

@@ -1,9 +1,9 @@
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { KeyRound, Loader2, X } from 'lucide-react';
+import { KeyRound, X } from 'lucide-react';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { login, reset } from '../../store/authSlice';
@@ -28,47 +28,31 @@ export const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
 
-  const { user, isLoading, isError, isSuccess, message } = useSelector(
-    (state: RootState) => state.auth
-  );
+  const { user, isLoading } = useSelector((state: RootState) => state.auth);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    // Clear any stale auth messages on mount and unmount
-    dispatch(reset());
-    setFormError('');
-    return () => {
-      dispatch(reset());
-    };
-  }, [dispatch]);
+    const dialog = dialogRef.current;
+    if (!dialog || user) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [user]);
 
   useEffect(() => {
-    if (isError && message) {
-      // Do not display leftover registration errors on the login page
-      if (!message.toLowerCase().includes('already registered')) {
-        setFormError(message);
-        toast.error(message, { duration: 6000 });
-      }
-    }
-
-    if (isSuccess || user) {
-      if (user?.role === 'candidate') {
-        navigate('/candidate/dashboard');
-      } else if (user?.role === 'employer') {
-        navigate('/employer/dashboard');
-      } else if (user?.role === 'admin' || user?.role === 'employee') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/');
-      }
-    }
-
+    if (!user) return;
+    const destination = user.role === 'candidate' ? '/candidate/dashboard'
+      : user.role === 'employer' ? '/employer/dashboard'
+      : user.role === 'admin' || user.role === 'employee' ? '/admin/dashboard'
+      : '/';
     dispatch(reset());
-  }, [user, isError, isSuccess, message, navigate, dispatch]);
+    navigate(destination, { replace: true });
+  }, [user, navigate, dispatch]);
 
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setFormError('');
     const newErrors: { [key: string]: string } = {};
 
@@ -93,7 +77,6 @@ export const Login = () => {
     if (login.rejected.match(resultAction)) {
       const err = (resultAction.payload as string) || 'Invalid email or password';
       setFormError(err);
-      toast.error(err, { duration: 6000 });
     }
   };
 
@@ -200,20 +183,36 @@ export const Login = () => {
     }
   };
 
-  if (user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex items-center gap-2.5 text-slate-600 font-semibold text-sm">
-          <Loader2 className="animate-spin text-blue-600" size={20} />
-          <span>Opening your dashboard...</span>
-        </div>
-      </div>
-    );
-  }
+  const closeLogin = () => {
+    if (!isLoading && !isResetLoading) navigate('/', { replace: true });
+  };
+
+  if (user) return null;
 
   return (
-    <div className="flex min-h-[75vh] w-full items-center justify-center bg-slate-50 px-4 pb-12 pt-32">
-      <section aria-labelledby="login-title" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={forgotOpen ? 'forgot-password-title' : 'login-title'}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (isResetLoading) return;
+        if (forgotOpen) closeForgotPassword();
+        else closeLogin();
+      }}
+      onClick={(event) => { if (event.currentTarget === event.target) closeLogin(); }}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50"
+    >
+      <button
+        type="button"
+        aria-label="Close login"
+        disabled={isLoading || isResetLoading}
+        onClick={closeLogin}
+        className="absolute right-3 top-3 rounded-full p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+      {!forgotOpen ? (
+      <section className="p-6 sm:p-8">
         <h1 id="login-title" className="mb-6 text-center text-2xl font-bold text-slate-900">Log in</h1>
         <form onSubmit={handleSubmit} noValidate>
           {formError && (
@@ -225,6 +224,7 @@ export const Login = () => {
             name="email"
             type="email"
             autoComplete="username"
+            autoFocus
             value={email}
             error={fieldErrors.email}
             onChange={(event) => setEmail(event.target.value)}
@@ -241,7 +241,7 @@ export const Login = () => {
             onChange={(event) => setPassword(event.target.value)}
             required
           />
-          <Button type="submit" variant="secondary" isLoading={isLoading} className="min-h-11 w-full">
+          <Button type="submit" variant="secondary" isLoading={isLoading} disabled={isLoading} className="min-h-11 w-full">
             {isLoading ? 'Signing in…' : 'Log in'}
           </Button>
         </form>
@@ -250,21 +250,10 @@ export const Login = () => {
         </button>
       </section>
 
-      {forgotOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeForgotPassword();
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="forgot-password-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      ) : (
+          <section className="p-6 sm:p-8">
             <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
+              <div className="pr-7">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                   <KeyRound size={20} />
                 </div>
@@ -279,14 +268,6 @@ export const Login = () => {
                   {forgotStep === 'password' && 'Choose a new password for your account.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={closeForgotPassword}
-                aria-label="Close password reset"
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X size={18} />
-              </button>
             </div>
 
             {resetNotice && (
@@ -419,9 +400,11 @@ export const Login = () => {
                 </button>
               </form>
             )}
+            <button type="button" onClick={closeForgotPassword} disabled={isResetLoading} className="mt-4 text-xs font-semibold text-blue-700 hover:underline">
+              Back to log in
+            </button>
           </section>
-        </div>
       )}
-    </div>
+    </dialog>
   );
 };
