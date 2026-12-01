@@ -13,60 +13,30 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.seedAdmin = void 0;
+const bcrypt_1 = __importDefault(require("bcrypt"));
 const mongoose_1 = __importDefault(require("mongoose"));
 const User_1 = __importDefault(require("../models/User"));
 const prisma_1 = __importDefault(require("../config/prisma"));
 const seedAdmin = () => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const email = (_a = process.env.ADMIN_SEED_EMAIL) === null || _a === void 0 ? void 0 : _a.trim().toLowerCase();
+    const password = process.env.ADMIN_SEED_PASSWORD;
+    if (!email || !password)
+        return;
+    const profile = { firstName: 'System', lastName: 'Admin', email, role: 'admin', profileCompleted: true };
     try {
-        const adminEmail = 'admin@fastcareers.in';
-        // 1. Seed into PostgreSQL if Prisma is available
         if (prisma_1.default) {
-            try {
-                const pgAdmin = yield prisma_1.default.user.findUnique({ where: { email: adminEmail } });
-                if (!pgAdmin) {
-                    yield prisma_1.default.user.create({
-                        data: {
-                            firstName: 'System',
-                            lastName: 'Admin',
-                            email: adminEmail,
-                            password: '$2b$10$defaultHashPlaceholderForSafety1234567890',
-                            role: 'admin',
-                            profileCompleted: true
-                        }
-                    });
-                    console.log('[PostgreSQL] Admin user verified.');
-                }
-            }
-            catch (pgErr) {
-                console.warn('[PostgreSQL Admin Seed Note]:', pgErr.message);
+            const existing = yield prisma_1.default.user.findUnique({ where: { email } });
+            if (!existing) {
+                yield prisma_1.default.user.create({ data: Object.assign(Object.assign({}, profile), { password: yield bcrypt_1.default.hash(password, 10) }) });
             }
         }
-        // 2. Only seed MongoDB if MongoDB connection is active
-        if (mongoose_1.default.connection.readyState === 1) {
-            const adminUser = yield User_1.default.findOne({ email: adminEmail });
-            // Ensure actual admin exists
-            if (adminUser) {
-                adminUser.password = 'Admin@123';
-                yield adminUser.save();
-            }
-            else {
-                yield User_1.default.create({
-                    firstName: 'System',
-                    lastName: 'Admin',
-                    email: adminEmail,
-                    password: 'Admin@123',
-                    role: 'admin',
-                    profileCompleted: true
-                });
-            }
-            // DEMOTE all fake admins
-            const allowedAdmins = ['admin@fastcareers.in', 'divyayadav141203@gmail.com', 'divyanshyadav10270@gmail.com'];
-            yield User_1.default.updateMany({ role: 'admin', email: { $nin: allowedAdmins } }, { $set: { role: 'employer' } });
-            console.log('MongoDB Admin seed & cleanup ran successfully.');
+        else if (mongoose_1.default.connection.readyState === 1 && !(yield User_1.default.exists({ email }))) {
+            yield User_1.default.create(Object.assign(Object.assign({}, profile), { password }));
         }
     }
     catch (error) {
-        console.error('Error seeding admin:', error);
+        console.error('Unable to provision the configured administrator:', error);
     }
 });
 exports.seedAdmin = seedAdmin;

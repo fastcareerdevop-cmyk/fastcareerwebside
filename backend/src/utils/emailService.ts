@@ -32,6 +32,20 @@ const createTransporter = (user: string | undefined, pass: string | undefined) =
   return nodemailer.createTransport({ service: 'gmail', auth, ...timeouts });
 };
 
+let smtpVerifiedUntil = 0;
+let smtpVerification: Promise<void> | undefined;
+
+export const verifyPasswordResetMailTransport = async () => {
+  if (Date.now() < smtpVerifiedUntil) return;
+  const { user, pass } = getEmailCredentials();
+  smtpVerification ??= createTransporter(user, pass).verify().then(() => {
+    smtpVerifiedUntil = Date.now() + 60_000;
+  }).finally(() => {
+    smtpVerification = undefined;
+  });
+  await smtpVerification;
+};
+
 export const sendPasswordResetOtp = async (email: string, otp: string) => {
   const { user: emailUser, pass: emailPass } = getEmailCredentials();
   if (!emailUser || !emailPass) {
@@ -54,6 +68,7 @@ export const sendPasswordResetOtp = async (email: string, otp: string) => {
   });
 
   if (delivery.accepted.length === 0) {
+    smtpVerifiedUntil = 0;
     throw new Error('SMTP did not accept the password reset email.');
   }
 };
