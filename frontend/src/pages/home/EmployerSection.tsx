@@ -29,8 +29,8 @@ const corporateReasons = [
 
 export const EmployerSection = () => {
   return (
-    <section className="py-10 sm:py-14 bg-white border-b border-slate-200 relative overflow-hidden" id="employers">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="fast-section bg-white border-b border-slate-200 relative overflow-hidden" id="employers">
+      <div className="fast-container relative z-10">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
           {/* Left: 3 Reasons Cards */}
@@ -81,7 +81,7 @@ export const EmployerSection = () => {
               <span>Are You a Corporate?</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 leading-tight tracking-[-0.03em]">
+            <h2 className="fast-section-title mb-4 leading-tight tracking-[-0.03em]">
               Why <span className="text-blue-700">FAST Careers?</span>
             </h2>
 

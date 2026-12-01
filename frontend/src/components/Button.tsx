@@ -14,9 +14,10 @@ export const Button: React.FC<ButtonProps> = ({
   isLoading, 
   className = '', 
   icon,
+  disabled,
   ...props 
 }) => {
-  const baseStyle = "inline-flex items-center justify-center font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2";
+  const baseStyle = "inline-flex items-center justify-center font-semibold rounded-[.625rem] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2";
   
   const variants = {
     primary: "bg-primary text-white hover:bg-primary-hover focus:ring-primary",
@@ -34,7 +35,8 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button 
       className={`${baseStyle} ${variants[variant]} ${sizes[size]} ${isLoading ? 'opacity-70 cursor-not-allowed' : ''} ${className}`}
-      disabled={isLoading || props.disabled}
+      disabled={isLoading || disabled}
+      aria-busy={isLoading || undefined}
       {...props}
     >
       {isLoading ? (

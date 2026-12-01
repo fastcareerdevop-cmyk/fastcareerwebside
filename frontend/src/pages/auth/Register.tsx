@@ -1171,7 +1171,7 @@ export const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/25 to-slate-100 flex flex-col justify-between pt-20 sm:pt-24 pb-10 px-2 sm:px-6 lg:px-8">
+    <div className="fast-form-shell min-h-screen flex flex-col justify-between pt-20 sm:pt-24 pb-10 px-2 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto w-full pt-2 pb-6">
         <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-3.5 sm:p-9">
           

@@ -452,7 +452,7 @@ export const CandidateDashboard = () => {
     <CandidateLayout>
       <div className="max-w-5xl mx-auto w-full pb-32">
         
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8 mt-4">
+        <div className="fast-surface p-5 sm:p-6 mb-6">
           <div className="flex justify-between items-center mb-2">
             <h3 className="text-lg font-bold text-gray-900">Profile Completion</h3>
             <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>

@@ -50,7 +50,7 @@ export const FAQSection: React.FC = () => {
   };
 
   return (
-    <section className="py-10 sm:py-14 bg-white relative overflow-hidden border-b border-slate-200" id="faq">
+    <section className="fast-section bg-white relative overflow-hidden border-b border-slate-200" id="faq">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
         <motion.div
@@ -65,7 +65,7 @@ export const FAQSection: React.FC = () => {
             <span>FAQs</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-[-0.03em] mb-3">
+          <h2 className="fast-section-title tracking-[-0.03em] mb-3">
             Frequently Asked Questions
           </h2>
 

@@ -3,6 +3,7 @@ import { Building, Users, FileText, Settings, Briefcase, BarChart2, Database, Cl
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
+import { WorkspaceNavigation } from './WorkspaceNavigation';
 
 interface EmployerLayoutProps {
   children: React.ReactNode;
@@ -25,11 +26,11 @@ export const EmployerLayout = ({ children }: EmployerLayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row pt-20">
+    <div className="fast-workspace min-h-screen flex flex-col pt-28 lg:flex-row">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-white border-r border-gray-200 shrink-0 h-auto md:min-h-[calc(100vh-64px)]">
-        <div className="p-6">
-          <div className="flex items-center gap-4 mb-8">
+      <aside className="fast-workspace-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-gray-200 shrink-0 h-auto lg:min-h-[calc(100vh-112px)]">
+        <div className="p-4 lg:p-5">
+          <div className="flex items-center gap-4 mb-4">
             <div className="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
               <Building size={24} />
             </div>
@@ -43,18 +44,18 @@ export const EmployerLayout = ({ children }: EmployerLayoutProps) => {
             </div>
           </div>
 
-          <nav className="space-y-1">
-            <Link to="/employer/dashboard" className={getLinkClass('/employer/dashboard')}>
+          <WorkspaceNavigation label="Employer workspace" key={location.pathname}>
+            <Link to="/employer/dashboard" className={getLinkClass('/employer/dashboard')} aria-current={isActive('/employer/dashboard') ? 'page' : undefined}>
               <Users size={18} /> Candidate Profiles
             </Link>
-          </nav>
+          </WorkspaceNavigation>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 md:p-8">
+      <div className="fast-workspace-main flex-1 p-4 sm:p-6 xl:p-8">
         {children}
-      </main>
+      </div>
     </div>
   );
 };

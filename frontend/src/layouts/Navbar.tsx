@@ -180,8 +180,8 @@ export const Navbar = () => {
     <header
       ref={headerRef}
       onMouseLeave={() => setActiveDropdown(null)}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 bg-white border-b border-slate-200/90 ${
-        isScrolled ? 'shadow-sm' : ''
+      className={`fixed top-0 left-0 right-0 z-50 transition-shadow duration-200 bg-white border-b border-slate-200/90 ${
+        isScrolled ? 'shadow-md' : 'shadow-sm'
       }`}
     >
       <TickerBanner />
@@ -201,7 +201,7 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Links with FAST.edu.in / Revolut Pill + Mega Menu */}
-          <nav className="hidden lg:flex items-center space-x-1.5">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {navItems.map((link) => {
               const isRouteActive =
                 location.pathname === link.path || (link.path !== '/' && location.pathname.startsWith(link.path));
@@ -214,8 +214,9 @@ export const Navbar = () => {
                   <Link
                     key={link.name}
                     to={link.path}
+                    aria-current={isRouteActive ? 'page' : undefined}
                     onMouseEnter={() => setActiveDropdown(null)}
-                    className={`px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
+                    className={`px-2.5 xl:px-4 py-1.5 rounded-full text-sm xl:text-base font-medium transition-all ${
                       isHighlighted
                         ? 'bg-[#191C1F] text-white'
                         : 'text-[#111827] hover:bg-slate-100'
@@ -230,9 +231,10 @@ export const Navbar = () => {
                 <button
                   key={link.name}
                   type="button"
+                  aria-expanded={isMenuOpen}
                   onMouseEnter={() => setActiveDropdown(link.name)}
                   onClick={() => setActiveDropdown(isMenuOpen ? null : link.name)}
-                  className={`px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 xl:px-4 py-1.5 rounded-full text-sm xl:text-base font-medium transition-all cursor-pointer ${
                     isHighlighted
                       ? 'bg-[#191C1F] text-white'
                       : 'text-[#111827] hover:bg-slate-100'
@@ -298,6 +300,8 @@ export const Navbar = () => {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="text-slate-800 p-1.5 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer"
               aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? 'mobile-site-navigation' : undefined}
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -375,7 +379,7 @@ export const Navbar = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200 shadow-xl absolute w-full left-0 top-full flex flex-col px-5 py-5 space-y-2 z-50 max-h-[80vh] overflow-y-auto">
+        <div id="mobile-site-navigation" className="lg:hidden bg-white border-t border-slate-200 shadow-xl absolute w-full left-0 top-full flex flex-col px-5 py-5 space-y-2 z-50 max-h-[80vh] overflow-y-auto">
           {navItems.map((link) => {
             const isExpanded = expandedMobileItem === link.name;
             const hasMenu = Boolean(link.columns && link.columns.length > 0);

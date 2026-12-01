@@ -122,8 +122,8 @@ export const PlacementResults = () => {
       </AnimatePresence>
 
       {/* Hero Header Section */}
-      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 pt-32 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto text-center">
+      <section className="fast-page-hero bg-gradient-to-b from-slate-50 via-white to-slate-50 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+        <div className="fast-container text-center">
           
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-extrabold mb-4 shadow-xs">
             <Sparkles size={16} className="text-blue-700" />
@@ -265,7 +265,7 @@ export const PlacementResults = () => {
 
       {/* 6-Attempt Pass-Out Trend Analysis Chart (Slide 2 Exact PPT Graphic) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200" id="chart-analysis">
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-800 text-xs font-extrabold border border-rose-200 mb-2">
@@ -551,7 +551,7 @@ export const PlacementResults = () => {
 
       {/* FAST CA Virtual Campus – Starts Jan 2027 (Slide 11 Graphics) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           
           <div className="text-center max-w-3xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-3">
@@ -638,7 +638,7 @@ export const PlacementResults = () => {
 
       {/* Physical Campus Schedule: Delhi & Mumbai (Slide 12 Monument Cards) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto">
+        <div className="fast-container">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-3">
