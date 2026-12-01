@@ -43,7 +43,7 @@ export const TestimonialSection = () => {
             aria-hidden={rowIndex > 0 || undefined}
             className={`fast-review-row overflow-hidden ${rowIndex > 0 ? 'fast-review-repeat' : ''}`}
           >
-            <div className={`fast-review-track ${rowIndex === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`}>
+            <div className={`fast-review-track ${rowIndex > 0 ? 'fast-review-track-reverse' : ''}`}>
               {[0, 1].map((copy) => (
                 <div key={copy} aria-hidden={copy > 0 || undefined} className={`fast-review-group ${copy > 0 ? 'fast-review-repeat' : ''}`}>
                   {reviews.map(({ name, designation, initials, quote }) => (
