@@ -167,12 +167,12 @@ export const ServicesSection = () => {
           </motion.div>
 
           {/* Delivery Mode Cards */}
-          <div className="fast-delivery-stack mx-auto max-w-5xl space-y-5 pb-12">
+          <div className="fast-scroll-stack mx-auto max-w-5xl space-y-5 pb-12">
             {deliveryModes.map((mode, index) => (
-              <motion.div
+              <div
                 key={mode.modeNumber}
                 style={{ top: 116 + index * 16, zIndex: index + 1 }}
-                className="fast-delivery-card rounded-2xl border border-slate-200 bg-white p-6 shadow-lg transition-colors hover:border-blue-400 sm:p-7"
+                className="fast-scroll-card rounded-2xl border border-slate-200 bg-white p-6 shadow-lg transition-colors hover:border-blue-400 sm:p-7"
               >
                 <div className="grid md:grid-cols-12 gap-6 items-center">
                   <div className="md:col-span-7">
@@ -227,7 +227,7 @@ export const ServicesSection = () => {
                     </Link>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

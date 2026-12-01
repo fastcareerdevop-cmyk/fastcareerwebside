@@ -35,10 +35,10 @@ export const Home = () => {
       <CampusVenuesSection />
       <ProcessSection />
 
-      {/* 9. Image 6: Testimonials, FAQ & Leadership CTA */}
+      {/* Testimonials, leadership, campus gallery and FAQ */}
       <TestimonialSection />
-      <FAQSection />
       <CTASection />
+      <FAQSection />
     </div>
   );
 };

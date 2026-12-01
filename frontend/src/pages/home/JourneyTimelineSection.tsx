@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Globe, CheckCircle2, ArrowRight, Building, Award, Users, Sparkles } from 'lucide-react';
+import { MapPin, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface Milestone {
   year: string;
@@ -52,8 +51,6 @@ const milestones: Milestone[] = [
 ];
 
 export const JourneyTimelineSection = () => {
-  const [activeYear, setActiveYear] = useState('2020+');
-
   return (
     <section className="py-10 sm:py-12 bg-white border-b border-slate-200" id="journey">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,17 +76,13 @@ export const JourneyTimelineSection = () => {
         </motion.div>
 
         {/* Stacking Wide Horizontal Cards on Scroll */}
-        <div className="space-y-6 max-w-5xl mx-auto pb-12 relative">
+        <div className="fast-scroll-stack mx-auto max-w-5xl space-y-6 pb-12">
           {milestones.map((item, index) => {
             return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-20px" }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                style={{ top: `calc(90px + ${index * 16}px)` }}
-                className="sticky bg-white rounded-3xl p-6 sm:p-8 md:p-9 border-2 border-slate-200/90 shadow-xl hover:shadow-2xl hover:border-blue-400 transition-all duration-200 group cursor-pointer"
+              <div
+                key={item.year}
+                style={{ top: 116 + index * 16, zIndex: index + 1 }}
+                className="fast-scroll-card bg-white rounded-3xl p-6 sm:p-8 md:p-9 border-2 border-slate-200/90 shadow-xl hover:shadow-2xl hover:border-blue-400 transition-[border-color,box-shadow] duration-200 group"
               >
                 <div className="grid md:grid-cols-12 gap-6 md:gap-8 items-center">
                   
@@ -135,7 +128,7 @@ export const JourneyTimelineSection = () => {
                   </div>
 
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
