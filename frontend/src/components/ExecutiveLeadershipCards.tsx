@@ -35,7 +35,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
   ];
 
   return (
-    <div className={`mx-auto flex w-full flex-col items-center gap-3 md:flex-row md:items-start md:justify-center ${className}`}>
+    <div className={`mx-auto grid w-full auto-rows-fr grid-cols-[minmax(0,16rem)] justify-center gap-4 md:grid-cols-[repeat(2,minmax(0,16rem))] md:gap-5 ${className}`}>
       {cards.map((c, i) => (
         <motion.div
           key={c.name}
@@ -43,7 +43,7 @@ export const ExecutiveLeadershipCards: React.FC<ExecutiveLeadershipCardsProps> =
           whileInView={animate ? { opacity: 1, y: 0 } : undefined}
           viewport={{ once: true }}
           transition={{ duration: 0.4, delay: i * 0.07 }}
-          className="w-full max-w-[16rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/15 md:even:mt-6"
+          className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/15"
         >
           <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${c.gradient}`}>
             <img
