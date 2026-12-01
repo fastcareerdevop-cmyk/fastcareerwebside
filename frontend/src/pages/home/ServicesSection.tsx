@@ -167,16 +167,12 @@ export const ServicesSection = () => {
           </motion.div>
 
           {/* Delivery Mode Cards */}
-          <div className="space-y-5 max-w-5xl mx-auto pb-8 relative">
+          <div className="fast-delivery-stack mx-auto max-w-5xl space-y-5 pb-12">
             {deliveryModes.map((mode, index) => (
               <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-20px" }}
-                transition={{ duration: 0.35 }}
-                style={{ top: `calc(90px + ${index * 16}px)` }}
-                className="sticky bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 hover:border-blue-400 shadow-lg transition-all duration-200 group"
+                key={mode.modeNumber}
+                style={{ top: 116 + index * 16, zIndex: index + 1 }}
+                className="fast-delivery-card rounded-2xl border border-slate-200 bg-white p-6 shadow-lg transition-colors hover:border-blue-400 sm:p-7"
               >
                 <div className="grid md:grid-cols-12 gap-6 items-center">
                   <div className="md:col-span-7">

@@ -93,3 +93,15 @@
   animation-play-state: paused;
 }
 
+
+/* Keep the page scrollport available to the homepage delivery cards. */
+html:has(.fast-delivery-stack),
+body:has(.fast-delivery-stack) {
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+  .fast-delivery-card {
+    position: sticky;
+  }
+}
