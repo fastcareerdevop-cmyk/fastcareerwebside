@@ -5,6 +5,7 @@ WORKDIR /app
 # Copy package files and install only production dependencies with legacy peer deps
 COPY backend/package*.json ./
 COPY backend/prisma ./prisma
+COPY backend/scripts ./scripts
 RUN npm install --omit=dev --legacy-peer-deps
 RUN ./node_modules/.bin/prisma generate
 
