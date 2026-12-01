@@ -45,6 +45,7 @@ export interface UserResponse {
   city?: string;
   resumeUrl?: string;
   profileCompleted?: boolean;
+  isReturningCandidate?: boolean;
   personalDetails?: any;
   caPortfolio?: any;
   caFinalInfo?: any;
@@ -65,28 +66,30 @@ export interface MessageResponse {
   message: string;
 }
 
-// Register user
-const register = async (userData: RegisterData): Promise<UserResponse> => {
-  const response = await api.post('/users', userData);
-  if (response.data) {
-    localStorage.setItem('user', JSON.stringify(response.data));
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
-    }
+const storeSession = (session: UserResponse): UserResponse => {
+  if (!session) return session;
+
+  const accountId = session.id || session._id;
+  if (session.role === 'candidate' && session.token && accountId) {
+    const loginKey = `fast-careers:candidate-signed-in:${accountId}`;
+    session.isReturningCandidate = localStorage.getItem(loginKey) === '1';
+    // Keep this browser preference across logout, independent of the active session.
+    localStorage.setItem(loginKey, '1');
   }
-  return response.data;
+
+  localStorage.setItem('user', JSON.stringify(session));
+  if (session.token) localStorage.setItem('token', session.token);
+  return session;
 };
 
-// Login user
+const register = async (userData: RegisterData): Promise<UserResponse> => {
+  const { data } = await api.post<UserResponse>('/users', userData);
+  return storeSession(data);
+};
+
 const login = async (userData: LoginData): Promise<UserResponse> => {
-  const response = await api.post('/users/login', userData);
-  if (response.data) {
-    localStorage.setItem('user', JSON.stringify(response.data));
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
-    }
-  }
-  return response.data;
+  const { data } = await api.post<UserResponse>('/users/login', userData);
+  return storeSession(data);
 };
 
 const requestPasswordResetOtp = async (email: string): Promise<MessageResponse> => {
