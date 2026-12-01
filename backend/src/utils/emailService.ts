@@ -1,35 +1,44 @@
 import nodemailer from 'nodemailer';
-import User from '../models/User';
 
-// Helper to create Nodemailer Transporter
-const createTransporter = () => {
-  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const pass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+const getEmailCredentials = () => {
+  const smtp = { user: process.env.SMTP_USER?.trim(), pass: process.env.SMTP_PASS };
+  const email = { user: process.env.EMAIL_USER?.trim(), pass: process.env.EMAIL_PASS };
+  if (process.env.SMTP_HOST?.trim() && smtp.user && smtp.pass) return smtp;
+  if (email.user && email.pass) return email;
+  return { user: smtp.user || email.user, pass: smtp.pass || email.pass };
+};
 
-  if (process.env.SMTP_HOST) {
+export const isEmailDeliveryConfigured = () => {
+  const { user, pass } = getEmailCredentials();
+  return Boolean(user && pass);
+};
+
+const createTransporter = (user: string | undefined, pass: string | undefined) => {
+  const host = process.env.SMTP_HOST?.trim();
+  const auth = { user, pass };
+  const timeouts = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000 };
+
+  if (host) {
+    const port = Number(process.env.SMTP_PORT) || (process.env.SMTP_SECURE === 'true' ? 465 : 587);
     return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: { user, pass },
+      host,
+      port,
+      secure: port === 465 || process.env.SMTP_SECURE === 'true',
+      auth,
+      ...timeouts,
     });
   }
 
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: { user, pass },
-  });
+  return nodemailer.createTransport({ service: 'gmail', auth, ...timeouts });
 };
 
 export const sendPasswordResetOtp = async (email: string, otp: string) => {
-  const emailUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const emailPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
-
+  const { user: emailUser, pass: emailPass } = getEmailCredentials();
   if (!emailUser || !emailPass) {
     throw new Error('Email delivery is not configured.');
   }
 
-  await createTransporter().sendMail({
+  const delivery = await createTransporter(emailUser, emailPass).sendMail({
     from: `Fast Careers <${emailUser}>`,
     to: email,
     subject: 'Your Fast Careers password reset code',
@@ -43,6 +52,10 @@ export const sendPasswordResetOtp = async (email: string, otp: string) => {
       </div>
     `,
   });
+
+  if (delivery.accepted.length === 0) {
+    throw new Error('SMTP did not accept the password reset email.');
+  }
 };
 
 export interface SharedCandidateInfo {
@@ -71,8 +84,7 @@ export const sendCandidateSharedEmail = async (
       return;
     }
 
-    const emailUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-    const emailPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+    const { user: emailUser, pass: emailPass } = getEmailCredentials();
 
     if (!emailUser || !emailPass) {
       console.warn('EMAIL_USER/EMAIL_PASS not configured in environment. Logged email notification for HR:', {
@@ -83,7 +95,7 @@ export const sendCandidateSharedEmail = async (
       return;
     }
 
-    const transporter = createTransporter();
+    const transporter = createTransporter(emailUser, emailPass);
     const portalUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
     // Format candidate rows for HTML email
