@@ -1,20 +1,18 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Build backend
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 echo "Building backend..."
-cd backend
-npm install
-# Backend doesn't need build, just dependencies
+# The backend postinstall script generates Prisma Client and compiles TypeScript.
+npm ci --prefix backend --include=dev --legacy-peer-deps
 
-# Build frontend
 echo "Building frontend..."
-cd ../frontend
-npm install
-npm run build
+npm ci --prefix frontend --include=dev
+npm run build --prefix frontend
 
-# Copy frontend dist to backend/public (for serving)
 echo "Copying frontend build to backend/public..."
-mkdir -p ../backend/public
-cp -r dist/* ../backend/public/
+mkdir -p backend/public
+cp -a frontend/dist/. backend/public/
 
 echo "Build complete!"
