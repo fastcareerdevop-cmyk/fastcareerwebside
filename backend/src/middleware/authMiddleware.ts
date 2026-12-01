@@ -17,20 +17,6 @@ declare global {
   }
 }
 
-const ADMIN_IDENTIFIERS = [
-  'admin@fastcareers.in',
-  'divyayadav141203@gmail.com',
-  'divyanshyadav10270@gmail.com',
-  'admin@coachingfast.in',
-  'admin@fastcareer.in'
-];
-
-const KNOWN_SECRETS = (
-  process.env.JWT_SECRET
-    ? [process.env.JWT_SECRET]
-    : ['supersecretfastcareersjwtkey', 'secret']
-).filter(Boolean) as string[];
-
 const sanitizeUser = (user: any) => {
   if (!user) return user;
   const {
@@ -58,70 +44,26 @@ export const protect = async (req: Request, res: Response, next: NextFunction) =
     token = String(req.query.token);
   }
 
-  // 2. If token exists, verify or decode
-  if (token) {
+  const secret = process.env.JWT_SECRET;
+  if (token && secret) {
     try {
-      let decoded: JwtPayload | null = null;
-      for (const secret of KNOWN_SECRETS) {
-        try {
-          decoded = jwt.verify(token, secret) as JwtPayload;
-          if (decoded && decoded.id) break;
-        } catch (e) {
-          // Continue trying other secrets
-        }
-      }
-
-      if (decoded && (decoded.id || (decoded as any).email)) {
-        const targetId = decoded.id ? String(decoded.id) : '';
-        const targetEmail = (decoded as any).email ? String((decoded as any).email).toLowerCase().trim() : '';
-
-        // 1. Try Prisma (PostgreSQL) first
+      const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] }) as JwtPayload;
+      if (typeof decoded.id === 'string' && decoded.id) {
         if (prisma) {
-          try {
-            let pgUser: any = null;
-            if (targetId) {
-              pgUser = await prisma.user.findUnique({ where: { id: targetId } });
-            }
-            if (!pgUser && targetEmail) {
-              pgUser = await prisma.user.findFirst({
-                where: { email: { equals: targetEmail, mode: 'insensitive' } }
-              });
-            }
-            if (pgUser) {
-              req.user = {
-                ...sanitizeUser(pgUser),
-                _id: pgUser.id
-              };
-            }
-          } catch (e) {}
+          const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+          if (user) req.user = { ...sanitizeUser(user), _id: user.id };
         }
-
-        // 2. Fallback to MongoDB if connected
-        if (!req.user && mongoose.connection.readyState === 1) {
-          if (targetId) {
-            req.user = await User.findById(targetId).select('-password');
-          }
-          if (!req.user && targetEmail) {
-            req.user = await User.findOne({ email: targetEmail }).select('-password');
-          }
+        if (!req.user && mongoose.connection.readyState === 1 && mongoose.isValidObjectId(decoded.id)) {
+          const user = await User.findById(decoded.id);
+          if (user) req.user = sanitizeUser(user.toObject());
         }
       }
-    } catch (error) {
-      console.warn('Protect token verification issue:', error);
+    } catch {
+      return res.status(401).json({ message: 'Authentication required. Please log in.' });
     }
   }
 
-  // 3. If user found from token
-  if (req.user) {
-    const userEmail = (req.user.email || '').toLowerCase().trim();
-    const isOwner = ADMIN_IDENTIFIERS.includes(userEmail);
-
-    if (isOwner && req.user.role !== 'admin') {
-      req.user.role = 'admin';
-    }
-
-    return next();
-  }
+  if (req.user) return next();
 
   // 4. If no valid user found
   return res.status(401).json({ message: 'Authentication required. Please log in.' });

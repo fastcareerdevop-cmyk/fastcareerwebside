@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendCandidateSharedEmail = exports.sendPasswordResetOtp = exports.isEmailDeliveryConfigured = void 0;
+exports.sendCandidateSharedEmail = exports.sendPasswordResetOtp = exports.verifyPasswordResetMailTransport = exports.isEmailDeliveryConfigured = void 0;
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const getEmailCredentials = () => {
     var _a, _b, _c;
@@ -41,6 +41,20 @@ const createTransporter = (user, pass) => {
     }
     return nodemailer_1.default.createTransport(Object.assign({ service: 'gmail', auth }, timeouts));
 };
+let smtpVerifiedUntil = 0;
+let smtpVerification;
+const verifyPasswordResetMailTransport = () => __awaiter(void 0, void 0, void 0, function* () {
+    if (Date.now() < smtpVerifiedUntil)
+        return;
+    const { user, pass } = getEmailCredentials();
+    smtpVerification !== null && smtpVerification !== void 0 ? smtpVerification : (smtpVerification = createTransporter(user, pass).verify().then(() => {
+        smtpVerifiedUntil = Date.now() + 60000;
+    }).finally(() => {
+        smtpVerification = undefined;
+    }));
+    yield smtpVerification;
+});
+exports.verifyPasswordResetMailTransport = verifyPasswordResetMailTransport;
 const sendPasswordResetOtp = (email, otp) => __awaiter(void 0, void 0, void 0, function* () {
     const { user: emailUser, pass: emailPass } = getEmailCredentials();
     if (!emailUser || !emailPass) {
@@ -61,6 +75,7 @@ const sendPasswordResetOtp = (email, otp) => __awaiter(void 0, void 0, void 0, f
     `,
     });
     if (delivery.accepted.length === 0) {
+        smtpVerifiedUntil = 0;
         throw new Error('SMTP did not accept the password reset email.');
     }
 });

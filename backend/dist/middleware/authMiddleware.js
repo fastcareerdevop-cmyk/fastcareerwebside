@@ -28,16 +28,6 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const mongoose_1 = __importDefault(require("mongoose"));
 const prisma_1 = __importDefault(require("../config/prisma"));
 const User_1 = __importDefault(require("../models/User"));
-const ADMIN_IDENTIFIERS = [
-    'admin@fastcareers.in',
-    'divyayadav141203@gmail.com',
-    'divyanshyadav10270@gmail.com',
-    'admin@coachingfast.in',
-    'admin@fastcareer.in'
-];
-const KNOWN_SECRETS = (process.env.JWT_SECRET
-    ? [process.env.JWT_SECRET]
-    : ['supersecretfastcareersjwtkey', 'secret']).filter(Boolean);
 const sanitizeUser = (user) => {
     if (!user)
         return user;
@@ -57,65 +47,29 @@ const protect = (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
     else if (req.query && req.query.token) {
         token = String(req.query.token);
     }
-    // 2. If token exists, verify or decode
-    if (token) {
+    const secret = process.env.JWT_SECRET;
+    if (token && secret) {
         try {
-            let decoded = null;
-            for (const secret of KNOWN_SECRETS) {
-                try {
-                    decoded = jsonwebtoken_1.default.verify(token, secret);
-                    if (decoded && decoded.id)
-                        break;
-                }
-                catch (e) {
-                    // Continue trying other secrets
-                }
-            }
-            if (decoded && (decoded.id || decoded.email)) {
-                const targetId = decoded.id ? String(decoded.id) : '';
-                const targetEmail = decoded.email ? String(decoded.email).toLowerCase().trim() : '';
-                // 1. Try Prisma (PostgreSQL) first
+            const decoded = jsonwebtoken_1.default.verify(token, secret, { algorithms: ['HS256'] });
+            if (typeof decoded.id === 'string' && decoded.id) {
                 if (prisma_1.default) {
-                    try {
-                        let pgUser = null;
-                        if (targetId) {
-                            pgUser = yield prisma_1.default.user.findUnique({ where: { id: targetId } });
-                        }
-                        if (!pgUser && targetEmail) {
-                            pgUser = yield prisma_1.default.user.findFirst({
-                                where: { email: { equals: targetEmail, mode: 'insensitive' } }
-                            });
-                        }
-                        if (pgUser) {
-                            req.user = Object.assign(Object.assign({}, sanitizeUser(pgUser)), { _id: pgUser.id });
-                        }
-                    }
-                    catch (e) { }
+                    const user = yield prisma_1.default.user.findUnique({ where: { id: decoded.id } });
+                    if (user)
+                        req.user = Object.assign(Object.assign({}, sanitizeUser(user)), { _id: user.id });
                 }
-                // 2. Fallback to MongoDB if connected
-                if (!req.user && mongoose_1.default.connection.readyState === 1) {
-                    if (targetId) {
-                        req.user = yield User_1.default.findById(targetId).select('-password');
-                    }
-                    if (!req.user && targetEmail) {
-                        req.user = yield User_1.default.findOne({ email: targetEmail }).select('-password');
-                    }
+                if (!req.user && mongoose_1.default.connection.readyState === 1 && mongoose_1.default.isValidObjectId(decoded.id)) {
+                    const user = yield User_1.default.findById(decoded.id);
+                    if (user)
+                        req.user = sanitizeUser(user.toObject());
                 }
             }
         }
-        catch (error) {
-            console.warn('Protect token verification issue:', error);
+        catch (_a) {
+            return res.status(401).json({ message: 'Authentication required. Please log in.' });
         }
     }
-    // 3. If user found from token
-    if (req.user) {
-        const userEmail = (req.user.email || '').toLowerCase().trim();
-        const isOwner = ADMIN_IDENTIFIERS.includes(userEmail);
-        if (isOwner && req.user.role !== 'admin') {
-            req.user.role = 'admin';
-        }
+    if (req.user)
         return next();
-    }
     // 4. If no valid user found
     return res.status(401).json({ message: 'Authentication required. Please log in.' });
 });

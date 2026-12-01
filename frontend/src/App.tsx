@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 import { Toaster } from 'react-hot-toast';
 import { Navbar } from './layouts/Navbar';
 import { Footer } from './layouts/Footer';
+import { AdminRoute } from './layouts/AdminRoute';
 import { ScrollToTop } from './components/ScrollToTop';
 
 
@@ -142,6 +143,7 @@ function App() {
             <Route path="/employer/platform-data" element={<PlatformData />} />
             
             {/* Admin Routes */}
+            <Route element={<AdminRoute />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/industrial-training" element={<IndustrialTrainingAdmin />} />
             <Route path="/admin/industrial-training-candidates" element={<IndustrialTrainingAdmin />} />
@@ -155,6 +157,7 @@ function App() {
             <Route path="/admin/platform-data" element={<PlatformData />} />
             <Route path="/admin/billing" element={<EmployerBilling />} />
             <Route path="/admin/student-barcode-sheet-2" element={<StudentBarcodeSheet2 />} />
+            </Route>
 
             {/* Fallback Catch-all: Redirect unknown URLs to Home */}
             <Route path="*" element={<Navigate to="/" replace />} />

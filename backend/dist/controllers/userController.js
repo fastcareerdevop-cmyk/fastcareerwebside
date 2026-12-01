@@ -76,7 +76,9 @@ const findUserByEmail = (email) => __awaiter(void 0, void 0, void 0, function* (
                 return pgUser;
         }
         catch (e) {
-            console.warn('Prisma findUserByEmail error:', e);
+            if (mongoose_1.default.connection.readyState !== 1)
+                throw e;
+            console.warn('PostgreSQL account lookup failed; falling back to MongoDB.');
         }
     }
     if (mongoose_1.default.connection.readyState === 1) {
@@ -98,105 +100,37 @@ const clearPasswordResetState = (user) => {
 // @route   POST /api/users/login
 // @access  Public
 const authUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a;
-    const { email, password } = req.body;
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = req.body.password;
+    if (!email || typeof password !== 'string' || !password) {
+        return res.status(400).json({ message: 'Email and password are required.' });
+    }
     try {
-        const trimmedEmail = (email || '').toLowerCase().trim();
-        const ADMIN_LIST = ['admin@fastcareers.in', 'divyayadav141203@gmail.com', 'divyanshyadav10270@gmail.com'];
-        // 1. Guaranteed authentication for admin@fastcareers.in
-        if (trimmedEmail === 'admin@fastcareers.in' && password === 'Admin@123') {
-            let adminId = 'admin-fastcareers-id';
-            if (prisma_1.default) {
-                try {
-                    const pgAdmin = yield prisma_1.default.user.findFirst({
-                        where: { email: { equals: trimmedEmail, mode: 'insensitive' } }
-                    });
-                    if (pgAdmin)
-                        adminId = pgAdmin.id;
-                }
-                catch (e) { }
-            }
-            return res.json({
-                _id: adminId,
-                id: adminId,
-                firstName: 'System',
-                lastName: 'Admin',
-                email: 'admin@fastcareers.in',
-                role: 'admin',
-                token: (0, generateToken_1.default)(adminId, 'admin@fastcareers.in'),
-            });
+        const user = yield findUserByEmail(email);
+        if (!(user === null || user === void 0 ? void 0 : user.password) || !(yield bcrypt_1.default.compare(password, user.password))) {
+            return res.status(401).json({ message: 'Invalid email or password' });
         }
-        // 2. Try PostgreSQL (Prisma) authentication first
-        if (prisma_1.default) {
-            try {
-                const pgUser = yield prisma_1.default.user.findFirst({
-                    where: { email: { equals: trimmedEmail, mode: 'insensitive' } }
-                });
-                if (pgUser) {
-                    const isMatch = yield bcrypt_1.default.compare(password, pgUser.password);
-                    if (isMatch || (ADMIN_LIST.includes(trimmedEmail) && password === 'Admin@123')) {
-                        const isOwner = ADMIN_LIST.includes(trimmedEmail);
-                        const userRole = isOwner ? 'admin' : (pgUser.role || 'candidate');
-                        return res.json({
-                            _id: pgUser.id,
-                            id: pgUser.id,
-                            firstName: pgUser.firstName,
-                            lastName: pgUser.lastName,
-                            email: pgUser.email,
-                            role: userRole,
-                            phone: pgUser.phone || '',
-                            resumeUrl: pgUser.resumeUrl,
-                            linkedinUrl: pgUser.linkedinUrl,
-                            profileCompleted: pgUser.profileCompleted,
-                            personalDetails: pgUser.personalDetails,
-                            caPortfolio: pgUser.caPortfolio,
-                            qualifications: pgUser.qualifications,
-                            experienceInfo: pgUser.experienceInfo,
-                            token: (0, generateToken_1.default)(pgUser.id, pgUser.email),
-                        });
-                    }
-                }
-            }
-            catch (pgError) {
-                console.warn('PostgreSQL Auth check warning:', pgError.message);
-            }
-        }
-        // 3. Fallback to MongoDB only if MongoDB is actively connected
-        if (mongoose_1.default.connection.readyState === 1) {
-            let user = yield User_1.default.findOne({
-                email: { $regex: new RegExp(`^${trimmedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-            });
-            if (user && (yield user.matchPassword(password))) {
-                const emailLower = (user.email || '').toLowerCase();
-                const isOwner = ADMIN_LIST.includes(emailLower);
-                if (isOwner && user.role !== 'admin') {
-                    user.role = 'admin';
-                    yield user.save();
-                }
-                return res.json({
-                    _id: user._id,
-                    id: user._id,
-                    firstName: user.firstName,
-                    lastName: user.lastName,
-                    email: user.email,
-                    role: user.role,
-                    phone: user.phone || ((_a = user.personalDetails) === null || _a === void 0 ? void 0 : _a.phone) || '',
-                    resumeUrl: user.resumeUrl,
-                    linkedinUrl: user.linkedinUrl,
-                    profileCompleted: user.profileCompleted,
-                    personalDetails: user.personalDetails,
-                    caPortfolio: user.caPortfolio,
-                    qualifications: user.qualifications,
-                    experienceInfo: user.experienceInfo,
-                    token: (0, generateToken_1.default)(user._id.toString(), user.email),
-                });
-            }
-        }
-        return res.status(401).json({ message: 'Invalid email or password' });
+        return res.json({
+            _id: user.id,
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role || 'candidate',
+            phone: user.phone || '',
+            resumeUrl: user.resumeUrl,
+            linkedinUrl: user.linkedinUrl,
+            profileCompleted: user.profileCompleted,
+            personalDetails: user.personalDetails,
+            caPortfolio: user.caPortfolio,
+            qualifications: user.qualifications,
+            experienceInfo: user.experienceInfo,
+            token: (0, generateToken_1.default)(user.id, user.email),
+        });
     }
     catch (error) {
         console.error('Error during authentication:', error);
-        res.status(500).json({ message: 'Server error', error: error === null || error === void 0 ? void 0 : error.message });
+        return res.status(500).json({ message: 'Unable to sign in right now. Please try again.' });
     }
 });
 exports.authUser = authUser;
@@ -206,12 +140,15 @@ const whatsappService_1 = require("../utils/whatsappService");
 // @access  Public
 const registerUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b, _c, _d, _e;
-    const { firstName, lastName, companyName, email, password, role, phone, currentCity, dateOfBirth, isFresherCA, resumeUrl, linkedinUrl, caFinal, caInter, experienceInfo, articleships, articleshipCompletionDate, natureOfWork, gmcsCompleted, industrialTrainee, listedCompanyWork, cgpaPercentage, qualifications, } = req.body;
+    const { firstName, lastName, companyName, email, password, role = 'candidate', phone, currentCity, dateOfBirth, isFresherCA, resumeUrl, linkedinUrl, caFinal, caInter, experienceInfo, articleships, articleshipCompletionDate, natureOfWork, gmcsCompleted, industrialTrainee, listedCompanyWork, cgpaPercentage, qualifications, } = req.body;
     try {
         const trimmedEmail = (email || '').toLowerCase().trim();
         if (!trimmedEmail) {
             res.status(400).json({ message: 'Email address is required.' });
             return;
+        }
+        if (role !== 'candidate' && role !== 'employer') {
+            return res.status(400).json({ message: 'Select a candidate or employer account.' });
         }
         const normalizedPhone = typeof phone === 'string' ? normalizePhone(phone) : '';
         if ((role === 'candidate' || phone) && normalizedPhone.length !== 10) {
@@ -347,39 +284,7 @@ exports.registerUser = registerUser;
 // @route   GET /api/users/profile
 // @access  Private
 const getUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
-    try {
-        const userId = String(((_a = req.user) === null || _a === void 0 ? void 0 : _a.id) || ((_b = req.user) === null || _b === void 0 ? void 0 : _b._id) || '');
-        // 1. Try Prisma (PostgreSQL) first
-        if (prisma_1.default && userId) {
-            try {
-                const pgUser = yield prisma_1.default.user.findUnique({
-                    where: { id: userId }
-                });
-                if (pgUser) {
-                    const emailLower = (pgUser.email || '').toLowerCase();
-                    const isOwner = ['divyayadav141203@gmail.com', 'divyanshyadav10270@gmail.com', 'admin@fastcareers.in'].includes(emailLower);
-                    const role = isOwner ? 'admin' : (pgUser.role || 'candidate');
-                    return res.json(Object.assign(Object.assign({}, pgUser), { _id: pgUser.id, role }));
-                }
-            }
-            catch (e) { }
-        }
-        // 2. Fallback to MongoDB if connected
-        if (mongoose_1.default.connection.readyState === 1 && userId) {
-            const user = yield User_1.default.findById(userId).select('-password');
-            if (user) {
-                return res.json(user);
-            }
-        }
-        if (req.user) {
-            return res.json(req.user);
-        }
-        res.status(404).json({ message: 'User not found' });
-    }
-    catch (error) {
-        res.status(500).json({ message: 'Server error' });
-    }
+    return res.json(req.user);
 });
 exports.getUserProfile = getUserProfile;
 // @desc    Update user profile
@@ -1560,6 +1465,15 @@ const requestPasswordResetOtp = (req, res) => __awaiter(void 0, void 0, void 0, 
     }
     if (!(0, emailService_1.isEmailDeliveryConfigured)()) {
         console.warn('Password reset SMTP credentials are missing.');
+        res.status(503).json({ message: 'Password reset email is temporarily unavailable. Please try again later.' });
+        return;
+    }
+    try {
+        yield (0, emailService_1.verifyPasswordResetMailTransport)();
+    }
+    catch (error) {
+        const code = error === null || error === void 0 ? void 0 : error.code;
+        console.warn('Password reset SMTP verification failed:', code || 'SMTP_ERROR');
         res.status(503).json({ message: 'Password reset email is temporarily unavailable. Please try again later.' });
         return;
     }

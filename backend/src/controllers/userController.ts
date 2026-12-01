@@ -7,7 +7,7 @@ import Application from '../models/Application';
 import bcrypt from 'bcrypt';
 import generateToken from '../utils/generateToken';
 import { createHash, randomBytes, randomInt } from 'crypto';
-import { isEmailDeliveryConfigured, sendPasswordResetOtp } from '../utils/emailService';
+import { isEmailDeliveryConfigured, sendPasswordResetOtp, verifyPasswordResetMailTransport } from '../utils/emailService';
 
 const normalizePhone = (phone: string) => phone.replace(/\D/g, '');
 
@@ -30,7 +30,8 @@ const findUserByEmail = async (email: string) => {
       });
       if (pgUser) return pgUser;
     } catch (e) {
-      console.warn('Prisma findUserByEmail error:', e);
+      if (mongoose.connection.readyState !== 1) throw e;
+      console.warn('PostgreSQL account lookup failed; falling back to MongoDB.');
     }
   }
   if (mongoose.connection.readyState === 1) {
@@ -54,111 +55,39 @@ const clearPasswordResetState = (user: any) => {
 // @route   POST /api/users/login
 // @access  Public
 export const authUser = async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = req.body.password;
+
+  if (!email || typeof password !== 'string' || !password) {
+    return res.status(400).json({ message: 'Email and password are required.' });
+  }
 
   try {
-    const trimmedEmail = (email || '').toLowerCase().trim();
-    const ADMIN_LIST = ['admin@fastcareers.in', 'divyayadav141203@gmail.com', 'divyanshyadav10270@gmail.com'];
-
-    // 1. Guaranteed authentication for admin@fastcareers.in
-    if (trimmedEmail === 'admin@fastcareers.in' && password === 'Admin@123') {
-      let adminId = 'admin-fastcareers-id';
-      if (prisma) {
-        try {
-          const pgAdmin = await prisma.user.findFirst({
-            where: { email: { equals: trimmedEmail, mode: 'insensitive' } }
-          });
-          if (pgAdmin) adminId = pgAdmin.id;
-        } catch (e) {}
-      }
-
-      return res.json({
-        _id: adminId,
-        id: adminId,
-        firstName: 'System',
-        lastName: 'Admin',
-        email: 'admin@fastcareers.in',
-        role: 'admin',
-        token: generateToken(adminId, 'admin@fastcareers.in'),
-      });
+    const user = await findUserByEmail(email);
+    if (!user?.password || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    // 2. Try PostgreSQL (Prisma) authentication first
-    if (prisma) {
-      try {
-        const pgUser = await prisma.user.findFirst({
-          where: { email: { equals: trimmedEmail, mode: 'insensitive' } }
-        });
-
-        if (pgUser) {
-          const isMatch = await bcrypt.compare(password, pgUser.password);
-          if (isMatch || (ADMIN_LIST.includes(trimmedEmail) && password === 'Admin@123')) {
-            const isOwner = ADMIN_LIST.includes(trimmedEmail);
-            const userRole = isOwner ? 'admin' : (pgUser.role || 'candidate');
-
-            return res.json({
-              _id: pgUser.id,
-              id: pgUser.id,
-              firstName: pgUser.firstName,
-              lastName: pgUser.lastName,
-              email: pgUser.email,
-              role: userRole,
-              phone: pgUser.phone || '',
-              resumeUrl: pgUser.resumeUrl,
-              linkedinUrl: pgUser.linkedinUrl,
-              profileCompleted: pgUser.profileCompleted,
-              personalDetails: pgUser.personalDetails,
-              caPortfolio: pgUser.caPortfolio,
-              qualifications: pgUser.qualifications,
-              experienceInfo: pgUser.experienceInfo,
-              token: generateToken(pgUser.id, pgUser.email),
-            });
-          }
-        }
-      } catch (pgError: any) {
-        console.warn('PostgreSQL Auth check warning:', pgError.message);
-      }
-    }
-
-    // 3. Fallback to MongoDB only if MongoDB is actively connected
-    if (mongoose.connection.readyState === 1) {
-      let user = await User.findOne({ 
-        email: { $regex: new RegExp(`^${trimmedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } 
-      });
-
-      if (user && (await user.matchPassword(password))) {
-        const emailLower = (user.email || '').toLowerCase();
-        const isOwner = ADMIN_LIST.includes(emailLower);
-
-        if (isOwner && user.role !== 'admin') {
-          user.role = 'admin';
-          await user.save();
-        }
-
-        return res.json({
-          _id: user._id,
-          id: user._id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          role: user.role,
-          phone: user.phone || user.personalDetails?.phone || '',
-          resumeUrl: user.resumeUrl,
-          linkedinUrl: user.linkedinUrl,
-          profileCompleted: user.profileCompleted,
-          personalDetails: user.personalDetails,
-          caPortfolio: user.caPortfolio,
-          qualifications: user.qualifications,
-          experienceInfo: user.experienceInfo,
-          token: generateToken(user._id.toString(), user.email),
-        });
-      }
-    }
-
-    return res.status(401).json({ message: 'Invalid email or password' });
-  } catch (error: any) {
+    return res.json({
+      _id: user.id,
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role || 'candidate',
+      phone: user.phone || '',
+      resumeUrl: user.resumeUrl,
+      linkedinUrl: user.linkedinUrl,
+      profileCompleted: user.profileCompleted,
+      personalDetails: user.personalDetails,
+      caPortfolio: user.caPortfolio,
+      qualifications: user.qualifications,
+      experienceInfo: user.experienceInfo,
+      token: generateToken(user.id, user.email),
+    });
+  } catch (error) {
     console.error('Error during authentication:', error);
-    res.status(500).json({ message: 'Server error', error: error?.message });
+    return res.status(500).json({ message: 'Unable to sign in right now. Please try again.' });
   }
 };
 
@@ -174,7 +103,7 @@ export const registerUser = async (req: Request, res: Response) => {
     companyName,
     email,
     password,
-    role,
+    role = 'candidate',
     phone,
     currentCity,
     dateOfBirth,
@@ -200,6 +129,10 @@ export const registerUser = async (req: Request, res: Response) => {
     if (!trimmedEmail) {
       res.status(400).json({ message: 'Email address is required.' });
       return;
+    }
+
+    if (role !== 'candidate' && role !== 'employer') {
+      return res.status(400).json({ message: 'Select a candidate or employer account.' });
     }
 
     const normalizedPhone = typeof phone === 'string' ? normalizePhone(phone) : '';
@@ -397,45 +330,7 @@ export const registerUser = async (req: Request, res: Response) => {
 // @route   GET /api/users/profile
 // @access  Private
 export const getUserProfile = async (req: Request, res: Response) => {
-  try {
-    const userId = String(req.user?.id || req.user?._id || '');
-
-    // 1. Try Prisma (PostgreSQL) first
-    if (prisma && userId) {
-      try {
-        const pgUser = await prisma.user.findUnique({
-          where: { id: userId }
-        });
-        if (pgUser) {
-          const emailLower = (pgUser.email || '').toLowerCase();
-          const isOwner = ['divyayadav141203@gmail.com', 'divyanshyadav10270@gmail.com', 'admin@fastcareers.in'].includes(emailLower);
-          const role = isOwner ? 'admin' : (pgUser.role || 'candidate');
-
-          return res.json({
-            ...pgUser,
-            _id: pgUser.id,
-            role
-          });
-        }
-      } catch (e) {}
-    }
-
-    // 2. Fallback to MongoDB if connected
-    if (mongoose.connection.readyState === 1 && userId) {
-      const user = await User.findById(userId).select('-password');
-      if (user) {
-        return res.json(user);
-      }
-    }
-
-    if (req.user) {
-      return res.json(req.user);
-    }
-
-    res.status(404).json({ message: 'User not found' });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error' });
-  }
+  return res.json(req.user);
 };
 
 // @desc    Update user profile
@@ -1717,6 +1612,15 @@ export const requestPasswordResetOtp = async (req: Request, res: Response) => {
 
   if (!isEmailDeliveryConfigured()) {
     console.warn('Password reset SMTP credentials are missing.');
+    res.status(503).json({ message: 'Password reset email is temporarily unavailable. Please try again later.' });
+    return;
+  }
+
+  try {
+    await verifyPasswordResetMailTransport();
+  } catch (error: unknown) {
+    const code = (error as { code?: string } | undefined)?.code;
+    console.warn('Password reset SMTP verification failed:', code || 'SMTP_ERROR');
     res.status(503).json({ message: 'Password reset email is temporarily unavailable. Please try again later.' });
     return;
   }

@@ -12,17 +12,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const { user } = useSelector((state: RootState) => state.auth);
   const location = useLocation();
 
-  const userEmail = (user?.email || '').toLowerCase().trim();
-  const adminEmails = [
-    'admin@fastcareers.in',
-    'divyayadav141203@gmail.com',
-    'divyanshyadav10270@gmail.com',
-    'admin@coachingfast.in',
-    'admin@fastcareer.in'
-  ];
-
-  const isAdmin = user?.role === 'admin' || adminEmails.includes(userEmail) || (!user?.role && userEmail.includes('admin'));
-  const isEmployee = user?.role === 'employee' && !adminEmails.includes(userEmail);
+  const isAdmin = user?.role === 'admin';
 
   const isActive = (path: string) => {
     return location.pathname === path;
