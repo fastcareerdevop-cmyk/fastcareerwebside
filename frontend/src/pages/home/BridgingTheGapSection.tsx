@@ -84,7 +84,7 @@ export const BridgingTheGapSection = () => {
             style={{ x: leftHandX, opacity: handsOpacity }}
             className="absolute left-0 sm:left-[2%] md:left-[6%] lg:left-[10%] inset-y-0 flex items-center z-10 pointer-events-none select-none"
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/hand_student_feathered.png"
               alt="CA Talent Hand"
               className="h-44 sm:h-64 md:h-80 w-auto object-contain drop-shadow-[0_0_25px_rgba(56,189,248,0.45)]"
@@ -96,7 +96,7 @@ export const BridgingTheGapSection = () => {
             style={{ x: rightHandX, opacity: handsOpacity }}
             className="absolute right-0 sm:right-[2%] md:right-[6%] lg:right-[10%] inset-y-0 flex items-center z-10 pointer-events-none select-none"
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/hand_corporate_feathered.png"
               alt="Corporate Opportunity Hand"
               className="h-44 sm:h-64 md:h-80 w-auto object-contain drop-shadow-[0_0_25px_rgba(56,189,248,0.45)]"

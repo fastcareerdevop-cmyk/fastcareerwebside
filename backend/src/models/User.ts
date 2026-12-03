@@ -266,6 +266,9 @@ const UserSchema: Schema = new Schema(
   { timestamps: true }
 );
 
+UserSchema.index({ email: 1 }, { name: 'email_case_insensitive', collation: { locale: 'en', strength: 2 } });
+UserSchema.index({ role: 1, createdAt: -1, _id: -1 });
+
 UserSchema.index(
   { phoneNormalized: 1 },
   { unique: true, partialFilterExpression: { phoneNormalized: { $type: 'string' } } }

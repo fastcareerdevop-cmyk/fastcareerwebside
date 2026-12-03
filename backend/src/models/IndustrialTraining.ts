@@ -71,4 +71,6 @@ const IndustrialTrainingSchema: Schema = new Schema(
   { timestamps: true }
 );
 
+IndustrialTrainingSchema.index({ createdAt: -1, _id: -1 });
+
 export default mongoose.model<IIndustrialTraining>('IndustrialTraining', IndustrialTrainingSchema);

@@ -50,6 +50,7 @@ model User {
   referrals           Referral[]
   jobChangeRequests   JobChangeRequest[]
 
+  @@index([role, createdAt(sort: Desc), id(sort: Desc)])
   @@map("users")
 }
 
@@ -160,6 +161,7 @@ model IndustrialTraining {
 
   @@index([email])
   @@index([status])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@map("industrial_trainings")
 }
 

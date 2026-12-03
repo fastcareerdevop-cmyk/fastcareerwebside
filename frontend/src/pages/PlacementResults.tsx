@@ -256,7 +256,7 @@ export const PlacementResults = () => {
           <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-xl overflow-hidden grid lg:grid-cols-12 gap-0 items-stretch">
             
             <div className="lg:col-span-5 relative group overflow-hidden bg-slate-950 flex items-center justify-center min-h-[300px]">
-              <img 
+              <img loading="lazy" decoding="async"
                 src="/ca_results/image5.jpg" 
                 alt="FAST Careers CA Campus Invitation" 
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -345,7 +345,7 @@ export const PlacementResults = () => {
                   onClick={() => setActiveImageModal('/ca_results/image2.png')}
                   className="rounded-2xl overflow-hidden cursor-pointer group relative border border-slate-800"
                 >
-                  <img 
+                  <img loading="lazy" decoding="async"
                     src="/ca_results/image2.png" 
                     alt="CA Pass-Outs on Decline Last 6 Attempts Chart" 
                     className="w-full h-auto object-cover group-hover:scale-102 transition-transform duration-300"
@@ -483,7 +483,7 @@ export const PlacementResults = () => {
                 onClick={() => setActiveImageModal('/ca_results/image4.png')}
                 className="rounded-2xl overflow-hidden border border-slate-200 cursor-pointer group relative bg-slate-100"
               >
-                <img 
+                <img loading="lazy" decoding="async"
                   src="/ca_results/image4.png" 
                   alt="ICAI Press Release 18 June 2026 Document" 
                   className="w-full h-auto object-contain group-hover:scale-102 transition-transform duration-300"
@@ -660,12 +660,12 @@ export const PlacementResults = () => {
                 <div className="flex items-center gap-6 mb-6">
                   {/* Zoom Badge (Slide 11 image7) */}
                   <div className="p-4 bg-white rounded-2xl shadow-lg border border-slate-200 text-center w-32">
-                    <img src="/ca_results/image7.png" alt="Zoom" className="h-8 object-contain mx-auto mb-1" />
+                    <img loading="lazy" decoding="async" src="/ca_results/image7.png" alt="Zoom" className="h-8 object-contain mx-auto mb-1" />
                     <span className="text-[10px] font-bold text-slate-700">Zoom Drive</span>
                   </div>
                   {/* Teams Badge (Slide 11 image8) */}
                   <div className="p-4 bg-white rounded-2xl shadow-lg border border-slate-200 text-center w-32">
-                    <img src="/ca_results/image8.png" alt="MS Teams" className="h-8 object-contain mx-auto mb-1" />
+                    <img loading="lazy" decoding="async" src="/ca_results/image8.png" alt="MS Teams" className="h-8 object-contain mx-auto mb-1" />
                     <span className="text-[10px] font-bold text-slate-700">MS Teams</span>
                   </div>
                 </div>
@@ -707,7 +707,7 @@ export const PlacementResults = () => {
             >
               <div>
                 <div className="relative h-48 overflow-hidden group">
-                  <img 
+                  <img loading="lazy" decoding="async"
                     src="/ca_results/image9.jpg" 
                     alt="Delhi India Gate - FAST CA Campus" 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -767,7 +767,7 @@ export const PlacementResults = () => {
             >
               <div>
                 <div className="relative h-48 overflow-hidden group">
-                  <img 
+                  <img loading="lazy" decoding="async"
                     src="/ca_results/image10.jpg" 
                     alt="Mumbai Gateway of India - FAST CA Campus" 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -983,7 +983,7 @@ export const PlacementResults = () => {
                   onClick={() => setActiveImageModal('/ca_results/image13.jpg')}
                   className="rounded-2xl overflow-hidden border-2 border-white/30 shadow-2xl cursor-pointer bg-slate-900"
                 >
-                  <img 
+                  <img loading="lazy" decoding="async"
                     src="/ca_results/image13.jpg" 
                     alt="FAST Placed CA Candidates Holding Offers" 
                     className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"

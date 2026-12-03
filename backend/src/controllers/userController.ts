@@ -51,6 +51,27 @@ const clearPasswordResetState = (user: any) => {
   user.passwordResetTokenExpires = undefined;
 };
 
+const loginFields = 'firstName lastName email password role phone resumeUrl linkedinUrl profileCompleted personalDetails caPortfolio qualifications experienceInfo';
+const emailCollation = { locale: 'en', strength: 2 } as const;
+
+async function findLoginAccount(email: string) {
+  if (prisma) {
+    try {
+      const [account] = await prisma.$queryRaw<any[]>`
+        SELECT id, "firstName", "lastName", email, password, role, phone, "resumeUrl", "linkedinUrl",
+               "profileCompleted", "personalDetails", "caPortfolio", qualifications, "experienceInfo"
+        FROM users WHERE lower(email) = ${email} LIMIT 1`;
+      if (account) return account;
+    } catch (error) {
+      if (mongoose.connection.readyState !== 1) throw error;
+    }
+  }
+  if (mongoose.connection.readyState === 1) {
+    return User.findOne({ email }).collation(emailCollation).select(loginFields);
+  }
+  return null;
+}
+
 // @desc    Auth user & get token
 // @route   POST /api/users/login
 // @access  Public
@@ -63,7 +84,7 @@ export const authUser = async (req: Request, res: Response) => {
   }
 
   try {
-    const user = await findUserByEmail(email);
+    const user = await findLoginAccount(email);
     if (!user?.password || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
@@ -144,9 +165,8 @@ export const registerUser = async (req: Request, res: Response) => {
     // 1. Try PostgreSQL (Prisma) registration first
     if (prisma) {
       try {
-        const existingPg = await prisma.user.findFirst({
-          where: { email: { equals: trimmedEmail, mode: 'insensitive' } }
-        });
+        const [existingPg] = await prisma.$queryRaw<{ id: string }[]>`
+          SELECT id FROM users WHERE lower(email) = ${trimmedEmail} LIMIT 1`;
         if (existingPg) {
           return res.status(400).json({
             message: `The email "${trimmedEmail}" is already registered. Please sign in or use another email address.`
@@ -160,7 +180,8 @@ export const registerUser = async (req: Request, res: Response) => {
                 { phoneNormalized: normalizedPhone },
                 { phone: { contains: normalizedPhone } }
               ]
-            }
+            },
+            select: { id: true },
           });
           if (existingPgPhone) {
             return res.status(400).json({
@@ -1162,6 +1183,7 @@ export const cleanupDbAndFixResumes = async (req: Request, res: Response) => {
 };
 
 export const getEmployers = async (req: Request, res: Response) => {
+  const summary = req.query.summary === '1';
   try {
     if (prisma) {
       try {
@@ -1173,6 +1195,7 @@ export const getEmployers = async (req: Request, res: Response) => {
               { companyName: { not: '' } }
             ]
           },
+          ...(summary ? { select: { id: true, companyName: true, firstName: true, lastName: true, email: true, createdAt: true } } : {}),
           orderBy: [
             { companyName: 'asc' },
             { firstName: 'asc' }
@@ -1205,7 +1228,7 @@ export const getEmployers = async (req: Request, res: Response) => {
           { role: { $regex: /^company$/i } },
           { companyName: { $exists: true, $ne: '' } }
         ]
-      }).select('-password').sort({ companyName: 1, firstName: 1 });
+      }).select(summary ? 'companyName firstName lastName email createdAt' : '-password').sort({ companyName: 1, firstName: 1 });
 
       const formattedEmployers = employers.map((emp: any) => {
         const plain = emp.toObject();
@@ -1542,9 +1565,8 @@ export const checkEmail = async (req: Request, res: Response) => {
 
     if (prisma) {
       try {
-        const pgUser = await prisma.user.findFirst({
-          where: { email: { equals: email, mode: 'insensitive' } }
-        });
+        const [pgUser] = await prisma.$queryRaw<{ id: string }[]>`
+          SELECT id FROM users WHERE lower(email) = ${email} LIMIT 1`;
         return res.json({ exists: !!pgUser });
       } catch (e) {
         console.warn('Prisma checkEmail error:', e);

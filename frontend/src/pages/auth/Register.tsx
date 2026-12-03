@@ -52,7 +52,6 @@ import {
   BOARDS,
   COLLEGES
 } from '../../utils/constants';
-import { parseResumeFile } from '../../utils/resumeParser';
 import { CityDropdownInput } from '../../components/CityDropdownInput';
 import { IndustrialTrainingModal } from '../../components/IndustrialTrainingModal';
 
@@ -169,7 +168,27 @@ export const Register = () => {
   const [graduationType, setGraduationType] = useState<'REGULAR' | 'CORRESPONDENCE'>('REGULAR');
 
   const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [autoUploadedResumeUrl, setAutoUploadedResumeUrl] = useState('');
+  const uploadedResume = useRef<{ file: File; url: string } | null>(null);
+  const selectedResume = useRef<File | null>(null);
+  const pendingResume = useRef<{ file: File; result: Promise<{ resumeUrl?: string }> } | null>(null);
+  const availabilityChecks = useRef(new Map<string, { expires: number; result: Promise<boolean> }>());
+
+  const checkAvailability = (key: string, request: () => Promise<boolean>) => {
+    const cached = availabilityChecks.current.get(key);
+    if (cached && cached.expires > Date.now()) return cached.result;
+    const entry = { expires: Date.now() + 30_000, result: request() };
+    if (availabilityChecks.current.size >= 10) availabilityChecks.current.clear();
+    availabilityChecks.current.set(key, entry);
+    void entry.result.catch(() => {
+      if (availabilityChecks.current.get(key) === entry) availabilityChecks.current.delete(key);
+    });
+    return entry.result;
+  };
+
+  const emailExists = (address: string) => checkAvailability(`email:${address}`, async () =>
+    Boolean((await api.get('/users/check-email', { params: { email: address } })).data.exists));
+  const phoneExists = (number: string) => checkAvailability(`phone:${number}`, async () =>
+    (await authService.checkPhone(number)).exists);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isScanningResume, setIsScanningResume] = useState(false);
   const [scannedFields, setScannedFields] = useState<string[]>([]);
@@ -380,8 +399,7 @@ export const Register = () => {
     }
     try {
       setIsCheckingEmail(true);
-      const res = await api.get(`/users/check-email?email=${encodeURIComponent(trimmed)}`);
-      if (res.data.exists) {
+      if (await emailExists(trimmed)) {
         setFieldErrors(prev => ({
           ...prev,
           email: `This email is already registered. Please enter a different email address.`
@@ -411,8 +429,7 @@ export const Register = () => {
 
     try {
       setIsCheckingPhone(true);
-      const { exists } = await authService.checkPhone(normalized);
-      if (exists) {
+      if (await phoneExists(normalized)) {
         const message = 'This mobile number is already registered. Please sign in or use a different number.';
         setFieldErrors(prev => ({ ...prev, phone: message }));
         return message;
@@ -508,13 +525,18 @@ export const Register = () => {
       return;
     }
 
+    selectedResume.current = file;
+    uploadedResume.current = null;
     setResumeFile(file);
     setFieldErrors(prev => ({ ...prev, resumeFile: '' }));
     setIsScanningResume(true);
     setScannedFields([]);
 
     try {
-      const parsed = await parseResumeFile(file);
+      const result = import('../../utils/resumeParser').then(({ parseResumeFile }) => parseResumeFile(file));
+      pendingResume.current = { file, result };
+      const parsed = await result;
+      if (selectedResume.current !== file) return;
       const extracted: string[] = [];
 
       if (parsed.firstName) {
@@ -700,7 +722,7 @@ export const Register = () => {
       }
 
       if (parsed.resumeUrl) {
-        setAutoUploadedResumeUrl(parsed.resumeUrl);
+        uploadedResume.current = { file, url: parsed.resumeUrl };
       }
 
       setScannedFields(extracted);
@@ -717,7 +739,7 @@ export const Register = () => {
       console.error('Failed to parse resume:', error);
       toast.success('Resume attached! Please complete your details below.', { icon: '' });
     } finally {
-      setIsScanningResume(false);
+      if (selectedResume.current === file) setIsScanningResume(false);
     }
   };
 
@@ -731,6 +753,7 @@ export const Register = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isUploading || isLoading) return;
 
     setFormError('');
     const newErrors: { [key: string]: string } = {};
@@ -967,16 +990,16 @@ export const Register = () => {
     const asyncErrors: { [key: string]: string } = {};
 
     try {
-      const [emailRes, phoneError] = await Promise.all([
+      const [emailTaken, phoneError] = await Promise.all([
         (trimmedEmail && emailRegex.test(trimmedEmail))
-          ? api.get(`/users/check-email?email=${encodeURIComponent(trimmedEmail)}`).catch(() => null)
+          ? emailExists(trimmedEmail).catch(() => false)
           : Promise.resolve(null),
         (role === 'candidate' && phone.replace(/\D/g, '').length === 10)
           ? checkPhoneUnique(phone).catch(() => null)
           : Promise.resolve(null),
       ]);
 
-      if (emailRes?.data?.exists) {
+      if (emailTaken) {
         asyncErrors.email = 'This email is already registered. Please enter a different email address.';
       }
       if (phoneError) {
@@ -1004,7 +1027,11 @@ export const Register = () => {
     }
 
     setFieldErrors({});
-    let uploadedResumeUrl = autoUploadedResumeUrl || '';
+    let uploadedResumeUrl = uploadedResume.current?.file === resumeFile ? uploadedResume.current?.url || '' : '';
+
+    if (!uploadedResumeUrl && role === 'candidate' && resumeFile && pendingResume.current?.file === resumeFile) {
+      uploadedResumeUrl = (await pendingResume.current.result.catch(() => null))?.resumeUrl || '';
+    }
 
     if (!uploadedResumeUrl && role === 'candidate' && resumeFile) {
       setIsUploading(true);
@@ -1015,6 +1042,7 @@ export const Register = () => {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
         uploadedResumeUrl = res.data.url;
+        uploadedResume.current = { file: resumeFile, url: uploadedResumeUrl };
       } catch (error) {
         setFormError('Failed to upload resume. Please try again.');
         toast.error('Failed to upload resume. Please try again.');

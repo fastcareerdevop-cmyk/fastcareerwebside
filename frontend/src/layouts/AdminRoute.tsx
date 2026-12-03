@@ -23,7 +23,7 @@ export const AdminRoute = () => {
     if (!token) return;
     const controller = new AbortController();
     setFailed(false);
-    api.get<Pick<UserResponse, '_id' | 'id' | 'role'>>('/users/profile', { signal: controller.signal })
+    api.get<Pick<UserResponse, '_id' | 'id' | 'role'>>('/users/session-access', { signal: controller.signal })
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         if (userId !== (data.id || data._id)) {

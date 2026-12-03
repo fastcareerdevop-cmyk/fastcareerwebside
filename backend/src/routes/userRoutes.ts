@@ -1,4 +1,5 @@
 import express from 'express';
+import { getAdminCandidatePage, getAdminDashboardCounts } from '../controllers/adminCandidateController';
 import { 
   authUser, 
   registerUser, 
@@ -23,7 +24,7 @@ import {
   verifyPasswordResetOtp,
   resetPassword
 } from '../controllers/userController';
-import { protect, admin, employerOrAdmin } from '../middleware/authMiddleware';
+import { protect, protectAccountIdentity, admin, adminOrEmployee, employerOrAdmin } from '../middleware/authMiddleware';
 import excelUpload from '../middleware/excelUploadMiddleware';
 import upload from '../middleware/uploadMiddleware';
 import { sendRegistrationWhatsApp } from '../utils/whatsappService';
@@ -60,6 +61,12 @@ router.post('/upload-resume', upload.single('resume'), (req, res) => {
   }
 });
 router.route('/profile').get(protect, getUserProfile).put(protect, updateUserProfile);
+router.get('/session-access', protectAccountIdentity, (req, res) => {
+  const { _id, role } = req.user;
+  res.json({ _id, id: _id, role });
+});
+router.get('/admin/candidates', protectAccountIdentity, adminOrEmployee, getAdminCandidatePage);
+router.get('/admin/dashboard-counts', protectAccountIdentity, adminOrEmployee, getAdminDashboardCounts);
 router.route('/candidates').get(protect, employerOrAdmin, getCandidates);
 router.delete('/candidates/:id', protect, admin, deleteCandidate);
 router.put('/candidates/assign-company', protect, admin, assignCandidatesToCompany);

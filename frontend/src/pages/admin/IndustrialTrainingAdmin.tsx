@@ -47,22 +47,42 @@ export const IndustrialTrainingAdmin: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [selectedApp, setSelectedApp] = useState<IndustrialApplication | null>(null);
 
-  const fetchApplications = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/industrial-training');
-      setApplications(res.data?.data || []);
-    } catch (err: any) {
-      console.error('Error fetching industrial applications:', err);
-      toast.error('Failed to load Industrial Training applications.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [page, setPage] = useState(1);
+  const [filteredCount, setFilteredCount] = useState(0);
+  const [batches, setBatches] = useState<string[]>([]);
+  const [stats, setStats] = useState({ total: 0, firstAttempt: 0, rankers: 0 });
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    fetchApplications();
-  }, []);
+    const controller = new AbortController();
+    setLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get('/industrial-training', {
+          signal: controller.signal,
+          params: { page, search, batch: batchFilter, firstAttempt: attemptFilter, batches: '1', stats: '1' },
+        });
+        if (controller.signal.aborted) return;
+        const maxPage = Math.max(1, Math.ceil(data.count / 10));
+        if (page > maxPage) {
+          setPage(maxPage);
+          return;
+        }
+        setApplications(data.data);
+        setFilteredCount(data.count);
+        setBatches(data.batches);
+        setStats(data.stats ?? { total: 0, firstAttempt: 0, rankers: 0 });
+      } catch (error) {
+        if (!controller.signal.aborted) toast.error('Failed to load Industrial Training applications.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, search ? 200 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [page, search, batchFilter, attemptFilter, revision]);
 
   const handleExportExcel = async () => {
     try {
@@ -84,32 +104,12 @@ export const IndustrialTrainingAdmin: React.FC = () => {
     try {
       await api.delete(`/industrial-training/${id}`);
       toast.success('Application removed successfully.');
-      setApplications(prev => prev.filter(app => app._id !== id));
+      setRevision(previous => previous + 1);
       if (selectedApp?._id === id) setSelectedApp(null);
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to delete application.');
     }
   };
-
-  // Filtered applications
-  const filtered = applications.filter(app => {
-    if (batchFilter && app.caInterBatch !== batchFilter) return false;
-    if (attemptFilter && app.bothGroups1stAttempt !== attemptFilter) return false;
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      (app.name || '').toLowerCase().includes(q) ||
-      (app.email || '').toLowerCase().includes(q) ||
-      (app.phone || '').toLowerCase().includes(q) ||
-      (app.articleshipFirmName || '').toLowerCase().includes(q) ||
-      (app.currentLocation || '').toLowerCase().includes(q) ||
-      (app.currentState || '').toLowerCase().includes(q) ||
-      (app.caInterRank || '').toLowerCase().includes(q)
-    );
-  });
-
-  const firstAttemptCount = applications.filter(a => a.bothGroups1stAttempt === 'Yes').length;
-  const rankerCount = applications.filter(a => a.caInterRank && a.caInterRank !== 'No Rank' && a.caInterRank !== 'No').length;
 
   return (
     <AdminLayout>
@@ -135,7 +135,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={fetchApplications}
+              onClick={() => setRevision(previous => previous + 1)}
               disabled={loading}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors shadow-2xs cursor-pointer"
               title="Refresh Records"
@@ -146,7 +146,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
 
             <button
               onClick={handleExportExcel}
-              disabled={exporting || applications.length === 0}
+              disabled={exporting || stats.total === 0}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs hover:shadow-md transition-all cursor-pointer"
             >
               <FileSpreadsheet size={15} />
@@ -161,7 +161,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-slate-500">Total Applicants</p>
-                <h3 className="text-2xl font-extrabold text-slate-900 mt-0.5">{applications.length}</h3>
+                <h3 className="text-2xl font-extrabold text-slate-900 mt-0.5">{stats.total}</h3>
               </div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <User size={20} />
@@ -174,14 +174,14 @@ export const IndustrialTrainingAdmin: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-slate-500">Both Groups in 1st Attempt</p>
-                <h3 className="text-2xl font-extrabold text-emerald-600 mt-0.5">{firstAttemptCount}</h3>
+                <h3 className="text-2xl font-extrabold text-emerald-600 mt-0.5">{stats.firstAttempt}</h3>
               </div>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 size={20} />
               </div>
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
-              {applications.length > 0 ? `${Math.round((firstAttemptCount / applications.length) * 100)}% of applicants` : '0%'}
+              {stats.total > 0 ? `${Math.round((stats.firstAttempt / stats.total) * 100)}% of applicants` : '0%'}
             </p>
           </div>
 
@@ -189,7 +189,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-slate-500">CA Inter Rankers</p>
-                <h3 className="text-2xl font-extrabold text-amber-600 mt-0.5">{rankerCount}</h3>
+                <h3 className="text-2xl font-extrabold text-amber-600 mt-0.5">{stats.rankers}</h3>
               </div>
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Award size={20} />
@@ -207,7 +207,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
               type="text"
               placeholder="Search by candidate name, email, phone, firm, city, or state..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setPage(1); setSearch(e.target.value); }}
               className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 outline-none"
             />
           </div>
@@ -215,18 +215,18 @@ export const IndustrialTrainingAdmin: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={batchFilter}
-              onChange={(e) => setBatchFilter(e.target.value)}
+              onChange={(e) => { setPage(1); setBatchFilter(e.target.value); }}
               className="border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">All CA Inter Batches</option>
-              {Array.from(new Set(applications.map(a => a.caInterBatch).filter(Boolean))).map(b => (
+              {batches.map(b => (
                 <option key={b} value={b}>{b}</option>
               ))}
             </select>
 
             <select
               value={attemptFilter}
-              onChange={(e) => setAttemptFilter(e.target.value)}
+              onChange={(e) => { setPage(1); setAttemptFilter(e.target.value); }}
               className="border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">All Attempts</option>
@@ -236,7 +236,7 @@ export const IndustrialTrainingAdmin: React.FC = () => {
 
             {(search || batchFilter || attemptFilter) && (
               <button
-                onClick={() => { setSearch(''); setBatchFilter(''); setAttemptFilter(''); }}
+                onClick={() => { setPage(1); setSearch(''); setBatchFilter(''); setAttemptFilter(''); }}
                 className="text-xs text-rose-600 hover:text-rose-700 font-bold px-2 py-1 cursor-pointer"
               >
                 Clear
@@ -276,10 +276,10 @@ export const IndustrialTrainingAdmin: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ) : filtered.length === 0 ? (
+                ) : filteredCount === 0 ? (
                   <tr>
                     <td colSpan={13} className="px-4 py-12 text-center text-slate-500">
-                      {applications.length === 0 ? (
+                      {stats.total === 0 ? (
                         <div>
                           <GraduationCap size={32} className="mx-auto text-slate-300 mb-2" />
                           <p className="font-semibold text-slate-700">No Industrial Training forms submitted yet.</p>
@@ -293,10 +293,10 @@ export const IndustrialTrainingAdmin: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((app, idx) => (
+                  applications.map((app, idx) => (
                     <tr key={app._id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">
-                        {idx + 1}
+                        {(page - 1) * 10 + idx + 1}
                       </td>
 
                       {/* Candidate */}
@@ -417,8 +417,14 @@ export const IndustrialTrainingAdmin: React.FC = () => {
 
           <div className="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
             <span>
-              Showing {filtered.length} of {applications.length} submitted candidates
+              Showing {applications.length ? (page - 1) * 10 + 1 : 0}–{(page - 1) * 10 + applications.length} of {filteredCount} submitted candidates
             </span>
+            {filteredCount > 10 && (
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setPage(previous => previous - 1)} disabled={loading || page <= 1}>Prev</button>
+                <button type="button" onClick={() => setPage(previous => previous + 1)} disabled={loading || page * 10 >= filteredCount}>Next</button>
+              </div>
+            )}
             <span>
               Click &quot;Download Excel Sheet&quot; to export all 16 fields matching your Excel format.
             </span>
