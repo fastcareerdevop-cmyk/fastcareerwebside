@@ -4,6 +4,19 @@ import { getResumeUrl } from './urlHelper';
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const isMissingExportValue = (value: unknown) =>
+  value == null || (typeof value === 'string' && /^(?:na|n\/a|null|undefined|-|—)?$/i.test(value.trim()));
+
+const blankMissingCells = (row: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(row).map(([column, value]) => [
+    column, isMissingExportValue(value) ? null : value,
+  ]));
+
+const formatPercent = (value: unknown) => isMissingExportValue(value) ? null : `${value}%`;
+
+const candidateName = (item: any) =>
+  [item.firstName, item.lastName].filter((part) => !isMissingExportValue(part)).join(' ').trim();
+
 /**
  * Format any date string to DD Mon YYYY format (e.g. 1984-10-13 -> 13 Oct 1984, 12-06-2001 -> 12 Jun 2001, 26 dec 2026)
  */
@@ -59,6 +72,10 @@ export const formatSessionToMonYY = (
   year?: string,
   fullStr?: string
 ): string => {
+  month = isMissingExportValue(month) ? undefined : month;
+  year = isMissingExportValue(year) ? undefined : year;
+  fullStr = isMissingExportValue(fullStr) ? undefined : fullStr;
+
   // Case 1: Separate month and year provided
   if (month && year) {
     const cleanM = String(month).trim();
@@ -102,6 +119,10 @@ export const formatArticleshipCompletionDate = (
   year?: string,
   fullStr?: string
 ): string => {
+  month = isMissingExportValue(month) ? undefined : month;
+  year = isMissingExportValue(year) ? undefined : year;
+  fullStr = isMissingExportValue(fullStr) ? undefined : fullStr;
+
   const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   // Case 1: Separate month and year provided
@@ -204,9 +225,9 @@ export const formatCandidateForExcel = (c: any, index?: number) => {
     isRealCompany
   );
 
-  return {
+  return blankMissingCells({
     'S. No.': typeof index === 'number' ? index + 1 : 1,
-    'FullName': `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.name || 'N/A',
+    'FullName': candidateName(c) || c.name || 'N/A',
     'EmailID': c.email || 'N/A',
     'MobNo': c.phone || pd.phone || 'N/A',
     'PerCity': pd.permanentCity || 'N/A',
@@ -217,8 +238,8 @@ export const formatCandidateForExcel = (c: any, index?: number) => {
     'Gender': pd.gender || c.gender || 'N/A',
     'MaritialStatus': pd.maritalStatus || 'N/A',
     'IsCAFinalBothGrpIn1stAtt': final.bothGroups1stAttempt ? 'Yes' : 'No',
-    'CAFinalG1_AttNos': final.group1Attempts || 'N/A',
-    'CAFinalG2_AttNos': final.group2Attempts || 'N/A',
+    'CAFinalG1_AttNos': final.group1Attempts ?? 'N/A',
+    'CAFinalG2_AttNos': final.group2Attempts ?? 'N/A',
     'CAFinal_IsRanker': (final.ranker === 'No' || !final.ranker) ? 'No' : String(final.ranker),
     'CAFinalSession': formatSessionToMonYY(
       final.completionSessionMonth,
@@ -226,8 +247,8 @@ export const formatCandidateForExcel = (c: any, index?: number) => {
       c.caFinalSession
     ),
     'IsCAInterBothGrpIn1stAtt': inter.bothGroups1stAttempt ? 'Yes' : 'No',
-    'CAInterG1_AttNos': inter.group1Attempts || 'N/A',
-    'CAInterG2_AttNos': inter.group2Attempts || 'N/A',
+    'CAInterG1_AttNos': inter.group1Attempts ?? 'N/A',
+    'CAInterG2_AttNos': inter.group2Attempts ?? 'N/A',
     'CAInter_IsRanker': (inter.ranker === 'No' || !inter.ranker) ? 'No' : String(inter.ranker),
     'CAInterSession': formatSessionToMonYY(
       inter.completionSessionMonth,
@@ -241,33 +262,33 @@ export const formatCandidateForExcel = (c: any, index?: number) => {
     ),
     'ArtFirmName_1': articleships[0]?.firmName || ca.articleshipFirm || 'N/A',
     'ArtFirmCity_1': articleships[0]?.city || ca.articleshipCity || 'N/A',
-    'ArtNoOfPartners_1': articleships[0]?.noOfPartners || 'N/A',
+    'ArtNoOfPartners_1': articleships[0]?.noOfPartners ?? 'N/A',
     'ArtFirmName_2': articleships[1]?.firmName || 'N/A',
     'ArtFirmName_3': articleships[2]?.firmName || 'N/A',
     'IsFresher': isExp ? 'No' : 'Yes',
     'CurOrg': exp.currentCompanyName || 'N/A',
-    'CurOrgCtc': exp.currentCTC || 'N/A',
+    'CurOrgCtc': exp.currentCTC ?? 'N/A',
     'CurOrgNoticePeriod': exp.noticePeriod || 'N/A',
     'IsUg_Completed': grad.completed || (grad.yearOfCompletion ? 'Yes' : 'No'),
     'UG_Year': grad.yearOfCompletion || 'N/A',
-    'UG_Per': grad.percentage ? `${grad.percentage}%` : 'N/A',
+    'UG_Per': formatPercent(grad.percentage),
     'UG_College': grad.college || grad.collegeName || 'N/A',
     'UG_RegularCorrspondence': grad.type || 'Regular',
-    'XII_per': c12.percentage ? `${c12.percentage}%` : 'N/A',
+    'XII_per': formatPercent(c12.percentage),
     'XII_Board': c12.board || 'N/A',
     'XII_Year': c12.year || 'N/A',
-    'X_per': c10.percentage ? `${c10.percentage}%` : 'N/A',
+    'X_per': formatPercent(c10.percentage),
     'X_Board': c10.board || 'N/A',
     'X_Year': c10.year || 'N/A',
     'ParticipateCity': pd.preferredCampusCity || pd.prefCity1 || 'N/A',
     'ArticleshipBig': (ca.big4Articleship && ca.big4Articleship !== 'No' && ca.big4Articleship !== 'none' && ca.big4Articleship !== '') ? 'Yes' : 'No',
     'IndustrialTrainee': ca.industrialTrainee || 'No',
     'ITCompanyName': ca.itCompanyName || ca.industrialCompany || (ca.industrialTrainee === 'Yes' ? (ca.natureOfWork || 'N/A') : 'N/A'),
-    'CAFinalPer': final.percentage ? `${final.percentage}%` : 'N/A',
+    'CAFinalPer': formatPercent(final.percentage),
     'IsListedCompanyWork': ca.listedCompanyWork || 'No',
     'NatureOfWork': ca.natureOfWork || exp.workProfile || 'N/A',
     'CreatedOn': regInfo.full || 'N/A'
-  };
+  });
 };
 
 /**
@@ -329,7 +350,7 @@ export const formatCandidateTo16Columns = (item: any) => {
 
   const name = (
     item.name ||
-    `${item.firstName || ''} ${item.lastName || ''}`.trim() ||
+    candidateName(item) ||
     'N/A'
   );
 
@@ -345,16 +366,16 @@ export const formatCandidateTo16Columns = (item: any) => {
 
   // CA both Group in 1st Attempt
   let both1st = 'No';
-  if (item.bothGroups1stAttempt !== undefined && item.bothGroups1stAttempt !== null) {
+  if (!isMissingExportValue(item.bothGroups1stAttempt)) {
     both1st = (item.bothGroups1stAttempt === 'Yes' || item.bothGroups1stAttempt === true) ? 'Yes' : 'No';
-  } else if (inter.bothGroups1stAttempt !== undefined) {
+  } else if (!isMissingExportValue(inter.bothGroups1stAttempt)) {
     both1st = inter.bothGroups1stAttempt ? 'Yes' : 'No';
   }
 
   // Group 1
-  let g1 = item.group1 || '';
-  if (!g1) {
-    if (inter.group1Attempts) {
+  let g1 = item.group1 ?? '';
+  if (isMissingExportValue(g1)) {
+    if (!isMissingExportValue(inter.group1Attempts)) {
       g1 = String(inter.group1Attempts);
     } else if (both1st === 'Yes') {
       g1 = '1';
@@ -366,9 +387,9 @@ export const formatCandidateTo16Columns = (item: any) => {
   }
 
   // Group 2
-  let g2 = item.group2 || '';
-  if (!g2) {
-    if (inter.group2Attempts) {
+  let g2 = item.group2 ?? '';
+  if (isMissingExportValue(g2)) {
+    if (!isMissingExportValue(inter.group2Attempts)) {
       g2 = String(inter.group2Attempts);
     } else if (both1st === 'Yes') {
       g2 = '1';
@@ -407,7 +428,7 @@ export const formatCandidateTo16Columns = (item: any) => {
     }
   }
 
-  return {
+  return blankMissingCells({
     'Name': name,
     'Email Address': item.email || 'N/A',
     'Phone Number': item.phone || pd.phone || 'N/A',
@@ -424,7 +445,7 @@ export const formatCandidateTo16Columns = (item: any) => {
     'CA Inter Rank': rank,
     "Articleship Firm's Name 1": firmName1,
     'Articleship Start Month and Year': artStart
-  };
+  });
 };
 
 /**
