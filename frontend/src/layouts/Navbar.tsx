@@ -128,6 +128,22 @@ export const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const updateHeaderHeight = () => {
+      root.style.setProperty('--site-header-height', `${header.offsetHeight}px`);
+    };
+    const observer = new ResizeObserver(updateHeaderHeight);
+    updateHeaderHeight();
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--site-header-height');
+    };
+  }, []);
+
   // Close menus on route change
   useEffect(() => {
     setSignUpModalOpen(false);

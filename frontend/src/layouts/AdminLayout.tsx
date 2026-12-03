@@ -27,9 +27,9 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row pt-20">
+    <div className="admin-layout min-h-screen bg-slate-50 flex flex-col md:flex-row pt-[var(--site-header-height,106px)]">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-white border-r border-slate-200 shrink-0 h-auto md:min-h-[calc(100vh-64px)] shadow-sm z-10">
+      <aside className="w-full md:w-64 bg-white border-r border-slate-200 shrink-0 shadow-sm z-10 md:sticky md:top-[var(--site-header-height,106px)] md:self-start md:h-[calc(100dvh-var(--site-header-height,106px))] md:overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center gap-4 mb-8 bg-slate-50 p-3 rounded-xl border border-slate-100">
             <div className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center shrink-0">

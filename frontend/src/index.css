@@ -102,9 +102,11 @@
 }
 
 
-/* Let both card stacks stick to the page scrollport. */
+/* Keep sticky cards and the admin sidebar attached to the page scrollport. */
 html:has(.fast-scroll-stack),
-body:has(.fast-scroll-stack) {
+body:has(.fast-scroll-stack),
+html:has(.admin-layout),
+body:has(.admin-layout) {
   overflow-x: clip;
 }
 
