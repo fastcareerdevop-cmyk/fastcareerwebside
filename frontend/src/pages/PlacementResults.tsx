@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   TrendingDown, 
@@ -30,10 +30,11 @@ import {
   FileDown,
   Presentation
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { RecruiterMarquee } from '../components/RecruiterMarquee';
 import { ExecutiveLeadershipCards } from '../components/ExecutiveLeadershipCards';
+import { campusEvents } from '../data/campusEvents';
 
 const passOutAttempts = [
   { attempt: 'May 2024', count: 20446, heightPct: '100%', color: 'bg-blue-600', isCurrent: false },
@@ -85,6 +86,14 @@ const comparativeData = [
 export const PlacementResults = () => {
   const [activeImageModal, setActiveImageModal] = useState<string | null>(null);
 
+  const { hash, key } = useLocation();
+
+  useEffect(() => {
+    if (hash !== '#salary') return;
+    const frame = window.requestAnimationFrame(() => document.getElementById('salary')?.scrollIntoView());
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash, key]);
+
   return (
     <div className="w-full bg-slate-50 min-h-screen">
       
@@ -113,7 +122,7 @@ export const PlacementResults = () => {
               </button>
               <img 
                 src={activeImageModal} 
-                alt="Presentation Slide" 
+                alt={campusEvents.find((event) => event.imageUrl === activeImageModal)?.title ?? "Presentation Slide"}
                 className="w-full h-auto max-h-[85vh] object-contain"
               />
             </motion.div>
@@ -202,6 +211,42 @@ export const PlacementResults = () => {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <section id="salary" aria-labelledby="salary-heading" className="scroll-mt-32 bg-white border-b border-slate-200 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="rounded-3xl border border-blue-100 bg-blue-50 px-6 py-8 sm:p-10">
+            <h2 id="salary-heading" className="text-3xl font-black text-slate-900">CA Placement Salary</h2>
+            <p className="mt-3 text-xl font-bold text-blue-800">₹10 LPA to ₹1+ crore CTC</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+              FAST Careers lists this range across CA recruitment roles, from audit and taxation to CFO and leadership positions.
+              Salary varies by role and employer.
+            </p>
+            <Link to="/jobs" className="mt-5 inline-flex items-center gap-2 font-semibold text-blue-800 hover:underline">
+              View current openings <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-12 flex flex-wrap items-baseline justify-between gap-3">
+            <h3 className="text-2xl font-bold text-slate-900">CA Campus Glimpses</h3>
+            <Link to="/ca-campus" className="font-semibold text-blue-800 hover:underline">Explore CA Campus</Link>
+          </div>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {campusEvents.map((event) => (
+              <button
+                key={event.id}
+                type="button"
+                onClick={() => setActiveImageModal(event.imageUrl)}
+                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                <div className="aspect-4/3 overflow-hidden bg-slate-100">
+                  <img src={event.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                </div>
+                <span className="block px-4 py-3 text-sm font-semibold text-slate-900">{event.title}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

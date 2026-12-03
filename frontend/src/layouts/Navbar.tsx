@@ -24,7 +24,6 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { name: 'Home', path: '/' },
-  { name: 'CA‑IT', path: '/ca-it' },
   {
     name: 'About',
     path: '/about',
@@ -49,54 +48,6 @@ const navItems: NavItem[] = [
     footerPath: '/about',
   },
   {
-    name: 'CA Placements',
-    path: '/placement-results',
-    columns: [
-      {
-        heading: 'For CA Candidates',
-        items: [
-          { label: 'Placement Results', path: '/placement-results' },
-          { label: 'Current Job Openings', path: '/jobs' },
-          { label: 'Register Free on Portal', path: '/register' },
-          { label: 'Industrial Training (CA‑IT)', path: '/ca-it' },
-        ],
-      },
-      {
-        heading: 'Portal & Assessments',
-        items: [
-          { label: 'Fast Selection Test', path: '/candidate/fast-selection' },
-          { label: 'Job Fair', path: '/candidate/job-fair' },
-          { label: 'Candidate Sign In', path: '/login' },
-        ],
-      },
-    ],
-    footerLabel: 'All CA Placements',
-    footerPath: '/placement-results',
-  },
-  {
-    name: 'CA Campus',
-    path: '/ca-campus',
-    columns: [
-      {
-        heading: 'National Campus Drives',
-        items: [
-          { label: 'Campus Glimpses & Events', path: '/ca-campus' },
-          { label: 'Enlist for Campus Drive', path: '/placement-drive' },
-          { label: 'Registered Companies', path: '/candidate/companies' },
-        ],
-      },
-      {
-        heading: 'Campus Tracks',
-        items: [
-          { label: 'CA Fresher Placements', path: '/placement-results' },
-          { label: 'Industrial Training (CA‑IT)', path: '/ca-it' },
-        ],
-      },
-    ],
-    footerLabel: 'Explore CA Campus',
-    footerPath: '/ca-campus',
-  },
-  {
     name: 'Services',
     path: '/services',
     columns: [
@@ -119,6 +70,41 @@ const navItems: NavItem[] = [
     footerLabel: 'All Services',
     footerPath: '/services',
   },
+  {
+    name: 'CA Placements',
+    path: '/placement-results',
+    columns: [
+      {
+        heading: 'For CA Candidates',
+        items: [
+          { label: 'Placement Results', path: '/placement-results' },
+          { label: 'Salary', path: '/placement-results#salary' },
+          { label: 'Current Job Openings', path: '/jobs' },
+          { label: 'Register Free on Portal', path: '/register' },
+          { label: 'Industrial Training (CA‑IT)', path: '/ca-it' },
+        ],
+      },
+      {
+        heading: 'Portal & Assessments',
+        items: [
+          { label: 'Fast Selection Test', path: '/candidate/fast-selection' },
+          { label: 'Job Fair', path: '/candidate/job-fair' },
+          { label: 'Candidate Sign In', path: '/login' },
+        ],
+      },
+      {
+        heading: 'CA Campus',
+        items: [
+          { label: 'Campus Glimpses & Events', path: '/ca-campus' },
+          { label: 'Enlist for Campus Drive', path: '/placement-drive' },
+          { label: 'Registered Companies', path: '/candidate/companies' },
+        ],
+      },
+    ],
+    footerLabel: 'All CA Placements',
+    footerPath: '/placement-results',
+  },
+  { name: 'CA‑IT', path: '/ca-it' },
   { name: 'Contact', path: '/contact' },
 ];
 
