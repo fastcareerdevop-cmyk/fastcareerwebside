@@ -176,8 +176,9 @@ export const Navbar = () => {
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <img src="/fast-careers-mark.svg" alt="" className="h-9 sm:h-10 w-auto object-contain" />
             <div className="flex flex-col leading-tight">
-              <span className="text-[17px] sm:text-[19px] font-bold text-[#1a3a5c] tracking-[-0.02em]">
-                FAST <span className="text-blue-600">CAREERS</span>
+              <span className="flex items-baseline gap-1.5 leading-none">
+                <span className="font-['Montserrat_Wordmark',sans-serif] text-[21px] font-black italic text-[#1a3a5c] sm:text-[24px]">FAST</span>
+                <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[8px] text-blue-600 max-[359px]:tracking-[5px] sm:text-[13px] sm:tracking-[9px]">CAREERS</span>
               </span>
               <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 tracking-widest uppercase">
                 Since 2008
@@ -200,7 +201,7 @@ export const Navbar = () => {
                     key={link.name}
                     to={link.path}
                     onMouseEnter={() => setActiveDropdown(null)}
-                    className={`px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
+                    className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
                       isHighlighted
                         ? 'bg-[#191C1F] text-white'
                         : 'text-[#111827] hover:bg-slate-100'
@@ -217,7 +218,7 @@ export const Navbar = () => {
                   type="button"
                   onMouseEnter={() => setActiveDropdown(link.name)}
                   onClick={() => setActiveDropdown(isMenuOpen ? null : link.name)}
-                  className={`px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all cursor-pointer ${
+                  className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all cursor-pointer ${
                     isHighlighted
                       ? 'bg-[#191C1F] text-white'
                       : 'text-[#111827] hover:bg-slate-100'
