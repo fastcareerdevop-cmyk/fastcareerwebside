@@ -48,7 +48,7 @@ function ContactEnquiryForm() {
   }
 
   return (
-    <section aria-labelledby="contact-form-title" className="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <section aria-labelledby="contact-form-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <h2 id="contact-form-title" className="text-2xl font-black text-slate-900">Send us an enquiry</h2>
       <p className="mt-2 text-sm text-slate-600">
         Ask about CA placements, industrial training or hiring. All fields are required except company.
@@ -77,7 +77,7 @@ function ContactEnquiryForm() {
         {status === 'sent' && <p role="status" className="mt-3 text-sm font-medium text-emerald-700">Your enquiry was sent successfully.</p>}
         {status === 'error' && (
           <p role="alert" className="mt-3 text-sm text-red-700">
-            We couldn’t send your enquiry. Please try again or use the email or WhatsApp link above.
+            We couldn’t send your enquiry. Please try again or use the email or WhatsApp contact option.
           </p>
         )}
       </form>
@@ -111,27 +111,28 @@ export const Contact = () => (
 
     <section className="bg-gray-50 px-4 py-16">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {contactOptions.map(({ label, detail, href, icon: Icon, opensInNewTab }) => (
-            <a
-              key={label}
-              href={href}
-              target={opensInNewTab ? '_blank' : undefined}
-              rel={opensInNewTab ? 'noopener noreferrer' : undefined}
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
-            >
-              <span className="shrink-0 rounded-xl bg-blue-50 p-3 text-blue-600">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-bold text-slate-900">{label}</span>
-                <span className="break-all text-sm text-slate-600">{detail}</span>
-              </span>
-            </a>
-          ))}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+          <ContactEnquiryForm />
+          <div className="grid gap-4">
+            {contactOptions.map(({ label, detail, href, icon: Icon, opensInNewTab }) => (
+              <a
+                key={label}
+                href={href}
+                target={opensInNewTab ? '_blank' : undefined}
+                rel={opensInNewTab ? 'noopener noreferrer' : undefined}
+                className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              >
+                <span className="shrink-0 rounded-xl bg-blue-50 p-3 text-blue-600">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold text-slate-900">{label}</span>
+                  <span className="break-all text-sm text-slate-600">{detail}</span>
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
-
-        <ContactEnquiryForm />
 
         {/* Executive Leadership Direct Contacts */}
         <div className="mt-14">
