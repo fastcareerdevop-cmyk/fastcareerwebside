@@ -79,6 +79,10 @@ if (fs.existsSync(clientPath)) {
       if (filePath.endsWith('.mjs') || filePath.endsWith('.js')) {
         res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
       }
+      if (path.dirname(filePath) === path.join(clientPath, 'assets') &&
+          /-[A-Za-z0-9_-]{8}\.[^.]+$/.test(path.basename(filePath))) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
       if (filePath.endsWith('index.html')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.setHeader('Pragma', 'no-cache');

@@ -442,78 +442,79 @@ export const submitIndustrialTraining = async (req: Request, res: Response): Pro
  * Fetch all applications (for Admin)
  */
 export const getIndustrialTrainingApplications = async (req: Request, res: Response): Promise<void> => {
+  const value = (input: unknown) => typeof input === 'string' ? input : '';
+  const { search, batch, firstAttempt } = req.query;
+  const queryText = value(search);
+  const literalSearch = queryText.replace(/[\\%_]/g, '\\$&');
+  const page = req.query.page === undefined ? undefined :
+    Math.max(1, Math.min(1_000_000, Number.parseInt(value(req.query.page), 10) || 1));
+  const fields = [
+    'name', 'email', 'articleshipFirmName', 'currentLocation',
+    ...(req.query.view === 'modal' ? [] : ['phone', 'currentState', 'caInterRank']),
+  ];
+  const wantStats = req.query.stats === '1';
+  const wantBatches = req.query.batches === '1';
+  const skip = page ? (page - 1) * 10 : 0;
+  const whereClause = {
+    ...(queryText && { OR: fields.map(field => ({ [field]: { contains: literalSearch, mode: 'insensitive' } })) }),
+    ...(value(batch) && { caInterBatch: value(batch) }),
+    ...(value(firstAttempt) && { bothGroups1stAttempt: value(firstAttempt) }),
+  } as import('@prisma/client').Prisma.IndustrialTrainingWhereInput;
   try {
-    const { search, batch, firstAttempt } = req.query;
-
-    const query: any = {};
-
-    if (search) {
-      const searchRegex = new RegExp(String(search).trim(), 'i');
-      query.$or = [
-        { name: searchRegex },
-        { email: searchRegex },
-        { phone: searchRegex },
-        { currentLocation: searchRegex },
-        { articleshipFirmName: searchRegex }
-      ];
-    }
-
-    if (batch) {
-      query.caInterBatch = batch;
-    }
-
-    if (firstAttempt) {
-      query.bothGroups1stAttempt = firstAttempt;
-    }
-
     if (prisma) {
       try {
-        const whereClause: any = {};
-        if (search) {
-          whereClause.OR = [
-            { name: { contains: search as string, mode: 'insensitive' } },
-            { email: { contains: search as string, mode: 'insensitive' } },
-            { phone: { contains: search as string, mode: 'insensitive' } },
-            { currentLocation: { contains: search as string, mode: 'insensitive' } },
-            { articleshipFirmName: { contains: search as string, mode: 'insensitive' } }
-          ];
-        }
-        if (batch) {
-          whereClause.caInterBatch = batch as string;
-        }
-        if (firstAttempt) {
-          whereClause.bothGroups1stAttempt = firstAttempt as string;
-        }
-
-        const pgApps = await prisma.industrialTraining.findMany({
-          where: whereClause,
-          orderBy: { createdAt: 'desc' }
-        });
-
-        res.status(200).json({
-          success: true,
-          count: pgApps.length,
-          data: pgApps.map(a => ({ ...a, _id: a.id }))
+        const [rows, count, batches, stats] = await Promise.all([
+          prisma.industrialTraining.findMany({
+            where: whereClause,
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            ...(page && { skip, take: 10 }),
+            ...(page && { omit: { verificationCode: true } }),
+          }),
+          page ? prisma.industrialTraining.count({ where: whereClause }) : null,
+          wantBatches ? prisma.industrialTraining.groupBy({ by: ['caInterBatch'] }) : [],
+          wantStats ? prisma.$queryRaw<{ total: number; firstAttempt: number; rankers: number }[]>`
+            SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE "bothGroups1stAttempt" = 'Yes')::int AS "firstAttempt",
+              count(*) FILTER (WHERE "caInterRank" NOT IN ('', 'No Rank', 'No'))::int AS rankers
+            FROM industrial_trainings` : [],
+        ]);
+        res.json({ success: true, count: count ?? rows.length,
+          data: rows.map(row => ({ ...row, _id: row.id })),
+          batches: batches.map(row => row.caInterBatch).filter(Boolean), stats: stats[0],
         });
         return;
-      } catch (e) {
-        console.warn('Prisma getIndustrialTrainings warning:', e);
+      } catch (error) {
+        if (mongoose.connection.readyState !== 1) throw error;
       }
     }
-
     if (mongoose.connection.readyState === 1) {
-      const applications = await IndustrialTraining.find(query).sort({ createdAt: -1 });
-
-      res.status(200).json({
-        success: true,
-        count: applications.length,
-        data: applications
-      });
+      const escaped = queryText.replace(/[.*+?^\u0024{}()|[\]\\]/g, '\\$&');
+      const query = {
+        ...(queryText && { $or: fields.map(field => ({ [field]: new RegExp(escaped, 'i') })) }),
+        ...(value(batch) && { caInterBatch: value(batch) }),
+        ...(value(firstAttempt) && { bothGroups1stAttempt: value(firstAttempt) }),
+      };
+      const rows = IndustrialTraining.find(query).select(page ? '-verificationCode' : '').sort({ createdAt: -1, _id: -1 }).lean();
+      const [data, count, batches, stats] = await Promise.all([
+        page ? rows.skip(skip).limit(10) : rows,
+        page ? IndustrialTraining.countDocuments(query) : null,
+        wantBatches ? IndustrialTraining.distinct('caInterBatch') : [],
+        wantStats ? IndustrialTraining.aggregate([
+          { $group: {
+              _id: null,
+              total: { $sum: 1 },
+              firstAttempt: { $sum: { $cond: [{ $eq: ['$bothGroups1stAttempt', 'Yes'] }, 1, 0] } },
+              rankers: { $sum: { $cond: [
+                { $in: [{ $ifNull: ['$caInterRank', ''] }, ['', 'No Rank', 'No']] }, 0, 1,
+              ] } },
+          } },
+        ]) : [],
+      ]);
+      res.json({ success: true, count: count ?? data.length, data, batches: batches.filter(Boolean), stats: stats[0] });
       return;
     }
-
-    res.status(200).json({ success: true, count: 0, data: [] });
-  } catch (error: any) {
+    res.json({ success: true, count: 0, data: [], batches: [] });
+  } catch (error) {
     console.error('Error fetching Industrial Training applications:', error);
     res.status(500).json({ message: 'Failed to fetch applications.' });
   }

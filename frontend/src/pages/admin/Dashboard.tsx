@@ -11,17 +11,10 @@ import {
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
 import api from '../../services/api';
-import * as XLSX from 'xlsx';
-import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { getResumeUrl } from '../../utils/urlHelper';
-import { fetchCandidateResumeBlob, viewCandidateResume } from '../../utils/clientPdfGenerator';
-import { 
-  formatCandidateForExcel, 
-  downloadCandidatesExcel,
-  formatCandidateTo16Columns,
-  downloadFormatted16FieldExcel 
-} from '../../utils/excelExportHelper';
+const viewCandidateResume = async (...args: Parameters<typeof import('../../utils/clientPdfGenerator').viewCandidateResume>) =>
+  (await import('../../utils/clientPdfGenerator')).viewCandidateResume(...args);
 
 interface Candidate {
   _id: string;
@@ -79,6 +72,11 @@ export const AdminDashboard = () => {
   const [employers, setEmployers] = useState<Employer[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [counts, setCounts] = useState({ freshers: 0, experienced: 0, industrial: 0, employers: 0 });
+  const [totals, setTotals] = useState({ candidates: 0, industrial: 0 });
+  const [batches, setBatches] = useState<string[]>([]);
+  const [revision, setRevision] = useState(0);
+  const [loadingEmployers, setLoadingEmployers] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Company Modal State
@@ -113,22 +111,10 @@ export const AdminDashboard = () => {
       setActiveTab('industrial');
     } else if (tab === 'experienced') {
       setActiveTab('experienced');
-    } else if (tab === 'freshers' || tab === 'candidates') {
+    } else {
       setActiveTab('freshers');
     }
   }, [searchParams]);
-
-  const fetchIndustrialApplications = async () => {
-    try {
-      setLoadingIndustrial(true);
-      const res = await api.get('/industrial-training');
-      setIndustrialList(res.data?.data || []);
-    } catch (e) {
-      console.error('Error fetching industrial training applications:', e);
-    } finally {
-      setLoadingIndustrial(false);
-    }
-  };
 
   const handleExportIndustrialExcel = async () => {
     try {
@@ -145,7 +131,7 @@ export const AdminDashboard = () => {
     try {
       await api.delete(`/industrial-training/${id}`);
       toast.success('Record deleted successfully.');
-      setIndustrialList(prev => prev.filter(item => item._id !== id));
+      setRevision(previous => previous + 1);
     } catch (err) {
       toast.error('Failed to delete record.');
     }
@@ -156,41 +142,11 @@ export const AdminDashboard = () => {
     try {
       await api.delete(`/users/candidates/${id}`);
       toast.success(`Candidate "${name}" deleted successfully.`);
-      setCandidates(prev => prev.filter(item => item._id !== id));
+      setRevision(previous => previous + 1);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Failed to delete candidate.');
     }
   };
-
-  const fetchCandidates = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/users/candidates');
-      setCandidates(res.data || []);
-    } catch (error) {
-      console.error('Error fetching candidates:', error);
-      toast.error('Failed to load candidates.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchEmployers = async () => {
-    try {
-      const res = await api.get('/users/employers');
-      setEmployers(res.data || []);
-    } catch (error) {
-      console.error('Error fetching employers:', error);
-    }
-  };
-
-  useEffect(() => {
-    if (user?.token) {
-      fetchCandidates();
-      fetchEmployers();
-      fetchIndustrialApplications();
-    }
-  }, [user]);
 
   // Create Company Handler (Database Registration)
   const handleCreateCompany = async (e: React.FormEvent) => {
@@ -219,7 +175,7 @@ export const AdminDashboard = () => {
         email: '', 
         password: 'Company@123' 
       });
-      fetchEmployers();
+      setRevision(previous => previous + 1);
       setActiveModalTab('list');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to register company.');
@@ -229,140 +185,130 @@ export const AdminDashboard = () => {
   };
 
   // Helper to accurately classify experienced vs fresher candidates
-  const isCandidateExperienced = (c: Candidate): boolean => {
-    // 1. Explicit fresher flags take absolute highest precedence
-    if (
-      c.caPortfolio?.isFresherCA === true || 
-      c.isFresherCA === true || 
-      c.experienceInfo?.isExperienced === false ||
-      c.isExperienced === false
-    ) {
-      return false;
-    }
-
-    // 2. Explicit experienced flag
-    if (
-      c.experienceInfo?.isExperienced === true || 
-      c.isExperienced === true || 
-      (c as any).workExperience?.isExperienced === true
-    ) {
-      return true;
-    }
-
-    // 3. Real current company name check (ignoring N/A, None, empty)
-    const company = (c.experienceInfo?.currentCompanyName || '').trim().toUpperCase();
-    const isRealCompany = company.length > 0 && 
-      company !== 'N/A' && 
-      company !== 'NA' && 
-      company !== 'NONE' && 
-      company !== 'NOT APPLICABLE' &&
-      company !== 'N.A.' &&
-      company !== 'NULL';
-
-    if (isRealCompany) {
-      return true;
-    }
-
-    // 4. Valid work experience years check
-    const expYears = (c.experienceInfo?.experienceYears || '').toString().trim();
-    if (
-      expYears &&
-      expYears !== '0' &&
-      expYears !== '0-1 Years' &&
-      expYears !== '0-1 Year' &&
-      expYears !== 'Fresher' &&
-      !expYears.toLowerCase().includes('fresher')
-    ) {
-      if (
-        (c.experienceInfo?.currentDesignation && !c.experienceInfo.currentDesignation.toLowerCase().includes('fresher')) ||
-        (typeof c.experience === 'number' && c.experience > 0)
-      ) {
-        return true;
-      }
-    }
-
-    // 5. Array of experience items with valid length
-    if (Array.isArray(c.experience) && c.experience.length > 0) {
-      return true;
-    }
-
-    // 6. Explicit false on isFresherCA with positive experience years/number
-    if (
-      (c.caPortfolio?.isFresherCA === false || c.isFresherCA === false) &&
-      ((typeof c.experience === 'number' && c.experience > 0) || isRealCompany)
-    ) {
-      return true;
-    }
-
-    // Default fallback: if no company and not experienced, treat as fresher
-    return false;
-  };
-
-  const fresherCandidates = candidates.filter(c => !isCandidateExperienced(c));
-  const experiencedCandidates = candidates.filter(c => isCandidateExperienced(c));
-
-  // Determine active candidate set based on tab
-  const activeCandidatesList = activeTab === 'experienced'
-    ? experiencedCandidates
-    : fresherCandidates;
-
-  // Filter candidates by search query
-  const filteredCandidates = activeCandidatesList.filter(candidate => {
-    const fullName = `${candidate.firstName || ''} ${candidate.lastName || ''}`.toLowerCase();
-    const email = (candidate.email || '').toLowerCase();
-    const city = (candidate.personalDetails?.currentCity || '').toLowerCase();
-    const company = (candidate.experienceInfo?.currentCompanyName || '').toLowerCase();
-    const designation = (candidate.experienceInfo?.currentDesignation || '').toLowerCase();
-    const q = searchQuery.toLowerCase();
-
-    return (
-      fullName.includes(q) || 
-      email.includes(q) || 
-      city.includes(q) ||
-      company.includes(q) ||
-      designation.includes(q)
-    );
-  });
-
-  // Filter industrial training applications
-  const filteredIndustrial = industrialList.filter(app => {
-    if (industrialBatchFilter && app.caInterBatch !== industrialBatchFilter) return false;
-    if (industrialAttemptFilter && app.bothGroups1stAttempt !== industrialAttemptFilter) return false;
-    if (!industrialSearch) return true;
-    const q = industrialSearch.toLowerCase();
-    return (
-      (app.name || '').toLowerCase().includes(q) ||
-      (app.email || '').toLowerCase().includes(q) ||
-      (app.phone || '').toLowerCase().includes(q) ||
-      (app.articleshipFirmName || '').toLowerCase().includes(q) ||
-      (app.currentLocation || '').toLowerCase().includes(q) ||
-      (app.currentState || '').toLowerCase().includes(q) ||
-      (app.caInterRank || '').toLowerCase().includes(q)
-    );
-  });
-
-  // ── Custom Pagination (10 candidates per page) ──
   const [currentPage, setCurrentPage] = useState(1);
   const [industrialPage, setIndustrialPage] = useState(1);
   const itemsPerPage = 10;
+  const candidateTrack = activeTab === 'industrial' ? null : activeTab;
+  const industrialOpen = activeTab === 'industrial' || isIndustrialModalOpen;
+  const companiesOpen = isCompanyModalOpen && activeModalTab === 'list';
+  const token = user?.token;
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchQuery]);
+    if (!token) return;
+    const controller = new AbortController();
+    api.get('/users/admin/dashboard-counts', {
+      signal: controller.signal, params: { refresh: revision ? '1' : undefined },
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setCounts(data);
+    }).catch(error => {
+      if (!controller.signal.aborted) console.error('Failed to load dashboard counts:', error);
+    });
+    return () => controller.abort();
+  }, [token, revision]);
 
   useEffect(() => {
-    setIndustrialPage(1);
-  }, [industrialSearch, industrialBatchFilter, industrialAttemptFilter]);
+    if (!token || !candidateTrack) return;
+    const controller = new AbortController();
+    setLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get('/users/admin/candidates', {
+          signal: controller.signal,
+          params: { track: candidateTrack, search: searchQuery, page: currentPage },
+        });
+        if (controller.signal.aborted) return;
+        const maxPage = Math.max(1, Math.ceil(data.total / itemsPerPage));
+        if (currentPage > maxPage) {
+          setCurrentPage(maxPage);
+          return;
+        }
+        setCandidates(data.data);
+        setTotals(previous => ({ ...previous, candidates: data.total }));
+      } catch (error) {
+        if (!controller.signal.aborted) toast.error('Failed to load candidates.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, searchQuery ? 200 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [token, candidateTrack, searchQuery, currentPage, revision]);
 
-  const totalCandidatePages = Math.max(1, Math.ceil(filteredCandidates.length / itemsPerPage));
+  useEffect(() => {
+    if (!token || !industrialOpen) return;
+    const controller = new AbortController();
+    setLoadingIndustrial(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get('/industrial-training', {
+          signal: controller.signal,
+          params: {
+            page: industrialPage, search: industrialSearch, batches: '1',
+            batch: isIndustrialModalOpen ? undefined : industrialBatchFilter,
+            firstAttempt: isIndustrialModalOpen ? undefined : industrialAttemptFilter,
+            view: isIndustrialModalOpen ? 'modal' : undefined,
+          },
+        });
+        if (controller.signal.aborted) return;
+        const maxPage = Math.max(1, Math.ceil(data.count / itemsPerPage));
+        if (industrialPage > maxPage) {
+          setIndustrialPage(maxPage);
+          return;
+        }
+        setIndustrialList(data.data);
+        setBatches(data.batches);
+        setTotals(previous => ({ ...previous, industrial: data.count }));
+      } catch (error) {
+        if (!controller.signal.aborted) toast.error('Failed to load Industrial Training applications.');
+      } finally {
+        if (!controller.signal.aborted) setLoadingIndustrial(false);
+      }
+    }, industrialSearch ? 200 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [token, industrialOpen, industrialPage, industrialSearch, industrialBatchFilter, industrialAttemptFilter, isIndustrialModalOpen, revision]);
+
+  useEffect(() => {
+    if (!token || !companiesOpen) return;
+    const controller = new AbortController();
+    setLoadingEmployers(true);
+    api.get('/users/employers', { signal: controller.signal, params: { summary: '1' } })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setEmployers(data);
+      }).catch(() => {
+        if (!controller.signal.aborted) toast.error('Failed to load companies.');
+      }).finally(() => {
+        if (!controller.signal.aborted) setLoadingEmployers(false);
+      });
+    return () => controller.abort();
+  }, [token, companiesOpen, revision]);
+
+  const totalCandidatePages = Math.max(1, Math.ceil(totals.candidates / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = Math.min(startIndex + itemsPerPage, filteredCandidates.length);
-  const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
-
-  const totalIndustrialPages = Math.max(1, Math.ceil(filteredIndustrial.length / itemsPerPage));
+  const endIndex = Math.min(startIndex + itemsPerPage, totals.candidates);
+  const totalIndustrialPages = Math.max(1, Math.ceil(totals.industrial / itemsPerPage));
   const startIndIndex = (industrialPage - 1) * itemsPerPage;
-  const endIndIndex = Math.min(startIndIndex + itemsPerPage, filteredIndustrial.length);
-  const paginatedIndustrial = filteredIndustrial.slice(startIndIndex, endIndIndex);
+  const endIndIndex = Math.min(startIndIndex + itemsPerPage, totals.industrial);
+
+  const loadExportRows = async (fallbackToAll = false) => {
+    if (activeTab === 'industrial') {
+      const endpoint = '/industrial-training';
+      const { data } = await api.get(endpoint, { params: {
+        search: industrialSearch, batch: industrialBatchFilter, firstAttempt: industrialAttemptFilter,
+      } });
+      return data.count ? data.data : (await api.get(endpoint)).data.data;
+    }
+
+    const endpoint = '/users/admin/candidates';
+    const params = { track: activeTab, search: searchQuery, export: '1' };
+    const { data } = await api.get(endpoint, { params });
+    if (data.total || !fallbackToAll || !searchQuery) return data.data;
+    return (await api.get(endpoint, { params: { ...params, search: '' } })).data.data;
+  };
 
   const renderPagination = (
     currPage: number, 
@@ -445,14 +391,16 @@ export const AdminDashboard = () => {
   const handleBulkDownload = async () => {
     // ── Handle Industrial Training Tab Bulk Download ──
     if (activeTab === 'industrial') {
-      const currentList = filteredIndustrial.length > 0 ? filteredIndustrial : industrialList;
-      if (currentList.length === 0) {
-        toast.error('No industrial training candidates available to download.');
-        return;
-      }
-
       setDownloading(true);
       try {
+        const currentList: any[] = await loadExportRows();
+        if (!currentList.length) {
+          toast.error('No industrial training candidates available to download.');
+          return;
+        }
+        const [{ default: JSZip }, XLSX, { formatCandidateTo16Columns }, { fetchCandidateResumeBlob }] = await Promise.all([
+          import('jszip'), import('xlsx'), import('../../utils/excelExportHelper'), import('../../utils/clientPdfGenerator'),
+        ]);
         const zip = new JSZip();
 
         // 1. Standardized 16-field Excel
@@ -528,14 +476,16 @@ export const AdminDashboard = () => {
       return;
     }
 
-    // ── Handle Regular Candidates (Freshers / Experienced) ──
-    if (filteredCandidates.length === 0) {
-      toast.error('No candidates available to download.');
-      return;
-    }
-    
     setDownloading(true);
     try {
+      const filteredCandidates: Candidate[] = await loadExportRows();
+      if (!filteredCandidates.length) {
+        toast.error('No candidates available to download.');
+        return;
+      }
+      const [{ default: JSZip }, XLSX, { formatCandidateForExcel, formatCandidateTo16Columns }, { fetchCandidateResumeBlob }] = await Promise.all([
+        import('jszip'), import('xlsx'), import('../../utils/excelExportHelper'), import('../../utils/clientPdfGenerator'),
+      ]);
       const zip = new JSZip();
       
       const excelData = filteredCandidates.map((c, idx) => formatCandidateForExcel(c, idx));
@@ -588,63 +538,24 @@ export const AdminDashboard = () => {
     }
   };
 
-  const handleExportExcel = () => {
-    if (activeTab === 'industrial') {
-      const list = filteredIndustrial.length > 0 ? filteredIndustrial : industrialList;
-      if (list.length === 0) {
-        toast.error('No industrial candidates available to export.');
-        return;
-      }
-      try {
-        downloadFormatted16FieldExcel(list, 'Industrial_Training_16_Format');
-        toast.success('Downloaded 16-field Industrial Training Excel successfully!');
-      } catch (error) {
-        console.error('Error exporting Excel:', error);
-        toast.error('Failed to export Excel.');
-      }
-      return;
-    }
-
-    if (filteredCandidates.length === 0) {
-      toast.error('No candidates available to export.');
-      return;
-    }
+  const handleExportExcel = async (fallbackToAll = false) => {
     try {
-      downloadCandidatesExcel(filteredCandidates, activeTab === 'experienced' ? 'Experienced_Candidates_50_Format' : 'Fresher_Candidates_50_Format');
-      toast.success('Downloaded 50-field Candidates Excel sheet successfully!');
-    } catch (error) {
-      console.error('Error exporting Excel:', error);
-      toast.error('Failed to export Excel.');
-    }
-  };
-
-  const handleExportCustomFormatExcel = () => {
-    if (activeTab === 'industrial') {
-      const list = filteredIndustrial.length > 0 ? filteredIndustrial : industrialList;
-      if (!list || list.length === 0) {
-        toast.error('No industrial candidates available to export.');
-        return;
-      }
-      try {
-        downloadFormatted16FieldExcel(list, 'Industrial_Training_16_Format');
-        toast.success('Downloaded 16-field Industrial Training Excel sheet successfully!');
-      } catch (error) {
-        console.error('Error exporting formatted Excel:', error);
-        toast.error('Failed to export formatted Excel.');
-      }
-    } else {
-      const list = filteredCandidates.length > 0 ? filteredCandidates : activeCandidatesList;
-      if (!list || list.length === 0) {
+      const rows = await loadExportRows(fallbackToAll);
+      if (!rows.length) {
         toast.error('No candidates available to export.');
         return;
       }
-      try {
-        downloadCandidatesExcel(list, activeTab === 'experienced' ? 'Experienced_Candidates_50_Format' : 'Fresher_Candidates_50_Format');
-        toast.success('Downloaded 50-field formatted Candidates Excel sheet successfully!');
-      } catch (error) {
-        console.error('Error exporting formatted Excel:', error);
-        toast.error('Failed to export formatted Excel.');
+      const { downloadCandidatesExcel, downloadFormatted16FieldExcel } = await import('../../utils/excelExportHelper');
+      if (activeTab === 'industrial') {
+        downloadFormatted16FieldExcel(rows, 'Industrial_Training_16_Format');
+        toast.success('Downloaded 16-field Industrial Training Excel successfully!');
+      } else {
+        downloadCandidatesExcel(rows, activeTab === 'experienced' ? 'Experienced_Candidates_50_Format' : 'Fresher_Candidates_50_Format');
+        toast.success('Downloaded 50-field Candidates Excel sheet successfully!');
       }
+    } catch (error) {
+      console.error('Error exporting Excel:', error);
+      toast.error('Failed to export Excel.');
     }
   };
 
@@ -688,17 +599,17 @@ export const AdminDashboard = () => {
 
           <button 
             onClick={() => {
-              fetchIndustrialApplications();
+              setIndustrialPage(1);
               setIsIndustrialModalOpen(true);
             }}
             className="whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
             title="View CA Industrial Training Applications"
           >
-            <GraduationCap size={13} /> Industrial Training {industrialList.length > 0 && `(${industrialList.length})`}
+            <GraduationCap size={13} /> Industrial Training {counts.industrial > 0 && `(${industrialList.length})`}
           </button>
 
           <button 
-            onClick={handleExportExcel}
+            onClick={() => void handleExportExcel()}
             className="whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0"
             title="Download Excel spreadsheet with all candidate details"
           >
@@ -717,7 +628,7 @@ export const AdminDashboard = () => {
           </button>
 
           <button 
-            onClick={handleExportCustomFormatExcel}
+            onClick={() => void handleExportExcel(true)}
             className="whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0"
             title="Download Excel spreadsheet in the exact 16 standardized columns"
           >
@@ -729,7 +640,7 @@ export const AdminDashboard = () => {
       {/* Quick KPI Stat Cards (Compact Size) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <button
-          onClick={() => { setActiveTab('freshers'); setSearchParams({}); }}
+          onClick={() => { setCurrentPage(1); setActiveTab('freshers'); setSearchParams({}); }}
           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
             activeTab === 'freshers'
               ? 'bg-indigo-50/70 border-indigo-500 shadow-sm ring-2 ring-indigo-200'
@@ -739,7 +650,7 @@ export const AdminDashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-500">CA Freshers</p>
-              <h3 className="text-xl font-black text-indigo-700 mt-0.5">{fresherCandidates.length}</h3>
+              <h3 className="text-xl font-black text-indigo-700 mt-0.5">{counts.freshers}</h3>
             </div>
             <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
               <Users size={16} />
@@ -749,7 +660,7 @@ export const AdminDashboard = () => {
         </button>
 
         <button
-          onClick={() => { setActiveTab('experienced'); setSearchParams({ tab: 'experienced' }); }}
+          onClick={() => { setCurrentPage(1); setActiveTab('experienced'); setSearchParams({ tab: 'experienced' }); }}
           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
             activeTab === 'experienced'
               ? 'bg-emerald-50/70 border-emerald-500 shadow-sm ring-2 ring-emerald-200'
@@ -759,7 +670,7 @@ export const AdminDashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-500">Experienced Candidates</p>
-              <h3 className="text-xl font-black text-emerald-700 mt-0.5">{experiencedCandidates.length}</h3>
+              <h3 className="text-xl font-black text-emerald-700 mt-0.5">{counts.experienced}</h3>
             </div>
             <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
               <Briefcase size={16} />
@@ -769,7 +680,7 @@ export const AdminDashboard = () => {
         </button>
 
         <button
-          onClick={() => { setActiveTab('industrial'); setSearchParams({ tab: 'industrial' }); }}
+          onClick={() => { setIndustrialPage(1); setActiveTab('industrial'); setSearchParams({ tab: 'industrial' }); }}
           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
             activeTab === 'industrial'
               ? 'bg-amber-50/70 border-amber-500 shadow-sm ring-2 ring-amber-200'
@@ -782,7 +693,7 @@ export const AdminDashboard = () => {
                 <p className="text-[11px] font-semibold text-slate-500">Industrial Training</p>
                 <span className="text-[8px] font-black bg-amber-500 text-white px-1 py-0.2 rounded-full uppercase">HOT</span>
               </div>
-              <h3 className="text-xl font-black text-amber-600 mt-0.5">{industrialList.length}</h3>
+              <h3 className="text-xl font-black text-amber-600 mt-0.5">{counts.industrial}</h3>
             </div>
             <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <GraduationCap size={16} />
@@ -795,7 +706,7 @@ export const AdminDashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-500">Registered Companies</p>
-              <h3 className="text-xl font-black text-slate-900 mt-0.5">{employers.length}</h3>
+              <h3 className="text-xl font-black text-slate-900 mt-0.5">{counts.employers}</h3>
             </div>
             <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
               <Building2 size={16} />
@@ -808,7 +719,7 @@ export const AdminDashboard = () => {
       {/* Main Tab Switcher */}
       <div className="flex items-center gap-2 mb-6 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs overflow-x-auto">
         <button
-          onClick={() => { setActiveTab('freshers'); setSearchParams({}); }}
+          onClick={() => { setCurrentPage(1); setActiveTab('freshers'); setSearchParams({}); }}
           className={`flex-1 min-w-[180px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'freshers'
               ? 'bg-indigo-600 text-white shadow-xs'
@@ -820,12 +731,12 @@ export const AdminDashboard = () => {
           <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
             activeTab === 'freshers' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'
           }`}>
-            {fresherCandidates.length}
+            {counts.freshers}
           </span>
         </button>
 
         <button
-          onClick={() => { setActiveTab('experienced'); setSearchParams({ tab: 'experienced' }); }}
+          onClick={() => { setCurrentPage(1); setActiveTab('experienced'); setSearchParams({ tab: 'experienced' }); }}
           className={`flex-1 min-w-[200px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'experienced'
               ? 'bg-emerald-600 text-white shadow-xs'
@@ -837,12 +748,12 @@ export const AdminDashboard = () => {
           <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
             activeTab === 'experienced' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
           }`}>
-            {experiencedCandidates.length}
+            {counts.experienced}
           </span>
         </button>
 
         <button
-          onClick={() => { setActiveTab('industrial'); setSearchParams({ tab: 'industrial' }); }}
+          onClick={() => { setIndustrialPage(1); setActiveTab('industrial'); setSearchParams({ tab: 'industrial' }); }}
           className={`flex-1 min-w-[240px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === 'industrial'
               ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs'
@@ -854,7 +765,7 @@ export const AdminDashboard = () => {
           <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
             activeTab === 'industrial' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'
           }`}>
-            {industrialList.length}
+            {counts.industrial}
           </span>
         </button>
       </div>
@@ -870,13 +781,13 @@ export const AdminDashboard = () => {
                 type="text"
                 placeholder={activeTab === 'experienced' ? "Search experienced by name, company, designation, city..." : "Search freshers by name, email, or city..."}
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setCurrentPage(1); setSearchQuery(e.target.value); }}
                 className="pl-9 pr-4 py-2 w-full border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
               />
             </div>
 
             <div className="text-xs text-slate-500 font-medium">
-              Showing {filteredCandidates.length} of {activeCandidatesList.length} {activeTab === 'experienced' ? 'Experienced Candidates' : 'CA Freshers'}
+              Showing {totals.candidates} of {(activeTab === 'experienced' ? counts.experienced : counts.freshers)} {activeTab === 'experienced' ? 'Experienced Candidates' : 'CA Freshers'}
             </div>
           </div>
 
@@ -900,14 +811,14 @@ export const AdminDashboard = () => {
                         Loading candidate database...
                       </td>
                     </tr>
-                  ) : filteredCandidates.length === 0 ? (
+                  ) : totals.candidates === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-16 text-center text-slate-500">
                         No {activeTab === 'experienced' ? 'experienced candidates' : 'CA freshers'} found.
                       </td>
                     </tr>
                   ) : (
-                    paginatedCandidates.map((candidate) => (
+                    candidates.map((candidate) => (
                       <tr key={candidate._id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
@@ -1015,7 +926,7 @@ export const AdminDashboard = () => {
             </div>
 
             {/* Custom Pagination for Candidates (10 per page) */}
-            {renderPagination(currentPage, totalCandidatePages, filteredCandidates.length, setCurrentPage, startIndex, endIndex)}
+            {renderPagination(currentPage, totalCandidatePages, totals.candidates, setCurrentPage, startIndex, endIndex)}
           </div>
         </>
       )}
@@ -1031,7 +942,7 @@ export const AdminDashboard = () => {
                 type="text"
                 placeholder="Search by candidate name, email, phone, firm, city, or state..."
                 value={industrialSearch}
-                onChange={(e) => setIndustrialSearch(e.target.value)}
+                onChange={(e) => { setIndustrialPage(1); setIndustrialSearch(e.target.value); }}
                 className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 outline-none"
               />
             </div>
@@ -1039,18 +950,18 @@ export const AdminDashboard = () => {
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={industrialBatchFilter}
-                onChange={(e) => setIndustrialBatchFilter(e.target.value)}
+                onChange={(e) => { setIndustrialPage(1); setIndustrialBatchFilter(e.target.value); }}
                 className="border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 <option value="">All CA Inter Batches</option>
-                {Array.from(new Set(industrialList.map(a => a.caInterBatch).filter(Boolean))).map(b => (
+                {batches.map(b => (
                   <option key={b} value={b}>{b}</option>
                 ))}
               </select>
 
               <select
                 value={industrialAttemptFilter}
-                onChange={(e) => setIndustrialAttemptFilter(e.target.value)}
+                onChange={(e) => { setIndustrialPage(1); setIndustrialAttemptFilter(e.target.value); }}
                 className="border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 <option value="">All Attempts</option>
@@ -1067,7 +978,7 @@ export const AdminDashboard = () => {
               </button>
 
               <button
-                onClick={fetchIndustrialApplications}
+                onClick={() => setRevision(previous => previous + 1)}
                 className="p-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
                 title="Refresh"
               >
@@ -1107,10 +1018,10 @@ export const AdminDashboard = () => {
                         </div>
                       </td>
                     </tr>
-                  ) : filteredIndustrial.length === 0 ? (
+                  ) : totals.industrial === 0 ? (
                     <tr>
                       <td colSpan={13} className="px-4 py-12 text-center text-slate-500">
-                        {industrialList.length === 0 ? (
+                        {counts.industrial === 0 ? (
                           <div>
                             <GraduationCap size={32} className="mx-auto text-slate-300 mb-2" />
                             <p className="font-semibold text-slate-700">No Industrial Training forms submitted yet.</p>
@@ -1124,7 +1035,7 @@ export const AdminDashboard = () => {
                       </td>
                     </tr>
                   ) : (
-                    paginatedIndustrial.map((app, idx) => (
+                    industrialList.map((app, idx) => (
                       <tr key={app._id} className="hover:bg-slate-50/80 transition-colors">
                         <td className="px-3.5 py-3 text-slate-400 font-mono text-[11px]">{startIndIndex + idx + 1}</td>
                         <td className="px-3.5 py-3">
@@ -1247,7 +1158,7 @@ export const AdminDashboard = () => {
             </div>
 
             {/* Custom Pagination for Industrial Training (10 per page) */}
-            {renderPagination(industrialPage, totalIndustrialPages, filteredIndustrial.length, setIndustrialPage, startIndIndex, endIndIndex)}
+            {renderPagination(industrialPage, totalIndustrialPages, totals.industrial, setIndustrialPage, startIndIndex, endIndIndex)}
           </div>
         </div>
       )}
@@ -1295,7 +1206,7 @@ export const AdminDashboard = () => {
                     : 'border-transparent text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <Building size={16} /> Registered ({employers.length})
+                <Building size={16} /> Registered ({counts.employers})
               </button>
             </div>
 
@@ -1382,7 +1293,9 @@ export const AdminDashboard = () => {
                 </form>
               ) : (
                 <div className="space-y-3">
-                  {employers.length === 0 ? (
+                  {loadingEmployers ? (
+                    <div className="py-12 text-center text-slate-400 text-sm">Loading companies...</div>
+                  ) : employers.length === 0 ? (
                     <div className="py-12 text-center text-slate-400 text-sm">
                       No companies registered in database yet.
                     </div>
@@ -1431,7 +1344,7 @@ export const AdminDashboard = () => {
                 <div>
                   <h2 className="text-lg font-bold">CA Industrial Training Form Applications</h2>
                   <p className="text-xs text-blue-100 font-medium">
-                    {industrialList.length} verified candidate registrations recorded
+                    {counts.industrial} verified candidate registrations recorded
                   </p>
                 </div>
               </div>
@@ -1460,21 +1373,12 @@ export const AdminDashboard = () => {
                   type="text"
                   placeholder="Filter by candidate name, email, firm, or city..."
                   value={industrialSearch}
-                  onChange={(e) => setIndustrialSearch(e.target.value)}
+                  onChange={(e) => { setIndustrialPage(1); setIndustrialSearch(e.target.value); }}
                   className="pl-9 pr-4 py-2 w-full border border-slate-300 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <span className="text-xs text-slate-500 font-semibold">
-                Showing {industrialList.filter(app => {
-                  if (!industrialSearch) return true;
-                  const q = industrialSearch.toLowerCase();
-                  return (
-                    (app.name || '').toLowerCase().includes(q) ||
-                    (app.email || '').toLowerCase().includes(q) ||
-                    (app.articleshipFirmName || '').toLowerCase().includes(q) ||
-                    (app.currentLocation || '').toLowerCase().includes(q)
-                  );
-                }).length} applications
+                Showing {totals.industrial} applications
               </span>
             </div>
 
@@ -1507,18 +1411,7 @@ export const AdminDashboard = () => {
                       </td>
                     </tr>
                   ) : (
-                    industrialList
-                      .filter(app => {
-                        if (!industrialSearch) return true;
-                        const q = industrialSearch.toLowerCase();
-                        return (
-                          (app.name || '').toLowerCase().includes(q) ||
-                          (app.email || '').toLowerCase().includes(q) ||
-                          (app.articleshipFirmName || '').toLowerCase().includes(q) ||
-                          (app.currentLocation || '').toLowerCase().includes(q)
-                        );
-                      })
-                      .map((app) => (
+                    industrialList.map((app) => (
                         <tr key={app._id} className="hover:bg-slate-50 transition-colors">
                           <td className="px-3 py-3">
                             <p className="font-bold text-slate-900">{app.name}</p>
@@ -1564,6 +1457,8 @@ export const AdminDashboard = () => {
                 </tbody>
               </table>
             </div>
+
+            {renderPagination(industrialPage, totalIndustrialPages, totals.industrial, setIndustrialPage, startIndIndex, endIndIndex)}
 
             {/* Modal Footer */}
             <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">

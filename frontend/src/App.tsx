@@ -18,7 +18,7 @@ const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Con
 const JobListings = lazy(() => import('./pages/JobListings').then(m => ({ default: m.JobListings })));
 const JobDetails = lazy(() => import('./pages/JobDetails').then(m => ({ default: m.JobDetails })));
 import { Login } from './pages/auth/Login';
-import { Register } from './pages/auth/Register';
+const Register = lazy(() => import('./pages/auth/Register').then(m => ({ default: m.Register })));
 const PlacementDriveForm = lazy(() => import('./pages/PlacementDriveForm').then(m => ({ default: m.PlacementDriveForm })));
 const IndustrialTrainingPage = lazy(() => import('./pages/IndustrialTrainingPage').then(m => ({ default: m.IndustrialTrainingPage })));
 const CaIt = lazy(() => import('./pages/CaIt').then(m => ({ default: m.CaIt })));
@@ -37,20 +37,20 @@ const WantToChangeJob = lazy(() => import('./pages/candidate/WantToChangeJob').t
 const PlacementHistory = lazy(() => import('./pages/candidate/PlacementHistory').then(m => ({ default: m.PlacementHistory })));
 const ShareJob = lazy(() => import('./pages/candidate/ShareJob').then(m => ({ default: m.ShareJob })));
 const FastSelectionTest = lazy(() => import('./pages/candidate/FastSelectionTest').then(m => ({ default: m.FastSelectionTest })));
-// Core Dashboard Pages (Direct Import for Instant Sidebar Navigation)
-import { EmployerDashboard } from './pages/employer/Dashboard';
-import { EmployerApplications } from './pages/employer/Applications';
-import { ManageJobs } from './pages/employer/ManageJobs';
-import { EmployerCandidates } from './pages/employer/Candidates';
-import { EmployerBilling } from './pages/employer/Billing';
-import { CompanyProfile } from './pages/employer/CompanyProfile';
-import { PlatformData } from './pages/employer/PlatformData';
+// Dashboard routes are loaded when opened.
+const EmployerDashboard = lazy(() => import('./pages/employer/Dashboard').then(m => ({ default: m.EmployerDashboard })));
+const EmployerApplications = lazy(() => import('./pages/employer/Applications').then(m => ({ default: m.EmployerApplications })));
+const ManageJobs = lazy(() => import('./pages/employer/ManageJobs').then(m => ({ default: m.ManageJobs })));
+const EmployerCandidates = lazy(() => import('./pages/employer/Candidates').then(m => ({ default: m.EmployerCandidates })));
+const EmployerBilling = lazy(() => import('./pages/employer/Billing').then(m => ({ default: m.EmployerBilling })));
+const CompanyProfile = lazy(() => import('./pages/employer/CompanyProfile').then(m => ({ default: m.CompanyProfile })));
+const PlatformData = lazy(() => import('./pages/employer/PlatformData').then(m => ({ default: m.PlatformData })));
 
-import { AdminDashboard } from './pages/admin/Dashboard';
-import { AddCompany } from './pages/admin/AddCompany';
-import { AddEmployee } from './pages/admin/AddEmployee';
-import { CandidateTestResults } from './pages/admin/CandidateTestResults';
-import { StudentBarcodeSheet2 } from './pages/admin/StudentBarcodeSheet2';
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard').then(m => ({ default: m.AdminDashboard })));
+const AddCompany = lazy(() => import('./pages/admin/AddCompany').then(m => ({ default: m.AddCompany })));
+const AddEmployee = lazy(() => import('./pages/admin/AddEmployee').then(m => ({ default: m.AddEmployee })));
+const CandidateTestResults = lazy(() => import('./pages/admin/CandidateTestResults').then(m => ({ default: m.CandidateTestResults })));
+const StudentBarcodeSheet2 = lazy(() => import('./pages/admin/StudentBarcodeSheet2').then(m => ({ default: m.StudentBarcodeSheet2 })));
 
 function App() {
   return (

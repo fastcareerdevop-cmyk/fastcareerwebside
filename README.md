@@ -16,3 +16,10 @@ Check the deployment log for `Build complete!`, then verify
 
 - Frontend: React + Vite
 - Backend: Express + TypeScript + Prisma
+
+## Performance indexes
+
+For an existing PostgreSQL installation, run `backend/prisma/performance-indexes.sql` against
+the deployment database in autocommit mode. Its concurrent statements add indexes for the
+case-insensitive sign-in lookup and the date-ordered admin lists without updating user records.
+MongoDB index definitions are in the User and IndustrialTraining models.

@@ -28,7 +28,7 @@ const sanitizeUser = (user: any) => {
   return safeUser;
 };
 
-export const protect = async (req: Request, res: Response, next: NextFunction) => {
+const authenticate = async (req: Request, res: Response, next: NextFunction, identityOnly: boolean) => {
   let token: string | undefined;
 
   // 1. Extract token from header or query param
@@ -50,11 +50,14 @@ export const protect = async (req: Request, res: Response, next: NextFunction) =
       const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] }) as JwtPayload;
       if (typeof decoded.id === 'string' && decoded.id) {
         if (prisma) {
-          const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+          const user = await prisma.user.findUnique({
+            where: { id: decoded.id },
+            ...(identityOnly && { select: { id: true, role: true } }),
+          });
           if (user) req.user = { ...sanitizeUser(user), _id: user.id };
         }
         if (!req.user && mongoose.connection.readyState === 1 && mongoose.isValidObjectId(decoded.id)) {
-          const user = await User.findById(decoded.id);
+          const user = await User.findById(decoded.id).select(identityOnly ? 'role' : '');
           if (user) req.user = sanitizeUser(user.toObject());
         }
       }
@@ -68,6 +71,9 @@ export const protect = async (req: Request, res: Response, next: NextFunction) =
   // 4. If no valid user found
   return res.status(401).json({ message: 'Authentication required. Please log in.' });
 };
+
+export const protect = (req: Request, res: Response, next: NextFunction) => authenticate(req, res, next, false);
+export const protectAccountIdentity = (req: Request, res: Response, next: NextFunction) => authenticate(req, res, next, true);
 
 export const admin = (req: Request, res: Response, next: NextFunction) => {
   if (req.user && req.user.role === 'admin') {
