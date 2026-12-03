@@ -1,5 +1,9 @@
+import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { Button } from '../components/Button';
+import { Input } from '../components/Input';
+import api from '../services/api';
 import { ExecutiveLeadershipCards } from '../components/ExecutiveLeadershipCards';
 
 const contactOptions = [
@@ -23,6 +27,63 @@ const contactOptions = [
     icon: Phone,
   },
 ];
+
+function ContactEnquiryForm() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === 'sending') return;
+
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    setStatus('sending');
+    try {
+      await api.post('/contact', fields, { timeout: 45_000 });
+      form.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('error');
+    }
+  }
+
+  return (
+    <section aria-labelledby="contact-form-title" className="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <h2 id="contact-form-title" className="text-2xl font-black text-slate-900">Send us an enquiry</h2>
+      <p className="mt-2 text-sm text-slate-600">
+        Ask about CA placements, industrial training or hiring. All fields are required except company.
+      </p>
+      <form onSubmit={handleSubmit} className="mt-6">
+        <fieldset disabled={status === 'sending'}>
+          <div className="grid gap-x-5 sm:grid-cols-2">
+            <Input id="contact-name" name="name" label="Full name" autoComplete="name" required maxLength={100} pattern=".*\S.*" />
+            <Input id="contact-email" name="email" label="Email address" type="email" autoComplete="email" required maxLength={254} />
+            <Input id="contact-phone" name="phone" label="Phone number" type="tel" autoComplete="tel" required maxLength={30} />
+            <Input id="contact-company" name="company" label="Company (optional)" autoComplete="organization" maxLength={150} />
+          </div>
+          <label htmlFor="contact-message" className="mb-1 block text-sm font-medium text-slate-900">Message</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows={5}
+            required
+            maxLength={3000}
+            className="w-full rounded-md border border-gray-300 px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <Button type="submit" className="mt-4" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending…' : 'Send enquiry'}
+          </Button>
+        </fieldset>
+        {status === 'sent' && <p role="status" className="mt-3 text-sm font-medium text-emerald-700">Your enquiry was sent successfully.</p>}
+        {status === 'error' && (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            We couldn’t send your enquiry. Please try again or use the email or WhatsApp link above.
+          </p>
+        )}
+      </form>
+    </section>
+  );
+}
 
 export const Contact = () => (
   <div className="w-full">
@@ -69,6 +130,8 @@ export const Contact = () => (
             </a>
           ))}
         </div>
+
+        <ContactEnquiryForm />
 
         {/* Executive Leadership Direct Contacts */}
         <div className="mt-14">

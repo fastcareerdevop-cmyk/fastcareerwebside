@@ -32,6 +32,38 @@ const createTransporter = (user: string | undefined, pass: string | undefined) =
   return nodemailer.createTransport({ service: 'gmail', auth, ...timeouts });
 };
 
+export const sendContactEnquiry = async (enquiry: {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  message: string;
+}) => {
+  const { user, pass } = getEmailCredentials();
+  if (!user || !pass) {
+    throw new Error('Email delivery is not configured.');
+  }
+
+  const delivery = await createTransporter(user, pass).sendMail({
+    from: `Fast Careers <${user}>`,
+    to: process.env.CONTACT_EMAIL_TO?.trim() || 'divyayadav141203@gmail.com',
+    replyTo: enquiry.email,
+    subject: 'New FAST Careers contact enquiry',
+    text: [
+      `Name: ${enquiry.name}`,
+      `Email: ${enquiry.email}`,
+      `Phone: ${enquiry.phone}`,
+      `Company: ${enquiry.company || '—'}`,
+      '',
+      enquiry.message,
+    ].join('\n'),
+  });
+
+  if (delivery.accepted.length === 0) {
+    throw new Error('SMTP did not accept the contact enquiry.');
+  }
+};
+
 let smtpVerifiedUntil = 0;
 let smtpVerification: Promise<void> | undefined;
 
