@@ -630,7 +630,11 @@ export const exportIndustrialTrainingExcel = async (req: Request, res: Response)
       'Application Date': formatDateCustom(app.createdAt)
     }));
 
-    const worksheet = XLSX.utils.json_to_sheet(formattedRows);
+    const worksheet = XLSX.utils.json_to_sheet(formattedRows.map((row) =>
+      Object.fromEntries(Object.entries(row).map(([column, value]) => [
+        column, typeof value === 'string' && /^(?:na|n\/a|null|undefined|-|—)?$/i.test(value.trim()) ? null : value,
+      ]))
+    ));
 
     // Auto-fit column widths
     const colWidths = [
