@@ -189,15 +189,8 @@ export const Navbar = () => {
       <TickerBanner />
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${isScrolled ? 'py-2' : 'py-2.5'}`}>
         <div className="flex justify-between items-center h-12">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <img src="/fast-careers-mark.svg" alt="" className="h-9 sm:h-10 w-auto object-contain" />
-            <div className="flex flex-col items-start leading-none">
-              <span className="font-['Montserrat_Wordmark',sans-serif] text-[21px] font-black italic text-[#1a3a5c] sm:text-[24px]">FAST</span>
-              <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[0.38em] text-[#737373] sm:text-[13px]">CAREERS</span>
-              <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 tracking-widest uppercase">
-                Since 2008
-              </span>
-            </div>
+          <Link to="/" className="shrink-0">
+            <img src="/logo.png" alt="FAST Careers" width={459} height={197} className="h-10 sm:h-12 w-auto object-contain" />
           </Link>
 
           {/* Desktop Navigation Links with FAST.edu.in / Revolut Pill + Mega Menu */}
