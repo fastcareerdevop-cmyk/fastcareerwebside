@@ -191,11 +191,9 @@ export const Navbar = () => {
         <div className="flex justify-between items-center h-12">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <img src="/fast-careers-mark.svg" alt="" className="h-9 sm:h-10 w-auto object-contain" />
-            <div className="flex flex-col leading-tight">
-              <span className="flex items-baseline gap-1.5 leading-none">
-                <span className="font-['Montserrat_Wordmark',sans-serif] text-[21px] font-black italic text-[#1a3a5c] sm:text-[24px]">FAST</span>
-                <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[8px] text-blue-600 max-[359px]:tracking-[5px] sm:text-[13px] sm:tracking-[9px]">CAREERS</span>
-              </span>
+            <div className="flex flex-col items-start leading-none">
+              <span className="font-['Montserrat_Wordmark',sans-serif] text-[21px] font-black italic text-[#1a3a5c] sm:text-[24px]">FAST</span>
+              <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[8px] text-blue-600 max-[359px]:tracking-[5px] sm:text-[13px] sm:tracking-[9px]">CAREERS</span>
               <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 tracking-widest uppercase">
                 Since 2008
               </span>
