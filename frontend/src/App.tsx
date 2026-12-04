@@ -5,6 +5,7 @@ import { Navbar } from './layouts/Navbar';
 import { Footer } from './layouts/Footer';
 import { AdminRoute } from './layouts/AdminRoute';
 import { ScrollToTop } from './components/ScrollToTop';
+import { PageSeo } from './components/PageSeo';
 
 
 // Lazy Loaded Routes
@@ -84,6 +85,7 @@ function App() {
         }}
       />
       <ScrollToTop />
+      <PageSeo />
       <div className="flex flex-col min-h-screen bg-slate-50/30">
         <Navbar />
         <main className="flex-grow flex flex-col min-h-[calc(100vh-80px)]">

@@ -1,0 +1,66 @@
+{
+  "origin": "https://fast-india.com",
+  "siteName": "FAST Careers",
+  "shareImage": "/hero-corporate.jpg",
+  "pages": {
+    "/": {
+      "title": "CA Recruitment, Jobs & Placements in India | FAST Careers",
+      "description": "FAST Careers connects Chartered Accountants and finance professionals with employers across India. Explore CA jobs, campus placements and recruitment services."
+    },
+    "/about": {
+      "title": "About FAST Careers | CA Recruitment Since 2008",
+      "description": "Learn how FAST Careers has helped employers hire Chartered Accountants and finance professionals and supported candidates in finding roles since 2008."
+    },
+    "/ca-campus": {
+      "title": "CA Campus Placement Drives & Events | FAST Careers",
+      "description": "See FAST Careers CA campus placement events, employer hiring drives and candidate preparation sessions across India.",
+      "aliases": ["/team", "/our-team"]
+    },
+    "/services": {
+      "title": "CA & Finance Recruitment Services in India | FAST Careers",
+      "description": "Explore permanent hiring, executive search, contract staffing and campus recruitment for CA, finance and accounting roles."
+    },
+    "/expertise": {
+      "title": "CA, Accounting & Finance Hiring Expertise | FAST Careers",
+      "description": "Explore FAST Careers' recruitment expertise across audit, taxation, corporate finance and other finance and accounting specializations."
+    },
+    "/employers": {
+      "title": "Hire Chartered Accountants & Finance Talent | FAST Careers",
+      "description": "Find Chartered Accountants and finance talent for your team through FAST Careers' employer recruitment services and campus hiring drives."
+    },
+    "/jobs": {
+      "title": "CA Jobs for Freshers & Experienced Professionals | FAST Careers",
+      "description": "Browse job openings for Chartered Accountants, accounting and finance professionals. Find opportunities by role, location and experience."
+    },
+    "/contact": {
+      "title": "Contact FAST Careers | Placement & Hiring Enquiries",
+      "description": "Contact FAST Careers about CA jobs, campus placements, industrial training or hiring. Send an enquiry or reach the team by phone, email or WhatsApp."
+    },
+    "/placement-drive": {
+      "title": "Enlist for a CA Campus Placement Drive | FAST Careers",
+      "description": "Enquire about participating in a FAST Careers CA campus placement drive and connect with newly qualified Chartered Accountants."
+    },
+    "/industrial-training": {
+      "title": "Apply for CA Industrial Training | FAST Careers",
+      "description": "Register your interest in CA industrial training opportunities and share your CA Intermediate and articleship details with FAST Careers.",
+      "aliases": ["/industrial-training-form"]
+    },
+    "/ca-it": {
+      "title": "CA Industrial Training Placements in India | FAST Careers",
+      "description": "Explore industrial training placements for CA articleship students. Find out how candidates can apply and how employers can hire CA industrial trainees."
+    },
+    "/placement-results": {
+      "title": "CA Placement Results, Salary & Campus Insights | FAST Careers",
+      "description": "Explore FAST Careers CA placement results, salary information, CA Final result analysis and photos from campus recruitment events.",
+      "aliases": ["/ca-placements", "/ca-results"]
+    }
+  },
+  "jobDetails": {
+    "title": "CA & Finance Job Details | FAST Careers",
+    "description": "Explore a Chartered Accountant or finance job on FAST Careers. Review the role and apply through the candidate portal."
+  },
+  "unlisted": {
+    "title": "FAST Careers",
+    "description": "Access the FAST Careers portal and account tools."
+  }
+}
