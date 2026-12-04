@@ -193,7 +193,7 @@ export const Navbar = () => {
             <img src="/fast-careers-mark.svg" alt="" className="h-9 sm:h-10 w-auto object-contain" />
             <div className="flex flex-col items-start leading-none">
               <span className="font-['Montserrat_Wordmark',sans-serif] text-[21px] font-black italic text-[#1a3a5c] sm:text-[24px]">FAST</span>
-              <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[8px] text-blue-600 max-[359px]:tracking-[5px] sm:text-[13px] sm:tracking-[9px]">CAREERS</span>
+              <span className="font-['Montserrat_Wordmark',sans-serif] text-[11px] font-extrabold italic tracking-[0.38em] text-[#737373] sm:text-[13px]">CAREERS</span>
               <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 tracking-widest uppercase">
                 Since 2008
               </span>
