@@ -74,6 +74,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Static folder for React frontend client (Production / Hostinger)
 const clientPath = path.join(__dirname, '../public');
 if (fs.existsSync(clientPath)) {
+  app.use('/seo-pages', (_req, res) => res.sendStatus(404));
   app.use(express.static(clientPath, {
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('.mjs') || filePath.endsWith('.js')) {
@@ -141,12 +142,20 @@ app.use('/api/assessments', assessmentRoutes);
 app.use('/api/industrial-training', industrialTrainingRoutes);
 app.use('/api/locations', locationRoutes);
 
-// Serve frontend React SPA (or fallback API status)
+// Serve route metadata in the initial HTML, before the React app runs.
 app.use((req: Request, res: Response) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
     return res.status(404).json({ error: 'Endpoint not found' });
   }
-  const indexPath = path.join(__dirname, '../public/index.html');
+  const slug = req.path.replace(/\/+$/, '').toLowerCase();
+  const routeTemplate = /^\/[a-z0-9-]+$/.test(slug)
+    ? path.join(clientPath, 'seo-pages', slug.slice(1) + '.html')
+    : undefined;
+  const fallback = /^\/jobs\/[^/]+$/.test(slug) ? '_job.html' : '_unlisted.html';
+  const fallbackTemplate = path.join(clientPath, 'seo-pages', fallback);
+  const indexPath = routeTemplate && fs.existsSync(routeTemplate)
+    ? routeTemplate
+    : fs.existsSync(fallbackTemplate) ? fallbackTemplate : path.join(clientPath, 'index.html');
   if (fs.existsSync(indexPath)) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
