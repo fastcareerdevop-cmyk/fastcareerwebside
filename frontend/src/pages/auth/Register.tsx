@@ -1532,7 +1532,7 @@ export const Register = () => {
 
                 {/* Password and employer location row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
+                  <div className={role === 'candidate' ? 'sm:col-span-2' : undefined}>
                     <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">Create Password *</label>
                     <div className="relative">
                       <input
