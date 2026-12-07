@@ -82,9 +82,6 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
               Create Your Account
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500 leading-snug">
-              Please choose the category that fits your current profile to begin registration
-            </p>
           </div>
 
           {/* 2 Choice Cards */}
