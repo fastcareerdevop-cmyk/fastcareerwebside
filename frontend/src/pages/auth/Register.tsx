@@ -30,6 +30,7 @@ import { register, reset, syncSession } from '../../store/authSlice';
 import type { AppDispatch, RootState } from '../../store';
 import api from '../../services/api';
 import authService from '../../services/authService';
+import type { RegisterData } from '../../services/authService';
 import {
   ALL_CITIES,
   ATTEMPTS,
@@ -1194,7 +1195,7 @@ export const Register = () => {
       return;
     }
 
-    const userData = {
+    const userData: RegisterData = {
       firstName,
       lastName,
       email: trimmedEmail,
@@ -1206,7 +1207,7 @@ export const Register = () => {
         dateOfBirth,
         linkedinUrl: linkedinUrl.trim(),
         resumeUrl: uploadedResumeUrl,
-        registrationStep: 2 as const,
+        registrationStep: 2,
       }),
     };
 

@@ -5,6 +5,7 @@ export interface RegisterData {
   phone?: string;
   registrationStep?: 2;
   currentCity?: string;
+  dateOfBirth?: string;
   isFresherCA?: boolean | string;
   resumeUrl?: string;
   linkedinUrl?: string;
