@@ -839,9 +839,9 @@ export const AdminDashboard = () => {
                                   </span>
                                 )}
                               </div>
-                              {(candidate.caPortfolio?.registrationStep === 2 || candidate.caPortfolio?.registrationStep === 3) && (
+                              {candidate.caPortfolio?.registrationStep === 2 && (
                                 <div className="text-xs font-medium text-amber-700">
-                                  {candidate.caPortfolio.registrationStep === 2 ? 'Basic details saved' : 'Career details saved'}
+                                  Basic details saved
                                 </div>
                               )}
                               <div className="text-xs text-slate-500">{candidate.email}</div>
