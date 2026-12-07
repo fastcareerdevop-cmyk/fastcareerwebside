@@ -31,6 +31,7 @@ interface Candidate {
     natureOfWork?: string;
     articleshipFirm?: string;
     articleshipCity?: string;
+    articleships?: { firmName?: string; city?: string }[];
     big4Articleship?: string;
   };
   experienceInfo?: {
@@ -52,6 +53,7 @@ interface Candidate {
     graduation?: {
       courseName?: string;
       collegeName?: string;
+      college?: string;
       yearOfCompletion?: string;
     };
   };
