@@ -88,42 +88,26 @@ export const Register = () => {
 
   // Candidate Specific Fields
   const [phone, setPhone] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
   const [dobDay, setDobDay] = useState('');
   const [dobMonth, setDobMonth] = useState('');
   const [dobYear, setDobYear] = useState('');
 
-  // Synchronize Day, Month, Year when dateOfBirth changes (e.g. from resume scan)
-  useEffect(() => {
-    if (dateOfBirth && dateOfBirth.includes('-')) {
-      const parts = dateOfBirth.split('-');
-      if (parts.length === 3) {
-        if (parts[0] !== dobYear) setDobYear(parts[0]);
-        if (parts[1] !== dobMonth) setDobMonth(parts[1]);
-        if (parts[2] !== dobDay) setDobDay(parts[2]);
-      }
-    } else if (!dateOfBirth) {
-      setDobDay('');
-      setDobMonth('');
-      setDobYear('');
+  const dateOfBirth = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth}-${dobDay}` : '';
+
+  const fillDateOfBirth = (value: string) => {
+    const [year, month, day] = value.split('-');
+    if (DOB_YEARS.includes(year) && DOB_MONTHS.some(option => option.value === month) && DOB_DAYS.includes(day)) {
+      setDobYear(year);
+      setDobMonth(month);
+      setDobDay(day);
     }
-  }, [dateOfBirth]);
+  };
 
-  const handleDobPartChange = (part: 'day' | 'month' | 'year', val: string) => {
-    const nextDay = part === 'day' ? val : dobDay;
-    const nextMonth = part === 'month' ? val : dobMonth;
-    const nextYear = part === 'year' ? val : dobYear;
-
-    if (part === 'day') setDobDay(val);
-    if (part === 'month') setDobMonth(val);
-    if (part === 'year') setDobYear(val);
-
-    if (nextYear && nextMonth && nextDay) {
-      setDateOfBirth(`${nextYear}-${nextMonth}-${nextDay}`);
-      if (fieldErrors.dateOfBirth) setFieldErrors(prev => ({ ...prev, dateOfBirth: '' }));
-    } else {
-      setDateOfBirth('');
-    }
+  const handleDobPartChange = (part: 'day' | 'month' | 'year', value: string) => {
+    if (part === 'day') setDobDay(value);
+    if (part === 'month') setDobMonth(value);
+    if (part === 'year') setDobYear(value);
+    setFieldErrors(prev => ({ ...prev, dateOfBirth: '' }));
   };
 
   const [currentState, setCurrentState] = useState('');
@@ -454,6 +438,11 @@ export const Register = () => {
   const [editingCareerStage, setEditingCareerStage] = useState(false);
   const step = editingCareerStage || savedStep === 2 ? 2 : savedStep === 3 ? 3 : 1;
 
+  const savedDateOfBirth = user?.personalDetails?.dateOfBirth;
+  useEffect(() => {
+    if (typeof savedDateOfBirth === 'string') fillDateOfBirth(savedDateOfBirth);
+  }, [savedDateOfBirth]);
+
   useEffect(() => {
     if (savedStep !== 3 || !user?.experienceInfo) return;
     const info = user.experienceInfo;
@@ -563,7 +552,7 @@ export const Register = () => {
           extracted.push('Phone');
         }
         if (parsed.dateOfBirth) {
-          setDateOfBirth(parsed.dateOfBirth);
+          fillDateOfBirth(parsed.dateOfBirth);
           extracted.push('Date of Birth');
         }
         if (parsed.city && !currentState) {
@@ -803,10 +792,6 @@ export const Register = () => {
           newErrors.phone = 'Please enter a valid 10-digit mobile number.';
         }
 
-        if (!dateOfBirth) {
-          newErrors.dateOfBirth = 'Please fill this field: Date of Birth';
-        }
-
         if (!currentState) {
           newErrors.currentState = 'Please select your current state.';
         }
@@ -849,6 +834,12 @@ export const Register = () => {
     }
 
     if (step === 3) {
+      if (!dateOfBirth) {
+        newErrors.dateOfBirth = 'Please fill this field: Date of Birth';
+      } else if (new Date(dateOfBirth).toJSON()?.slice(0, 10) !== dateOfBirth) {
+        newErrors.dateOfBirth = 'Please select a valid Date of Birth.';
+      }
+
       articleships.forEach((art, idx) => {
         const firmVal = art.firmName === 'Other' ? (art.customFirmName || '').trim() : art.firmName.trim();
         if (!firmVal) {
@@ -1174,7 +1165,12 @@ export const Register = () => {
           expectedRegistrationStep: savedStep,
           caPortfolio: portfolio,
           experienceInfo,
-          ...(step === 3 && { qualifications, resumeUrl: uploadedResumeUrl || user?.resumeUrl, profileCompleted: true }),
+          ...(step === 3 && {
+            personalDetails: { dateOfBirth },
+            qualifications,
+            resumeUrl: uploadedResumeUrl || user?.resumeUrl,
+            profileCompleted: true,
+          }),
         });
         setEditingCareerStage(false);
         dispatch(syncSession(updatedUser));
@@ -1198,7 +1194,6 @@ export const Register = () => {
         phone,
         currentState,
         currentCity,
-        dateOfBirth,
         resumeUrl: uploadedResumeUrl,
         registrationStep: 2,
       }),
@@ -1535,7 +1530,7 @@ export const Register = () => {
                   </div>
                 </div>
 
-                {/* Password and DOB / Location row */}
+                {/* Password and employer location row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">Create Password *</label>
@@ -1582,107 +1577,7 @@ export const Register = () => {
                     )}
                   </div>
 
-                  {role === 'candidate' ? (
-                    <div id="dateOfBirth">
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Date of Birth <span className="text-red-500">*</span>
-                      </label>
-
-                      {/* 3 Dropdowns: Day, Month, Year */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Day *</label>
-                          <select
-                            id="dobDay"
-                            value={dobDay}
-                            onChange={(e) => handleDobPartChange('day', e.target.value)}
-                            onBlur={() => {
-                              if (!dateOfBirth) {
-                                setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
-                              }
-                            }}
-                            className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
-                              fieldErrors.dateOfBirth
-                                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                            }`}
-                          >
-                            <option value="">Day</option>
-                            {DOB_DAYS.map(d => (
-                              <option key={d} value={d}>{d}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
-                          <select
-                            id="dobMonth"
-                            value={dobMonth}
-                            onChange={(e) => handleDobPartChange('month', e.target.value)}
-                            onBlur={() => {
-                              if (!dateOfBirth) {
-                                setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
-                              }
-                            }}
-                            className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
-                              fieldErrors.dateOfBirth
-                                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                            }`}
-                          >
-                            <option value="">Month</option>
-                            {DOB_MONTHS.map(m => (
-                              <option key={m.value} value={m.value}>{m.label}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
-                          <select
-                            id="dobYear"
-                            value={dobYear}
-                            onChange={(e) => handleDobPartChange('year', e.target.value)}
-                            onBlur={() => {
-                              if (!dateOfBirth) {
-                                setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
-                              }
-                            }}
-                            className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
-                              fieldErrors.dateOfBirth
-                                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                            }`}
-                          >
-                            <option value="">Year</option>
-                            {DOB_YEARS.map(y => (
-                              <option key={y} value={y}>{y}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      {dateOfBirth && dobDay && dobMonth && dobYear && (
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg border border-emerald-200/60 font-semibold">
-                          <span className="flex items-center gap-1.5">
-                            <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-                            <span>Selected DOB: {dobDay}/{dobMonth}/{dobYear}</span>
-                          </span>
-                          <span className="text-slate-500 text-[10px] font-normal">
-                            Age: ~{new Date().getFullYear() - parseInt(dobYear, 10)} yrs
-                          </span>
-                        </div>
-                      )}
-
-                      {fieldErrors.dateOfBirth && (
-                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
-                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
-                          <span>{fieldErrors.dateOfBirth}</span>
-                        </p>
-                      )}
-                    </div>
-                  ) : (
+                  {role === 'employer' && (
                     /* Searchable City Location for Employer */
                     <div className="relative" ref={cityDropdownRef}>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -2303,6 +2198,105 @@ export const Register = () => {
                     )}
                     {step === 3 && (
                       <>
+                        <div id="dateOfBirth">
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Date of Birth <span className="text-red-500">*</span>
+                          </label>
+
+                          {/* 3 Dropdowns: Day, Month, Year */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Day *</label>
+                              <select
+                                id="dobDay"
+                                value={dobDay}
+                                onChange={(e) => handleDobPartChange('day', e.target.value)}
+                                onBlur={() => {
+                                  if (!dateOfBirth) {
+                                    setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
+                                  }
+                                }}
+                                className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
+                                  fieldErrors.dateOfBirth
+                                    ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                    : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
+                                }`}
+                              >
+                                <option value="">Day</option>
+                                {DOB_DAYS.map(d => (
+                                  <option key={d} value={d}>{d}</option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
+                              <select
+                                id="dobMonth"
+                                value={dobMonth}
+                                onChange={(e) => handleDobPartChange('month', e.target.value)}
+                                onBlur={() => {
+                                  if (!dateOfBirth) {
+                                    setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
+                                  }
+                                }}
+                                className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
+                                  fieldErrors.dateOfBirth
+                                    ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                    : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
+                                }`}
+                              >
+                                <option value="">Month</option>
+                                {DOB_MONTHS.map(m => (
+                                  <option key={m.value} value={m.value}>{m.label}</option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
+                              <select
+                                id="dobYear"
+                                value={dobYear}
+                                onChange={(e) => handleDobPartChange('year', e.target.value)}
+                                onBlur={() => {
+                                  if (!dateOfBirth) {
+                                    setFieldErrors(prev => ({ ...prev, dateOfBirth: 'Please fill this field: Date of Birth' }));
+                                  }
+                                }}
+                                className={`w-full px-2.5 py-2 text-xs sm:text-sm border rounded-xl font-medium bg-white cursor-pointer transition-all ${
+                                  fieldErrors.dateOfBirth
+                                    ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                    : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
+                                }`}
+                              >
+                                <option value="">Year</option>
+                                {DOB_YEARS.map(y => (
+                                  <option key={y} value={y}>{y}</option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          {dateOfBirth && dobDay && dobMonth && dobYear && (
+                            <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg border border-emerald-200/60 font-semibold">
+                              <span className="flex items-center gap-1.5">
+                                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+                                <span>Selected DOB: {dobDay}/{dobMonth}/{dobYear}</span>
+                              </span>
+                              <span className="text-slate-500 text-[10px] font-normal">
+                                Age: ~{new Date().getFullYear() - parseInt(dobYear, 10)} yrs
+                              </span>
+                            </div>
+                          )}
+
+                          {fieldErrors.dateOfBirth && (
+                            <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
+                              <AlertCircle size={13} className="shrink-0 text-rose-600" />
+                              <span>{fieldErrors.dateOfBirth}</span>
+                            </p>
+                          )}
+                        </div>
                         <div className="mt-3.5 bg-blue-50/80 border border-blue-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
                           <div className="flex items-center gap-2 border-b border-blue-200/80 pb-3">
                             <GraduationCap className="w-5 h-5 text-blue-600" />

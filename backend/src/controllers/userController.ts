@@ -170,7 +170,6 @@ export const registerUser = async (req: Request, res: Response) => {
       typeof lastName !== 'string' || !lastName.trim() ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
       typeof password !== 'string' || password.length < 4 ||
-      typeof dateOfBirth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
       typeof currentCity !== 'string' || !currentCity.trim()
     )) {
       return res.status(400).json({ message: 'Please complete your basic registration details.' });
@@ -405,6 +404,17 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       (expectedStep !== 2 && expectedStep !== 3) ||
       (nextStep !== 3 && (expectedStep !== 3 || nextStep !== 0)))) {
       return res.status(400).json({ message: 'Invalid registration step.' });
+    }
+
+    if (savingRegistration && nextStep === 0) {
+      const submittedDateOfBirth = req.body.personalDetails?.dateOfBirth;
+      const dateOfBirth = submittedDateOfBirth === undefined
+        ? req.user.personalDetails?.dateOfBirth
+        : submittedDateOfBirth;
+      if (typeof dateOfBirth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
+        new Date(dateOfBirth).toJSON()?.slice(0, 10) !== dateOfBirth) {
+        return res.status(400).json({ message: 'Please select a valid Date of Birth.' });
+      }
     }
 
     // 1. Try PostgreSQL (Prisma) first

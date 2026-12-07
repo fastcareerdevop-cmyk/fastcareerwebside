@@ -90,7 +90,7 @@ const register = async (userData: RegisterData): Promise<UserResponse> => {
   return storeSession(data);
 };
 
-const updateProfile = async (profile: Pick<UserResponse, 'caPortfolio' | 'experienceInfo' | 'qualifications' | 'resumeUrl' | 'profileCompleted'> & { expectedRegistrationStep?: number }): Promise<UserResponse> => {
+const updateProfile = async (profile: Pick<UserResponse, 'caPortfolio' | 'experienceInfo' | 'qualifications' | 'resumeUrl' | 'profileCompleted' | 'personalDetails'> & { expectedRegistrationStep?: number }): Promise<UserResponse> => {
   const { data } = await api.put<UserResponse>('/users/profile', profile);
   return storeSession(data);
 };
