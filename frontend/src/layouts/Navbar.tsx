@@ -185,7 +185,7 @@ export const Navbar = () => {
         isScrolled ? 'shadow-sm' : ''
       }`}
     >
-      <TickerBanner />
+      <TickerBanner onOpenIndustrialTraining={() => setIndustrialModalOpen(true)} />
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${isScrolled ? 'py-2' : 'py-2.5'}`}>
         <div className="flex justify-between items-center h-12">
           <Link to="/" className="shrink-0">

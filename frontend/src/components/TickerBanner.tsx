@@ -1,48 +1,19 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 
-/**
- * Top announcement ticker bar rendered above the Navbar.
- * Uses pure CSS GPU-accelerated marquee animation for zero lag.
- */
-export const TickerBanner: React.FC = () => {
-  const tickerText = "Looking for CA-IT? Know More...!";
-  const repeatCount = 8;
+interface TickerBannerProps {
+  onOpenIndustrialTraining: () => void;
+}
 
-  const renderGroup = (isDuplicate = false) => (
-    <div className="flex items-center shrink-0" aria-hidden={isDuplicate || undefined}>
-      {Array.from({ length: repeatCount }).map((_, idx) => (
-        <span key={idx} className="inline-flex items-center gap-2 pr-10">
-          <Sparkles size={13} className="text-amber-300 shrink-0" />
-          {tickerText}
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <div
-      className="relative w-full text-white overflow-hidden border-b border-white/15 select-none"
-      style={{ backgroundColor: '#02436A' }}
+export const TickerBanner = ({ onOpenIndustrialTraining }: TickerBannerProps) => (
+  <div className="flex min-h-9 w-full items-center justify-center gap-3 border-b border-white/15 bg-[#02436A] px-2 py-1 text-white sm:gap-4">
+    <span className="text-xs font-semibold sm:text-[13px]">Looking for CA-IT?</span>
+    <button
+      type="button"
+      onClick={onOpenIndustrialTraining}
+      className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#02436A] transition-colors hover:bg-amber-300 sm:text-xs"
     >
-      <div className="flex items-center h-9 pr-28 sm:pr-36">
-        <Link to="/ca-it" className="flex-1 overflow-hidden block">
-          <div className="animate-marquee whitespace-nowrap flex items-center text-xs sm:text-[13px] font-medium tracking-wide">
-            {renderGroup(false)}
-            {renderGroup(true)}
-          </div>
-        </Link>
-
-        {/* Right-anchored CTA */}
-        <Link
-          to="/ca-it"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-white text-[#02436A] hover:bg-amber-300 hover:text-[#02436A] rounded-full px-3 sm:px-3.5 py-1 text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-sm transition-colors z-10"
-        >
-          <span>Know More!</span>
-          <ArrowRight size={12} />
-        </Link>
-      </div>
-    </div>
-  );
-};
+      Know More!
+      <Check size={14} strokeWidth={3} aria-hidden="true" className="motion-safe:animate-[ca-it-tick-blink_1.6s_steps(1,end)_infinite]" />
+    </button>
+  </div>
+);

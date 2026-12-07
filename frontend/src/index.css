@@ -154,3 +154,8 @@ body:has(.admin-layout) {
   .fast-review-card { width: auto; }
   .fast-review-repeat, .fast-review-controls { display: none; }
 }
+
+@keyframes ca-it-tick-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
