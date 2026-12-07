@@ -1,10 +1,9 @@
 import toast from 'react-hot-toast';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   MapPin,
-  Search,
   ChevronDown,
   Check,
   X,
@@ -32,7 +31,8 @@ import api from '../../services/api';
 import authService from '../../services/authService';
 import type { RegisterData } from '../../services/authService';
 import {
-  ALL_CITIES,
+  STATES,
+  STATE_CITY_MAP,
   ATTEMPTS,
   CA_EXAM_MONTHS,
   YEARS,
@@ -47,8 +47,6 @@ import {
   MONTHS,
   NATURE_OF_WORK,
   PARTNER_OPTIONS,
-  ARTICLESHIP_CITIES,
-  TOP_CA_CITIES,
   BOARDS,
   COLLEGES
 } from '../../utils/constants';
@@ -56,11 +54,9 @@ import { CityDropdownInput } from '../../components/CityDropdownInput';
 
 const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc', 'Other'];
 
-const POPULAR_CITIES = [
-  'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Pune', 'Kolkata',
-  'Ahmedabad', 'Chennai', 'Jaipur', 'Indore', 'Chandigarh', 'Lucknow',
-  'Surat', 'Noida', 'Gurgaon', 'Bhopal', 'Vadodara', 'Kanpur'
-];
+const REGISTRATION_STATES = [...STATES].sort();
+const getRegistrationCities = (state: string) =>
+  state === 'Delhi' ? ['Delhi'] : [...new Set(STATE_CITY_MAP[state] || [])].filter(city => city !== 'Other');
 
 const DOB_DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
 const DOB_MONTHS = [
@@ -130,7 +126,9 @@ export const Register = () => {
     }
   };
 
+  const [currentState, setCurrentState] = useState('');
   const [currentCity, setCurrentCity] = useState('');
+  const registrationCities = getRegistrationCities(currentState);
   const [customCityInput, setCustomCityInput] = useState('');
   const [workStatus, setWorkStatus] = useState<'fresher' | 'experienced'>('fresher');
   const [experienceYears, setExperienceYears] = useState('');
@@ -144,7 +142,6 @@ export const Register = () => {
   const [workProfile, setWorkProfile] = useState('');
   const [noticePeriod, setNoticePeriod] = useState('');
   const [isCustomNoticePeriod, setIsCustomNoticePeriod] = useState(false);
-  const [linkedinUrl, setLinkedinUrl] = useState('');
   const [cgpaPercentage, setCgpaPercentage] = useState('');
 
   // Academic Qualifications State (10th, 12th & Graduation)
@@ -353,7 +350,6 @@ export const Register = () => {
 
   // Searchable City Dropdown state
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
-  const [citySearchQuery, setCitySearchQuery] = useState('');
   const cityDropdownRef = useRef<HTMLDivElement>(null);
   const cityInputRef = useRef<HTMLInputElement>(null);
 
@@ -367,15 +363,6 @@ export const Register = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  // Filter cities based on search input
-  const filteredCities = useMemo(() => {
-    const query = citySearchQuery.trim().toLowerCase();
-    if (!query) {
-      return ALL_CITIES.slice(0, 100);
-    }
-    return ALL_CITIES.filter(c => c.toLowerCase().includes(query)).slice(0, 100);
-  }, [citySearchQuery]);
 
   const [formError, setFormError] = useState<string>('');
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
@@ -579,13 +566,18 @@ export const Register = () => {
           setDateOfBirth(parsed.dateOfBirth);
           extracted.push('Date of Birth');
         }
-        if (parsed.city) {
-          setCurrentCity(parsed.city);
-          extracted.push('City');
-        }
-        if (parsed.linkedinUrl) {
-          setLinkedinUrl(parsed.linkedinUrl);
-          extracted.push('LinkedIn');
+        if (parsed.city && !currentState) {
+          const cityName = parsed.city.trim().toLowerCase();
+          const matches = cityName && cityName !== 'other' ? REGISTRATION_STATES.flatMap(state => {
+            const city = STATE_CITY_MAP[state].find(name => name.toLowerCase() === cityName);
+            return city ? [{ state, city: state === 'Delhi' ? 'Delhi' : city }] : [];
+          }) : [];
+          if (matches.length === 1) {
+            setCurrentState(matches[0].state);
+            setCurrentCity(matches[0].city);
+            setFieldErrors(prev => ({ ...prev, currentState: '', currentCity: '' }));
+            extracted.push('State & City');
+          }
         }
         if (parsed.workStatus === 'experienced' || parsed.isExperienced) {
           setWorkStatus('experienced');
@@ -815,11 +807,12 @@ export const Register = () => {
           newErrors.dateOfBirth = 'Please fill this field: Date of Birth';
         }
 
-        const effectiveCity = currentCity === 'Other' ? customCityInput.trim() : currentCity.trim();
-        if (!effectiveCity) {
-          newErrors.currentCity = 'Please fill this field: Current Location';
+        if (!currentState) {
+          newErrors.currentState = 'Please select your current state.';
         }
-
+        if (!registrationCities.includes(currentCity)) {
+          newErrors.currentCity = 'Please select a city in your current state.';
+        }
       } else {
         const effectiveCity = currentCity === 'Other' ? customCityInput.trim() : currentCity.trim();
         if (!effectiveCity) newErrors.currentCity = 'Please fill this field: Current Location';
@@ -1203,9 +1196,9 @@ export const Register = () => {
       role,
       ...(role === 'candidate' && {
         phone,
-        currentCity: currentCity === 'Other' ? customCityInput.trim() : currentCity.trim(),
+        currentState,
+        currentCity,
         dateOfBirth,
-        linkedinUrl: linkedinUrl.trim(),
         resumeUrl: uploadedResumeUrl,
         registrationStep: 2,
       }),
@@ -1312,7 +1305,7 @@ export const Register = () => {
                           Scanning resume & auto-filling form details...
                         </div>
                         <div className="text-[11px] text-blue-600">
-                          Extracting Name, Email, Phone, City, LinkedIn & Experience
+                          Extracting Name, Email, Phone, Location & Experience
                         </div>
                       </div>
                     ) : resumeFile ? (
@@ -1357,7 +1350,7 @@ export const Register = () => {
                           <span>Upload Resume to Auto-Fill Registration</span>
                         </div>
                         <p className="text-[11px] text-slate-500 max-w-md">
-                          Drop your PDF or DOCX file here. We'll automatically scan and fill your Name, Contact, City & LinkedIn details.
+                          Drop your PDF or DOCX file here. We'll automatically scan and fill your name, contact and location details.
                         </p>
                         <div className="pt-0.5">
                           <span className="inline-block px-3 py-1 bg-white border border-blue-200 hover:border-blue-400 text-blue-700 font-semibold text-xs rounded-lg shadow-2xs transition-all">
@@ -1722,7 +1715,6 @@ export const Register = () => {
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setCurrentCity('');
-                                setCitySearchQuery('');
                               }}
                               className="p-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
                               title="Clear city"
@@ -1764,229 +1756,56 @@ export const Register = () => {
                   )}
                 </div>
 
-                {/* Candidate Location & LinkedIn row */}
                 {role === 'candidate' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {/* Searchable City Location */}
-                    <div className="relative" ref={cityDropdownRef}>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Current Location <span className="text-red-500">*</span>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="currentState" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Current State / UT <span className="text-red-500">*</span>
                       </label>
-
-                      {/* Trigger Box */}
-                      <div
-                        id="currentCity"
-                        onClick={() => {
-                          setCityDropdownOpen(prev => !prev);
-                          setTimeout(() => cityInputRef.current?.focus(), 100);
+                      <select
+                        id="currentState"
+                        name="currentState"
+                        required
+                        value={currentState}
+                        aria-invalid={Boolean(fieldErrors.currentState)}
+                        aria-describedby={fieldErrors.currentState ? 'currentStateError' : undefined}
+                        onChange={e => {
+                          setCurrentState(e.target.value);
+                          setCurrentCity('');
+                          setFieldErrors(prev => ({ ...prev, currentState: '', currentCity: '' }));
                         }}
-                        className={`w-full px-3.5 py-2.5 border rounded-xl flex items-center justify-between cursor-pointer bg-white transition-all shadow-2xs ${
-                          fieldErrors.currentCity
-                            ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                            : cityDropdownOpen
-                            ? 'border-primary ring-2 ring-primary/20'
-                            : 'border-slate-200 hover:border-slate-300'
-                        }`}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500"
                       >
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <MapPin size={16} className={currentCity ? 'text-primary shrink-0' : 'text-slate-400 shrink-0'} />
-                          <span className={`block truncate text-sm ${currentCity ? 'font-medium text-slate-900' : 'text-slate-400'}`}>
-                            {currentCity || 'Select Primary City'}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1 ml-1.5">
-                          {currentCity && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setCurrentCity('');
-                                setCitySearchQuery('');
-                              }}
-                              className="p-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
-                              title="Clear city"
-                            >
-                              <X size={13} />
-                            </button>
-                          )}
-                          <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${cityDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
-                        </div>
-                      </div>
-
-                      {fieldErrors.currentCity && (
-                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
-                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
-                          <span>{fieldErrors.currentCity}</span>
-                        </p>
-                      )}
-
-                      {/* Hidden input for HTML5 form validation */}
-                      <input
-                        type="text"
-                        tabIndex={-1}
-                        value={currentCity}
-                        required={role === 'candidate'}
-                        onChange={() => {}}
-                        className="opacity-0 absolute inset-x-0 bottom-0 h-0 pointer-events-none"
-                      />
-
-                      {/* Dropdown Menu */}
-                      {cityDropdownOpen && (
-                        <div className="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                          <div className="p-2.5 border-b border-slate-100 bg-slate-50/80">
-                            <div className="relative">
-                              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                              <input
-                                ref={cityInputRef}
-                                type="text"
-                                value={citySearchQuery}
-                                onChange={(e) => setCitySearchQuery(e.target.value)}
-                                placeholder="Type city (e.g. Pune, Jaipur...)"
-                                className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                              />
-                              {citySearchQuery && (
-                                <button
-                                  type="button"
-                                  onClick={() => setCitySearchQuery('')}
-                                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                >
-                                  <X size={13} />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {!citySearchQuery.trim() && (
-                            <div className="p-2.5 border-b border-slate-100 bg-white">
-                              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                Popular Cities
-                              </div>
-                              <div className="flex flex-wrap gap-1">
-                                {POPULAR_CITIES.slice(0, 10).map(city => (
-                                  <button
-                                    key={city}
-                                    type="button"
-                                    onClick={() => {
-                                      setCurrentCity(city);
-                                      if (fieldErrors.currentCity) setFieldErrors(prev => ({ ...prev, currentCity: '' }));
-                                      setCityDropdownOpen(false);
-                                      setCitySearchQuery('');
-                                    }}
-                                    className={`px-2 py-0.5 text-[11px] rounded-md font-medium transition-all ${
-                                      currentCity === city
-                                        ? 'bg-primary text-white font-semibold'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                    }`}
-                                  >
-                                    {city}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="max-h-52 overflow-y-auto divide-y divide-slate-50">
-                            <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider sticky top-0 z-10 flex justify-between items-center">
-                              <span>{citySearchQuery.trim() ? `Search Results` : 'All Indian Cities (A-Z)'}</span>
-                              <span className="text-[10px] text-slate-400 font-normal">
-                                {filteredCities.length} cities
-                              </span>
-                            </div>
-
-                            {filteredCities.length > 0 ? (
-                              filteredCities.map(city => (
-                                <button
-                                  key={city}
-                                  type="button"
-                                  onClick={() => {
-                                    setCurrentCity(city);
-                                    if (fieldErrors.currentCity) setFieldErrors(prev => ({ ...prev, currentCity: '' }));
-                                    setCityDropdownOpen(false);
-                                    setCitySearchQuery('');
-                                  }}
-                                  className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between hover:bg-blue-50/70 transition-colors ${
-                                    currentCity === city ? 'bg-blue-50 font-semibold text-primary' : 'text-slate-700'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <MapPin size={13} className={currentCity === city ? 'text-primary' : 'text-slate-400'} />
-                                    <span>{city}</span>
-                                  </div>
-                                  {currentCity === city && <Check size={14} className="text-primary" />}
-                                </button>
-                              ))
-                            ) : (
-                              <div className="p-3 text-center">
-                                <p className="text-xs text-slate-500 mb-2">No cities found for "{citySearchQuery}"</p>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setCurrentCity(citySearchQuery.trim());
-                                    if (fieldErrors.currentCity) setFieldErrors(prev => ({ ...prev, currentCity: '' }));
-                                    setCityDropdownOpen(false);
-                                    setCitySearchQuery('');
-                                  }}
-                                  className="px-3 py-1 text-xs font-semibold bg-blue-50 text-primary border border-primary/20 rounded-lg hover:bg-blue-100 transition-colors"
-                                >
-                                  Use "{citySearchQuery.trim()}" as city
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                      {currentCity === 'Other' && (
-                        <div className="mt-2 animate-in fade-in">
-                          <input
-                            type="text"
-                            value={customCityInput}
-                            onChange={(e) => {
-                              setCustomCityInput(e.target.value);
-                              if (fieldErrors.currentCity) setFieldErrors(prev => ({ ...prev, currentCity: '' }));
-                            }}
-                            placeholder="Please enter your city name"
-                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white font-medium"
-                          />
-                        </div>
+                        <option value="">Select State / UT</option>
+                        {REGISTRATION_STATES.map(state => <option key={state} value={state}>{state}</option>)}
+                      </select>
+                      {fieldErrors.currentState && (
+                        <p id="currentStateError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentState}</p>
                       )}
                     </div>
-
-                    {/* LinkedIn Profile ID / URL */}
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label htmlFor="linkedinUrl" className="block text-xs font-semibold text-slate-700">
-                          LinkedIn Profile URL <span className="text-slate-400 font-normal">(Optional)</span>
-                        </label>
-                        <span className="text-[10.5px] text-slate-400 font-medium">e.g. linkedin.com/in/username</span>
-                      </div>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                          <svg className="w-4 h-4 fill-[#0077b5]" viewBox="0 0 24 24">
-                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                          </svg>
-                        </div>
-                        <input
-                          type="text"
-                          id="linkedinUrl"
-                          name="linkedinUrl"
-                          value={linkedinUrl}
-                          onChange={(e) => {
-                            setLinkedinUrl(e.target.value);
-                            if (fieldErrors.linkedinUrl) setFieldErrors(prev => ({ ...prev, linkedinUrl: '' }));
-                          }}
-                          placeholder="https://www.linkedin.com/in/your-profile"
-                          className={`w-full pl-10 pr-3.5 py-2.5 border rounded-xl text-sm focus:outline-none transition-all ${
-                            fieldErrors.linkedinUrl
-                              ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                              : 'border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary'
-                          }`}
-                        />
-                      </div>
-                      {fieldErrors.linkedinUrl && (
-                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
-                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
-                          <span>{fieldErrors.linkedinUrl}</span>
-                        </p>
+                      <label htmlFor="currentCity" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Current City <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        id="currentCity"
+                        name="currentCity"
+                        required
+                        disabled={!currentState}
+                        value={currentCity}
+                        aria-invalid={Boolean(fieldErrors.currentCity)}
+                        aria-describedby={fieldErrors.currentCity ? 'currentCityError' : undefined}
+                        onChange={e => {
+                          setCurrentCity(e.target.value);
+                          setFieldErrors(prev => ({ ...prev, currentCity: '' }));
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500 disabled:bg-slate-50"
+                      >
+                        <option value="">{currentState ? 'Select City' : 'Select State / UT first'}</option>
+                        {registrationCities.map(city => <option key={city} value={city}>{city}</option>)}
+                      </select>
+                      {fieldErrors.currentCity && (
+                        <p id="currentCityError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentCity}</p>
                       )}
                     </div>
                   </div>

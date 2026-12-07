@@ -7,6 +7,7 @@ import Application from '../models/Application';
 import bcrypt from 'bcrypt';
 import generateToken from '../utils/generateToken';
 import { createHash, randomBytes, randomInt } from 'crypto';
+import { isValidCityForState, isValidState } from '../utils/locationHelper';
 import { isEmailDeliveryConfigured, sendPasswordResetOtp, verifyPasswordResetMailTransport } from '../utils/emailService';
 
 const normalizePhone = (phone: string) => phone.replace(/\D/g, '');
@@ -127,6 +128,7 @@ export const registerUser = async (req: Request, res: Response) => {
     role = 'candidate',
     phone,
     currentCity,
+    currentState,
     dateOfBirth,
     isFresherCA,
     registrationStep,
@@ -174,6 +176,13 @@ export const registerUser = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Please complete your basic registration details.' });
     }
 
+    if (role === 'candidate' && registrationStep === 2 && currentState !== undefined && (
+      typeof currentState !== 'string' || !isValidState(currentState) || currentCity === 'Other' ||
+      (currentState === 'Delhi' ? currentCity !== 'Delhi' : !isValidCityForState(currentCity, currentState))
+    )) {
+      return res.status(400).json({ message: 'Please select a city in your current state.' });
+    }
+
     // 1. Try PostgreSQL (Prisma) registration first
     if (prisma) {
       try {
@@ -219,6 +228,7 @@ export const registerUser = async (req: Request, res: Response) => {
             personalDetails: {
               phone: phone || '',
               currentCity: currentCity || '',
+              ...(typeof currentState === 'string' ? { currentState } : {}),
               dateOfBirth: dateOfBirth || '',
             },
             caPortfolio: {
@@ -304,6 +314,7 @@ export const registerUser = async (req: Request, res: Response) => {
       personalDetails: {
         phone: phone || '',
         currentCity: currentCity || '',
+        ...(typeof currentState === 'string' ? { currentState } : {}),
         dateOfBirth: dateOfBirth || '',
       },
       caPortfolio: {

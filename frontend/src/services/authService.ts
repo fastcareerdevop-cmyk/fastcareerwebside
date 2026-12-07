@@ -4,6 +4,7 @@ import api from './api';
 export interface RegisterData {
   phone?: string;
   registrationStep?: 2;
+  currentState?: string;
   currentCity?: string;
   dateOfBirth?: string;
   isFresherCA?: boolean | string;
