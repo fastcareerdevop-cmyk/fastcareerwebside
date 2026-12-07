@@ -23,29 +23,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  {
-    name: 'About',
-    path: '/about',
-    columns: [
-      {
-        heading: 'Company',
-        items: [
-          { label: 'About FAST Careers', path: '/about' },
-          { label: 'Our Team & Leadership', path: '/our-team' },
-          { label: 'Core Expertise', path: '/expertise' },
-        ],
-      },
-      {
-        heading: 'Connect',
-        items: [
-          { label: 'For Employers', path: '/employers' },
-          { label: 'Contact Us', path: '/contact' },
-        ],
-      },
-    ],
-    footerLabel: 'About FAST Careers',
-    footerPath: '/about',
-  },
+  { name: 'About', path: '/about' },
   {
     name: 'Services',
     path: '/services',
