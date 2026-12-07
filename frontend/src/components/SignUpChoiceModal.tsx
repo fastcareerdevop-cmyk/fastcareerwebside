@@ -90,13 +90,13 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
           {/* 2 Choice Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             
-            {/* Option 1: CA Professional Registration Form */}
+            {/* Option 1: Qualified CA Registration Form */}
             <div 
               onClick={handleSelectCandidate}
               className="group relative bg-gradient-to-b from-blue-50/60 via-white to-indigo-50/40 rounded-xl sm:rounded-2xl border-2 border-blue-200/90 hover:border-blue-600 p-3.5 sm:p-5 shadow-xs hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors">
-                CA Professional Registration Form
+                Qualified CA Registration Form
               </h3>
 
               <div className="mt-4">
@@ -104,7 +104,7 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
                   type="button"
                   className="w-full py-2 sm:py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs group-hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Register as CA Professional</span>
+                  <span>Register as a Qualified CA</span>
                   <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
