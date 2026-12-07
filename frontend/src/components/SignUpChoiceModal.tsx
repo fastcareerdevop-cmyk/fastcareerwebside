@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
-import { X, Building2, UserPlus, ArrowRight, Sparkles, GraduationCap, CheckCircle2 } from 'lucide-react';
+import { X, ArrowRight, Sparkles } from 'lucide-react';
 
 interface SignUpChoiceModalProps {
   isOpen: boolean;
@@ -95,38 +95,11 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
               onClick={handleSelectCandidate}
               className="group relative bg-gradient-to-b from-blue-50/60 via-white to-indigo-50/40 rounded-xl sm:rounded-2xl border-2 border-blue-200/90 hover:border-blue-600 p-3.5 sm:p-5 shadow-xs hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
-              <div className="space-y-2.5 sm:space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                    <UserPlus size={18} className="sm:w-[22px] sm:h-[22px] text-white" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-300 px-2 py-0.5 rounded-full">
-                    Placements
-                  </span>
-                </div>
+              <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors">
+                CA Professional Registration Form
+              </h3>
 
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors">
-                    CA Professional Registration Form
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                    For Qualified CAs, Semi-Qualified, and Freshers seeking full-time corporate campus placements across 500+ top corporates.
-                  </p>
-                </div>
-
-                <div className="space-y-1 sm:space-y-1.5 text-[10.5px] sm:text-[11px] text-slate-600 font-medium pt-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-blue-600 shrink-0" />
-                    <span>Upload CV & 1-click auto-fill</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-blue-600 shrink-0" />
-                    <span>Free candidate placement dashboard</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-3 sm:pt-4 mt-2.5 sm:mt-3 border-t border-blue-100/80">
+              <div className="mt-4">
                 <button
                   type="button"
                   className="w-full py-2 sm:py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs group-hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
@@ -142,38 +115,11 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
               onClick={handleSelectIndustrial}
               className="group relative bg-gradient-to-b from-amber-50/60 via-white to-orange-50/40 rounded-xl sm:rounded-2xl border-2 border-amber-200/90 hover:border-amber-500 p-3.5 sm:p-5 shadow-xs hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
-              <div className="space-y-2.5 sm:space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform">
-                    <GraduationCap size={18} className="sm:w-[22px] sm:h-[22px] text-white" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">
-                    ICAI Norms
-                  </span>
-                </div>
+              <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-amber-700 transition-colors">
+                CA Industrial Training / CA Semi Final
+              </h3>
 
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-amber-700 transition-colors">
-                    CA Industrial Training
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                    For CA Inter / Articleship students seeking 9–18 months Industrial Training at Big 4s, Top MNCs & Investment Banks.
-                  </p>
-                </div>
-
-                <div className="space-y-1 sm:space-y-1.5 text-[10.5px] sm:text-[11px] text-slate-600 font-medium pt-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-amber-600 shrink-0" />
-                    <span>Verified ICAI eligibility check</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-amber-600 shrink-0" />
-                    <span>Direct referrals to top finance leaders</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-3 sm:pt-4 mt-2.5 sm:mt-3 border-t border-amber-100/80">
+              <div className="mt-4">
                 <button
                   type="button"
                   className="w-full py-2 sm:py-2.5 px-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs rounded-xl shadow-xs group-hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
