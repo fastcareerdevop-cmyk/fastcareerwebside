@@ -443,6 +443,15 @@ export const Register = () => {
     if (typeof savedDateOfBirth === 'string') fillDateOfBirth(savedDateOfBirth);
   }, [savedDateOfBirth]);
 
+  const savedState = user?.personalDetails?.currentState;
+  const savedCity = user?.personalDetails?.currentCity;
+  useEffect(() => {
+    if (typeof savedState === 'string' && REGISTRATION_STATES.includes(savedState)) {
+      setCurrentState(savedState);
+      setCurrentCity(getRegistrationCities(savedState).includes(savedCity) ? savedCity : '');
+    }
+  }, [savedState, savedCity]);
+
   useEffect(() => {
     if (savedStep !== 3 || !user?.experienceInfo) return;
     const info = user.experienceInfo;
@@ -791,13 +800,6 @@ export const Register = () => {
         } else if (cleanPhone.length !== 10) {
           newErrors.phone = 'Please enter a valid 10-digit mobile number.';
         }
-
-        if (!currentState) {
-          newErrors.currentState = 'Please select your current state.';
-        }
-        if (!registrationCities.includes(currentCity)) {
-          newErrors.currentCity = 'Please select a city in your current state.';
-        }
       } else {
         const effectiveCity = currentCity === 'Other' ? customCityInput.trim() : currentCity.trim();
         if (!effectiveCity) newErrors.currentCity = 'Please fill this field: Current Location';
@@ -838,6 +840,12 @@ export const Register = () => {
         newErrors.dateOfBirth = 'Please fill this field: Date of Birth';
       } else if (new Date(dateOfBirth).toJSON()?.slice(0, 10) !== dateOfBirth) {
         newErrors.dateOfBirth = 'Please select a valid Date of Birth.';
+      }
+      if (!currentState) {
+        newErrors.currentState = 'Please select your current state.';
+      }
+      if (!registrationCities.includes(currentCity)) {
+        newErrors.currentCity = 'Please select a city in your current state.';
       }
 
       articleships.forEach((art, idx) => {
@@ -1166,7 +1174,7 @@ export const Register = () => {
           caPortfolio: portfolio,
           experienceInfo,
           ...(step === 3 && {
-            personalDetails: { dateOfBirth },
+            personalDetails: { dateOfBirth, currentState, currentCity },
             qualifications,
             resumeUrl: uploadedResumeUrl || user?.resumeUrl,
             profileCompleted: true,
@@ -1192,8 +1200,6 @@ export const Register = () => {
       role,
       ...(role === 'candidate' && {
         phone,
-        currentState,
-        currentCity,
         resumeUrl: uploadedResumeUrl,
         registrationStep: 2,
       }),
@@ -1650,61 +1656,6 @@ export const Register = () => {
                     </div>
                   )}
                 </div>
-
-                {role === 'candidate' && (
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="currentState" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        Current State / UT <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        id="currentState"
-                        name="currentState"
-                        required
-                        value={currentState}
-                        aria-invalid={Boolean(fieldErrors.currentState)}
-                        aria-describedby={fieldErrors.currentState ? 'currentStateError' : undefined}
-                        onChange={e => {
-                          setCurrentState(e.target.value);
-                          setCurrentCity('');
-                          setFieldErrors(prev => ({ ...prev, currentState: '', currentCity: '' }));
-                        }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500"
-                      >
-                        <option value="">Select State / UT</option>
-                        {REGISTRATION_STATES.map(state => <option key={state} value={state}>{state}</option>)}
-                      </select>
-                      {fieldErrors.currentState && (
-                        <p id="currentStateError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentState}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="currentCity" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        Current City <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        id="currentCity"
-                        name="currentCity"
-                        required
-                        disabled={!currentState}
-                        value={currentCity}
-                        aria-invalid={Boolean(fieldErrors.currentCity)}
-                        aria-describedby={fieldErrors.currentCity ? 'currentCityError' : undefined}
-                        onChange={e => {
-                          setCurrentCity(e.target.value);
-                          setFieldErrors(prev => ({ ...prev, currentCity: '' }));
-                        }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500 disabled:bg-slate-50"
-                      >
-                        <option value="">{currentState ? 'Select City' : 'Select State / UT first'}</option>
-                        {registrationCities.map(city => <option key={city} value={city}>{city}</option>)}
-                      </select>
-                      {fieldErrors.currentCity && (
-                        <p id="currentCityError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentCity}</p>
-                      )}
-                    </div>
-                  </div>
-                )}
 
                   </>
                 )}
@@ -2296,6 +2247,58 @@ export const Register = () => {
                               <span>{fieldErrors.dateOfBirth}</span>
                             </p>
                           )}
+                        </div>
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          <div>
+                            <label htmlFor="currentState" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                              Current State / UT <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              id="currentState"
+                              name="currentState"
+                              required
+                              value={currentState}
+                              aria-invalid={Boolean(fieldErrors.currentState)}
+                              aria-describedby={fieldErrors.currentState ? 'currentStateError' : undefined}
+                              onChange={e => {
+                                setCurrentState(e.target.value);
+                                setCurrentCity('');
+                                setFieldErrors(prev => ({ ...prev, currentState: '', currentCity: '' }));
+                              }}
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500"
+                            >
+                              <option value="">Select State / UT</option>
+                              {REGISTRATION_STATES.map(state => <option key={state} value={state}>{state}</option>)}
+                            </select>
+                            {fieldErrors.currentState && (
+                              <p id="currentStateError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentState}</p>
+                            )}
+                          </div>
+                          <div>
+                            <label htmlFor="currentCity" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                              Current City <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              id="currentCity"
+                              name="currentCity"
+                              required
+                              disabled={!currentState}
+                              value={currentCity}
+                              aria-invalid={Boolean(fieldErrors.currentCity)}
+                              aria-describedby={fieldErrors.currentCity ? 'currentCityError' : undefined}
+                              onChange={e => {
+                                setCurrentCity(e.target.value);
+                                setFieldErrors(prev => ({ ...prev, currentCity: '' }));
+                              }}
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500 disabled:bg-slate-50"
+                            >
+                              <option value="">{currentState ? 'Select City' : 'Select State / UT first'}</option>
+                              {registrationCities.map(city => <option key={city} value={city}>{city}</option>)}
+                            </select>
+                            {fieldErrors.currentCity && (
+                              <p id="currentCityError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.currentCity}</p>
+                            )}
+                          </div>
                         </div>
                         <div className="mt-3.5 bg-blue-50/80 border border-blue-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
                           <div className="flex items-center gap-2 border-b border-blue-200/80 pb-3">

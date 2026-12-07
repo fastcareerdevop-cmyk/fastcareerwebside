@@ -10,6 +10,11 @@ import { createHash, randomBytes, randomInt } from 'crypto';
 import { isValidCityForState, isValidState } from '../utils/locationHelper';
 import { isEmailDeliveryConfigured, sendPasswordResetOtp, verifyPasswordResetMailTransport } from '../utils/emailService';
 
+const isValidRegistrationLocation = (state: unknown, city: unknown) =>
+  typeof state === 'string' && isValidState(state) &&
+  typeof city === 'string' && city !== 'Other' &&
+  (state === 'Delhi' ? city === 'Delhi' : isValidCityForState(city, state));
+
 const normalizePhone = (phone: string) => phone.replace(/\D/g, '');
 
 const phoneLookup = (phone: string) => {
@@ -169,16 +174,13 @@ export const registerUser = async (req: Request, res: Response) => {
       typeof firstName !== 'string' || !firstName.trim() ||
       typeof lastName !== 'string' || !lastName.trim() ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
-      typeof password !== 'string' || password.length < 4 ||
-      typeof currentCity !== 'string' || !currentCity.trim()
+      typeof password !== 'string' || password.length < 4
     )) {
       return res.status(400).json({ message: 'Please complete your basic registration details.' });
     }
 
-    if (role === 'candidate' && registrationStep === 2 && currentState !== undefined && (
-      typeof currentState !== 'string' || !isValidState(currentState) || currentCity === 'Other' ||
-      (currentState === 'Delhi' ? currentCity !== 'Delhi' : !isValidCityForState(currentCity, currentState))
-    )) {
+    if (role === 'candidate' && registrationStep === 2 && currentState !== undefined &&
+      !isValidRegistrationLocation(currentState, currentCity)) {
       return res.status(400).json({ message: 'Please select a city in your current state.' });
     }
 
@@ -414,6 +416,13 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       if (typeof dateOfBirth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
         new Date(dateOfBirth).toJSON()?.slice(0, 10) !== dateOfBirth) {
         return res.status(400).json({ message: 'Please select a valid Date of Birth.' });
+      }
+      const {
+        currentState = req.user.personalDetails?.currentState,
+        currentCity = req.user.personalDetails?.currentCity,
+      } = req.body.personalDetails ?? {};
+      if (!isValidRegistrationLocation(currentState, currentCity)) {
+        return res.status(400).json({ message: 'Please select a city in your current state.' });
       }
     }
 
