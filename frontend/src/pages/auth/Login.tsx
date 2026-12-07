@@ -40,8 +40,11 @@ export const Login = () => {
 
   useEffect(() => {
     if (!user) return;
+    const registrationStep = user.caPortfolio?.registrationStep;
     const destination = user.role === 'candidate'
-      ? (user.isReturningCandidate ? '/candidate/openings' : '/candidate/dashboard')
+      ? (registrationStep === 2 || registrationStep === 3
+        ? '/register'
+        : user.isReturningCandidate ? '/candidate/openings' : '/candidate/dashboard')
       : user.role === 'employer' ? '/employer/dashboard'
       : user.role === 'admin' || user.role === 'employee' ? '/admin/dashboard'
       : '/';

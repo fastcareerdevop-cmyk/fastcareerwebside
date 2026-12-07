@@ -41,6 +41,9 @@ export interface IUser extends Document {
 
   // Step 2: CA Portfolio
   caPortfolio?: {
+    registrationStep?: number;
+    big6Articleship?: string;
+    cgpaPercentage?: string;
     isFresherCA?: boolean;
     caInter?: {
       bothGroups1stAttempt?: boolean;
@@ -115,6 +118,7 @@ export interface IUser extends Document {
   experienceInfo?: {
     isExperienced?: boolean;
     experienceYears?: string;
+    caFinalCompletionYear?: string;
     currentCompanyName?: string;
     currentCTC?: string;
     expectedCTC?: string;
@@ -173,6 +177,9 @@ const UserSchema: Schema = new Schema(
 
     // Step 2: CA Portfolio
     caPortfolio: {
+      registrationStep: { type: Number },
+      big6Articleship: { type: String },
+      cgpaPercentage: { type: String },
       isFresherCA: { type: Boolean, default: false },
       caInter: {
         bothGroups1stAttempt: { type: Boolean, default: false },
@@ -226,6 +233,7 @@ const UserSchema: Schema = new Schema(
       graduation: {
         completed: { type: String },
         degree: { type: String },
+        courseName: { type: String },
         yearOfCompletion: { type: String },
         percentage: { type: String },
         college: { type: String },
@@ -250,6 +258,7 @@ const UserSchema: Schema = new Schema(
     experienceInfo: {
       isExperienced: { type: Boolean, default: false },
       experienceYears: { type: String },
+      caFinalCompletionYear: { type: String },
       currentCompanyName: { type: String },
       currentCTC: { type: String },
       expectedCTC: { type: String },

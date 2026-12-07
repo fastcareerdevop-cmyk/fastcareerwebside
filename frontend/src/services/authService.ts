@@ -3,7 +3,9 @@ import api from './api';
 // Types
 export interface RegisterData {
   phone?: string;
+  registrationStep?: 2;
   currentCity?: string;
+  dateOfBirth?: string;
   isFresherCA?: boolean | string;
   resumeUrl?: string;
   linkedinUrl?: string;
@@ -87,6 +89,11 @@ const register = async (userData: RegisterData): Promise<UserResponse> => {
   return storeSession(data);
 };
 
+const updateProfile = async (profile: Pick<UserResponse, 'caPortfolio' | 'experienceInfo' | 'qualifications' | 'resumeUrl' | 'profileCompleted'> & { expectedRegistrationStep?: number }): Promise<UserResponse> => {
+  const { data } = await api.put<UserResponse>('/users/profile', profile);
+  return storeSession(data);
+};
+
 const login = async (userData: LoginData): Promise<UserResponse> => {
   const { data } = await api.post<UserResponse>('/users/login', userData);
   return storeSession(data);
@@ -120,6 +127,7 @@ const logout = () => {
 
 const authService = {
   register,
+  updateProfile,
   login,
   requestPasswordResetOtp,
   verifyPasswordResetOtp,

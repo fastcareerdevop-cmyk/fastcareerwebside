@@ -129,6 +129,7 @@ export const registerUser = async (req: Request, res: Response) => {
     currentCity,
     dateOfBirth,
     isFresherCA,
+    registrationStep,
     resumeUrl,
     linkedinUrl,
     caFinal,
@@ -160,6 +161,17 @@ export const registerUser = async (req: Request, res: Response) => {
     if ((role === 'candidate' || phone) && normalizedPhone.length !== 10) {
       res.status(400).json({ message: 'Please enter a valid 10-digit mobile number.' });
       return;
+    }
+
+    if (role === 'candidate' && registrationStep === 2 && (
+      typeof firstName !== 'string' || !firstName.trim() ||
+      typeof lastName !== 'string' || !lastName.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
+      typeof password !== 'string' || password.length < 4 ||
+      typeof dateOfBirth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
+      typeof currentCity !== 'string' || !currentCity.trim()
+    )) {
+      return res.status(400).json({ message: 'Please complete your basic registration details.' });
     }
 
     // 1. Try PostgreSQL (Prisma) registration first
@@ -211,6 +223,7 @@ export const registerUser = async (req: Request, res: Response) => {
             },
             caPortfolio: {
               isFresherCA: isFresherCA === true || isFresherCA === 'true',
+              ...(role === 'candidate' && registrationStep === 2 ? { registrationStep } : {}),
               ...(caFinal ? { caFinal } : {}),
               ...(caInter ? { caInter } : {}),
               ...(articleships && Array.isArray(articleships) && articleships.length > 0 ? { articleships } : {}),
@@ -238,6 +251,10 @@ export const registerUser = async (req: Request, res: Response) => {
           lastName: newPgUser.lastName,
           email: newPgUser.email,
           role: newPgUser.role,
+          ...(role === 'candidate' && registrationStep === 2 ? {
+            caPortfolio: newPgUser.caPortfolio,
+            resumeUrl: newPgUser.resumeUrl,
+          } : {}),
           token: generateToken(newPgUser.id, newPgUser.email),
         });
       } catch (pgRegErr: any) {
@@ -291,6 +308,7 @@ export const registerUser = async (req: Request, res: Response) => {
       },
       caPortfolio: {
         isFresherCA: isFresherCA === true || isFresherCA === 'true',
+        ...(role === 'candidate' && registrationStep === 2 ? { registrationStep } : {}),
         ...(caFinal ? { caFinal } : {}),
         ...(caInter ? { caInter } : {}),
         ...(articleships && Array.isArray(articleships) && articleships.length > 0 ? { articleships } : {}),
@@ -365,6 +383,19 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       return;
     }
 
+    const expectedStep = req.body.expectedRegistrationStep;
+    const savingRegistration = expectedStep !== undefined;
+    const nextStep = req.body.caPortfolio?.registrationStep;
+    const registrationConflict = () => res.status(409).json({
+      message: 'Your registration progress changed. Sign in again to continue from the saved step.',
+    });
+
+    if (savingRegistration && (req.user?.role !== 'candidate' ||
+      (expectedStep !== 2 && expectedStep !== 3) ||
+      (nextStep !== 3 && (expectedStep !== 3 || nextStep !== 0)))) {
+      return res.status(400).json({ message: 'Invalid registration step.' });
+    }
+
     // 1. Try PostgreSQL (Prisma) first
     if (prisma) {
       try {
@@ -373,6 +404,9 @@ export const updateUserProfile = async (req: Request, res: Response) => {
         });
 
         if (pgUser) {
+          if (savingRegistration && (pgUser.caPortfolio as any)?.registrationStep !== expectedStep) {
+            return registrationConflict();
+          }
           const requestedPhone = req.body.phone !== undefined ? req.body.phone : req.body.personalDetails?.phone;
           let normalizedPhone: string | null = null;
           if (requestedPhone !== undefined) {
@@ -433,7 +467,10 @@ export const updateUserProfile = async (req: Request, res: Response) => {
           }
 
           const updatedPgUser = await prisma.user.update({
-            where: { id: pgUser.id },
+            where: {
+              id: pgUser.id,
+              ...(savingRegistration && { caPortfolio: { path: ['registrationStep'], equals: expectedStep } }),
+            },
             data: updateData
           });
 
@@ -456,6 +493,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
           });
         }
       } catch (pgUpdateErr: any) {
+        if (savingRegistration && pgUpdateErr.code === 'P2025') return registrationConflict();
         console.error('Prisma updateUserProfile error:', pgUpdateErr);
         if (mongoose.connection.readyState !== 1) {
           return res.status(400).json({ message: pgUpdateErr.message || 'Error updating profile' });
@@ -470,6 +508,10 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     const user = await User.findById(userId);
 
     if (user) {
+      if (savingRegistration) {
+        if (user.caPortfolio?.registrationStep !== expectedStep) return registrationConflict();
+        user.$where = { 'caPortfolio.registrationStep': expectedStep };
+      }
       const requestedPhone = req.body.phone !== undefined ? req.body.phone : req.body.personalDetails?.phone;
       if (requestedPhone !== undefined) {
         const normalizedPhone = typeof requestedPhone === 'string' ? normalizePhone(requestedPhone) : '';
@@ -540,6 +582,9 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       res.status(404).json({ message: 'User not found. Please log in again.' });
     }
   } catch (error: any) {
+    if (req.body.expectedRegistrationStep !== undefined && error instanceof mongoose.Error.DocumentNotFoundError) {
+      return res.status(409).json({ message: 'Your registration progress changed. Sign in again to continue from the saved step.' });
+    }
     console.error('Error updating user profile:', error);
     res.status(400).json({ message: error.message || 'Server error while saving profile' });
   }

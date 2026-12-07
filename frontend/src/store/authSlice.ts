@@ -70,6 +70,9 @@ export const authSlice = createSlice({
     syncSessionRole: (state, action: PayloadAction<UserResponse['role']>) => {
       if (state.user) state.user.role = action.payload;
     },
+    syncSession: (state, action: PayloadAction<UserResponse>) => {
+      state.user = action.payload;
+    },
     reset: (state) => {
       state.isLoading = false;
       state.isSuccess = false;
@@ -113,5 +116,5 @@ export const authSlice = createSlice({
   },
 });
 
-export const { reset, syncSessionRole } = authSlice.actions;
+export const { reset, syncSession, syncSessionRole } = authSlice.actions;
 export default authSlice.reducer;

@@ -26,10 +26,12 @@ interface Candidate {
   isFresherCA?: boolean;
   isExperienced?: boolean;
   caPortfolio?: {
+    registrationStep?: number;
     isFresherCA?: boolean;
     natureOfWork?: string;
     articleshipFirm?: string;
     articleshipCity?: string;
+    articleships?: { firmName?: string; city?: string }[];
     big4Articleship?: string;
   };
   experienceInfo?: {
@@ -51,6 +53,7 @@ interface Candidate {
     graduation?: {
       courseName?: string;
       collegeName?: string;
+      college?: string;
       yearOfCompletion?: string;
     };
   };
@@ -836,6 +839,11 @@ export const AdminDashboard = () => {
                                   </span>
                                 )}
                               </div>
+                              {(candidate.caPortfolio?.registrationStep === 2 || candidate.caPortfolio?.registrationStep === 3) && (
+                                <div className="text-xs font-medium text-amber-700">
+                                  {candidate.caPortfolio.registrationStep === 2 ? 'Basic details saved' : 'Career details saved'}
+                                </div>
+                              )}
                               <div className="text-xs text-slate-500">{candidate.email}</div>
                               {candidate.phone && <div className="text-xs text-slate-400">{candidate.phone}</div>}
                             </div>
