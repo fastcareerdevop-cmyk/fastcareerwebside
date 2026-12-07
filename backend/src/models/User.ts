@@ -118,6 +118,7 @@ export interface IUser extends Document {
   experienceInfo?: {
     isExperienced?: boolean;
     experienceYears?: string;
+    caFinalCompletionYear?: string;
     currentCompanyName?: string;
     currentCTC?: string;
     expectedCTC?: string;
@@ -257,6 +258,7 @@ const UserSchema: Schema = new Schema(
     experienceInfo: {
       isExperienced: { type: Boolean, default: false },
       experienceYears: { type: String },
+      caFinalCompletionYear: { type: String },
       currentCompanyName: { type: String },
       currentCTC: { type: String },
       expectedCTC: { type: String },
