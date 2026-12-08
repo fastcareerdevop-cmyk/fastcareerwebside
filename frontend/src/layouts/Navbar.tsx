@@ -1,26 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LayoutDashboard, LogOut, LogIn, ArrowRight, ChevronDown } from 'lucide-react';
+import { Menu, X, LayoutDashboard, LogOut, LogIn, ChevronDown } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AnimatePresence, motion } from 'framer-motion';
 import { logout, reset } from '../store/authSlice';
 import type { RootState, AppDispatch } from '../store';
 import { IndustrialTrainingModal } from '../components/IndustrialTrainingModal';
 import { SignUpChoiceModal } from '../components/SignUpChoiceModal';
 import { TickerBanner } from '../components/TickerBanner';
 
-interface MenuColumn {
-  heading?: string;
-  items: { label: string; path: string }[];
+interface NavLink {
+  label: string;
+  path: string;
 }
 
 interface NavItem {
   name: string;
   path: string;
-  columns?: MenuColumn[];
-  footerLabel?: string;
-  footerPath?: string;
+  items?: NavLink[];
 }
+
+const employerLinks: NavLink[] = [
+  { label: 'Our Services', path: '/services' },
+  { label: 'Contact Us', path: '/contact?type=employer' },
+];
 
 const navItems: NavItem[] = [
   { name: 'About', path: '/about' },
@@ -28,14 +30,10 @@ const navItems: NavItem[] = [
   {
     name: 'CAs',
     path: '/jobs',
-    columns: [
-      {
-        items: [
-          { label: 'CA Jobs', path: '/jobs' },
-          { label: 'CA Campus', path: '/ca-campus' },
-          { label: 'Research', path: '/placement-results' },
-        ],
-      },
+    items: [
+      { label: 'CA Jobs', path: '/jobs' },
+      { label: 'CA Campus', path: '/ca-campus' },
+      { label: 'Research', path: '/placement-results' },
     ],
   },
   { name: 'CA‑IT', path: '/ca-it' },
@@ -83,9 +81,9 @@ export const Navbar = () => {
     setSignUpModalOpen(false);
     setActiveDropdown(null);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
-  // Close mega menu on outside click or Escape
+  // Close dropdowns on outside click or Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
@@ -110,7 +108,60 @@ export const Navbar = () => {
     setMobileMenuOpen(false);
   };
 
-  const currentMenu = navItems.find((item) => item.name === activeDropdown);
+  const renderDropdown = (name: string, items: NavLink[], alignRight = false, routeActive = false) => {
+    const open = activeDropdown === name;
+    return (
+      <div
+        key={name}
+        className="relative"
+        onPointerEnter={event => {
+          if (event.pointerType === 'mouse') setActiveDropdown(name);
+        }}
+        onPointerLeave={event => {
+          if (event.pointerType === 'mouse') setActiveDropdown(null);
+        }}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
+        }}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && open) event.currentTarget.querySelector('button')?.focus();
+        }}
+      >
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setActiveDropdown(name);
+          }}
+          className={`rounded-full font-medium transition-colors cursor-pointer ${alignRight
+            ? 'border border-slate-300 px-2.5 py-1.5 text-xs lg:px-4 lg:py-2 lg:text-sm'
+            : 'px-3 py-1.5 text-[15px] xl:px-4 xl:text-base'} ${open || routeActive
+            ? 'bg-[#191C1F] text-white'
+            : 'text-slate-800 hover:bg-slate-100'}`}
+        >
+          {name}
+        </button>
+        {open && (
+          <div className={`absolute top-full z-50 w-44 pt-2 ${alignRight ? 'right-0' : 'left-0'}`}>
+            <ul className="rounded-xl border border-slate-200 bg-white p-2 text-sm shadow-lg">
+              {items.map(item => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    onClick={() => setActiveDropdown(null)}
+                    className="block rounded-lg px-3 py-2 text-slate-800 hover:bg-slate-100 focus-visible:bg-slate-100"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <header
@@ -127,47 +178,27 @@ export const Navbar = () => {
             <img src="/logo.png" alt="FAST Careers" width={459} height={197} className="h-10 sm:h-12 w-auto object-contain" />
           </Link>
 
-          {/* Desktop Navigation Links with FAST.edu.in / Revolut Pill + Mega Menu */}
+          {/* Desktop navigation */}
           <nav className="hidden lg:flex items-center space-x-1.5">
             {navItems.map((link) => {
               const isRouteActive =
                 location.pathname === link.path || (link.path !== '/' && location.pathname.startsWith(link.path));
-              const isMenuOpen = activeDropdown === link.name;
-              const isHighlighted = isMenuOpen || (!activeDropdown && isRouteActive);
-              const hasMenu = Boolean(link.columns && link.columns.length > 0);
+              const isHighlighted = !activeDropdown && isRouteActive;
+              if (link.items) return renderDropdown(link.name, link.items, false, isHighlighted);
 
-              if (!hasMenu) {
                 return (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    onMouseEnter={() => setActiveDropdown(null)}
-                    className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
-                      isHighlighted
-                        ? 'bg-[#191C1F] text-white'
-                        : 'text-[#111827] hover:bg-slate-100'
-                    }`}
-                  >
-                    {link.name}
-                  </Link>
-                );
-              }
-
-              return (
-                <button
+                <Link
                   key={link.name}
-                  type="button"
-                  onMouseEnter={() => setActiveDropdown(link.name)}
-                  onClick={() => setActiveDropdown(link.name)}
-                  aria-expanded={isMenuOpen}
-                  className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all cursor-pointer ${
+                  to={link.path}
+                  onMouseEnter={() => setActiveDropdown(null)}
+                  className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
                     isHighlighted
                       ? 'bg-[#191C1F] text-white'
                       : 'text-[#111827] hover:bg-slate-100'
                   }`}
                 >
-                  <span>{link.name}</span>
-                </button>
+                  {link.name}
+                </Link>
               );
             })}
           </nav>
@@ -207,12 +238,7 @@ export const Navbar = () => {
                 >
                   Sign up
                 </button>
-                <Link
-                  to="/employers"
-                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
-                >
-                  Employer
-                </Link>
+                {renderDropdown('Employer', employerLinks, true)}
               </div>
             )}
           </div>
@@ -228,15 +254,7 @@ export const Navbar = () => {
                 Sign up
               </button>
             )}
-            {!user && (
-              <Link
-                to="/employers"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-full border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
-              >
-                Employer
-              </Link>
-            )}
+            {!user && renderDropdown('Employer', employerLinks, true)}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="text-slate-800 p-1.5 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer"
@@ -248,84 +266,12 @@ export const Navbar = () => {
         </div>
       </div>
 
-      {/* Full-Width Desktop Mega Menu Dropdown (Revolut & FAST.edu.in Style) */}
-      <AnimatePresence>
-        {currentMenu && currentMenu.columns && (
-          <motion.div
-            key={currentMenu.name}
-            initial={{ opacity: 0, y: -12, scaleY: 0.96 }}
-            animate={{ opacity: 1, y: 0, scaleY: 1 }}
-            exit={{ opacity: 0, y: -8, scaleY: 0.97 }}
-            transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
-            style={{ transformOrigin: 'top center' }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-xl z-40"
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
-              <div className="grid grid-cols-3 gap-12 max-w-4xl">
-                {currentMenu.columns.map((col, colIdx) => (
-                  <motion.div
-                    key={col.heading ?? col.items[0]?.path}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: colIdx * 0.06, ease: 'easeOut' }}
-                  >
-                    {col.heading && (
-                      <h4 className="text-base font-bold text-[#111827] mb-3.5 tracking-[-0.02em]">
-                        {col.heading}
-                      </h4>
-                    )}
-                    <ul className="space-y-2.5">
-                      {col.items.map((item, itemIdx) => (
-                        <motion.li
-                          key={item.label}
-                          initial={{ opacity: 0, x: -8 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.2, delay: colIdx * 0.06 + itemIdx * 0.04, ease: 'easeOut' }}
-                        >
-                          <Link
-                            to={item.path}
-                            onClick={() => setActiveDropdown(null)}
-                            className="text-[15px] sm:text-base font-normal text-[#1F2937] hover:text-blue-700 transition-colors block leading-snug"
-                          >
-                            {item.label}
-                          </Link>
-                        </motion.li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                ))}
-              </div>
-
-              {currentMenu.footerPath && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: 0.18, ease: 'easeOut' }}
-                  className="mt-8 pt-5 border-t border-slate-200"
-                >
-                  <Link
-                    to={currentMenu.footerPath}
-                    onClick={() => setActiveDropdown(null)}
-                    className="inline-flex items-center justify-between w-full text-base font-bold text-[#111827] hover:text-blue-700 transition-colors group"
-                  >
-                    <span>{currentMenu.footerLabel}</span>
-                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-t border-slate-200 shadow-xl absolute w-full left-0 top-full flex flex-col px-5 py-5 space-y-2 z-50 max-h-[80vh] overflow-y-auto">
           {navItems.map((link) => {
             const isExpanded = expandedMobileItem === link.name;
-            const hasMenu = Boolean(link.columns && link.columns.length > 0);
-
-            if (!hasMenu) {
+            if (!link.items) {
               return (
                 <Link
                   key={link.name}
@@ -343,6 +289,7 @@ export const Navbar = () => {
                 <button
                   type="button"
                   onClick={() => setExpandedMobileItem(isExpanded ? null : link.name)}
+                  aria-expanded={isExpanded}
                   className="w-full flex items-center justify-between text-sm font-medium px-3 py-2.5 rounded-lg text-slate-800 hover:bg-slate-50 cursor-pointer"
                 >
                   <span>{link.name}</span>
@@ -351,28 +298,17 @@ export const Navbar = () => {
                     className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                   />
                 </button>
-                {isExpanded && link.columns && (
-                  <div className="pl-5 pr-2 py-2 space-y-3 bg-slate-50/70 rounded-xl mt-1">
-                    {link.columns.map((col) => (
-                      <div key={col.heading ?? col.items[0]?.path}>
-                        {col.heading && (
-                          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                            {col.heading}
-                          </p>
-                        )}
-                        <div className="space-y-1.5">
-                          {col.items.map((item) => (
-                            <Link
-                              key={item.label}
-                              to={item.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className="block text-sm text-slate-700 hover:text-blue-700 py-1"
-                            >
-                              {item.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
+                {isExpanded && (
+                  <div className="mt-1 space-y-1.5 rounded-xl bg-slate-50/70 py-2 pl-5 pr-2">
+                    {link.items.map(item => (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block py-1 text-sm text-slate-700 hover:text-blue-700"
+                      >
+                        {item.label}
+                      </Link>
                     ))}
                   </div>
                 )}
