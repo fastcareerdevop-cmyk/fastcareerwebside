@@ -10,7 +10,7 @@ import { SignUpChoiceModal } from '../components/SignUpChoiceModal';
 import { TickerBanner } from '../components/TickerBanner';
 
 interface MenuColumn {
-  heading: string;
+  heading?: string;
   items: { label: string; path: string }[];
 }
 
@@ -26,38 +26,17 @@ const navItems: NavItem[] = [
   { name: 'About', path: '/about' },
   { name: 'Services', path: '/services' },
   {
-    name: 'CA Placements',
-    path: '/placement-results',
+    name: 'CAs',
+    path: '/jobs',
     columns: [
       {
-        heading: 'For CA Candidates',
         items: [
-          { label: 'Placement Results', path: '/placement-results' },
-          { label: 'Salary', path: '/placement-results#salary' },
-          { label: 'Current Job Openings', path: '/jobs' },
-          { label: 'Register Free on Portal', path: '/register' },
-          { label: 'Industrial Training (CA‑IT)', path: '/ca-it' },
-        ],
-      },
-      {
-        heading: 'Portal & Assessments',
-        items: [
-          { label: 'Fast Selection Test', path: '/candidate/fast-selection' },
-          { label: 'Job Fair', path: '/candidate/job-fair' },
-          { label: 'Candidate Sign In', path: '/login' },
-        ],
-      },
-      {
-        heading: 'CA Campus',
-        items: [
-          { label: 'Campus Glimpses & Events', path: '/ca-campus' },
-          { label: 'Enlist for Campus Drive', path: '/placement-drive' },
-          { label: 'Registered Companies', path: '/candidate/companies' },
+          { label: 'CA Jobs', path: '/jobs' },
+          { label: 'CA Campus', path: '/ca-campus' },
+          { label: 'Research', path: '/placement-results' },
         ],
       },
     ],
-    footerLabel: 'All CA Placements',
-    footerPath: '/placement-results',
   },
   { name: 'CA‑IT', path: '/ca-it' },
   { name: 'Contact', path: '/contact' },
@@ -179,7 +158,8 @@ export const Navbar = () => {
                   key={link.name}
                   type="button"
                   onMouseEnter={() => setActiveDropdown(link.name)}
-                  onClick={() => setActiveDropdown(isMenuOpen ? null : link.name)}
+                  onClick={() => setActiveDropdown(link.name)}
+                  aria-expanded={isMenuOpen}
                   className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all cursor-pointer ${
                     isHighlighted
                       ? 'bg-[#191C1F] text-white'
@@ -269,14 +249,16 @@ export const Navbar = () => {
               <div className="grid grid-cols-3 gap-12 max-w-4xl">
                 {currentMenu.columns.map((col, colIdx) => (
                   <motion.div
-                    key={col.heading}
+                    key={col.heading ?? col.items[0]?.path}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25, delay: colIdx * 0.06, ease: 'easeOut' }}
                   >
-                    <h4 className="text-base font-bold text-[#111827] mb-3.5 tracking-[-0.02em]">
-                      {col.heading}
-                    </h4>
+                    {col.heading && (
+                      <h4 className="text-base font-bold text-[#111827] mb-3.5 tracking-[-0.02em]">
+                        {col.heading}
+                      </h4>
+                    )}
                     <ul className="space-y-2.5">
                       {col.items.map((item, itemIdx) => (
                         <motion.li
@@ -357,10 +339,12 @@ export const Navbar = () => {
                 {isExpanded && link.columns && (
                   <div className="pl-5 pr-2 py-2 space-y-3 bg-slate-50/70 rounded-xl mt-1">
                     {link.columns.map((col) => (
-                      <div key={col.heading}>
-                        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                          {col.heading}
-                        </p>
+                      <div key={col.heading ?? col.items[0]?.path}>
+                        {col.heading && (
+                          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                            {col.heading}
+                          </p>
+                        )}
                         <div className="space-y-1.5">
                           {col.items.map((item) => (
                             <Link
