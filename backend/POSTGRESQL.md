@@ -20,3 +20,15 @@ are completed separately.
 The migration command creates the local tables and writes the generated
 migration under `prisma/migrations`. It does not import MongoDB records or
 change production environment variables.
+
+## Deploy the Enquiries page
+
+Before deploying the backend to an existing PostgreSQL database, apply
+`prisma/contact-enquiries.sql` to that database:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/contact-enquiries.sql
+```
+
+The script adds the enquiries table and its index. It can be applied more than
+once. MongoDB deployments create the collection when the first enquiry is saved.

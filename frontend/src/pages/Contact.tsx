@@ -38,7 +38,10 @@ function ContactEnquiryForm({ employer }: { employer: boolean }) {
 
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
-    if (employer) fields.message = 'I would like to discuss recruitment services for my organization.';
+    if (employer) {
+      fields.type = 'employer';
+      fields.message = 'I would like to discuss recruitment services for my organization.';
+    }
     setStatus('sending');
     try {
       await api.post('/contact', fields, { timeout: 45_000 });
@@ -82,7 +85,7 @@ function ContactEnquiryForm({ employer }: { employer: boolean }) {
             {status === 'sending' ? 'Sending…' : 'Send enquiry'}
           </Button>
         </fieldset>
-        {status === 'sent' && <p role="status" className="mt-3 text-sm font-medium text-emerald-700">Your enquiry was sent successfully.</p>}
+        {status === 'sent' && <p role="status" className="mt-3 text-sm font-medium text-emerald-700">Your enquiry was received successfully.</p>}
         {status === 'error' && (
           <p role="alert" className="mt-3 text-sm text-red-700">
             We couldn’t send your enquiry. Please try again or use the email or WhatsApp contact option.

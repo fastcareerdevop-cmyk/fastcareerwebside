@@ -47,6 +47,7 @@ const EmployerBilling = lazy(() => import('./pages/employer/Billing').then(m => 
 const CompanyProfile = lazy(() => import('./pages/employer/CompanyProfile').then(m => ({ default: m.CompanyProfile })));
 const PlatformData = lazy(() => import('./pages/employer/PlatformData').then(m => ({ default: m.PlatformData })));
 
+const AdminEnquiries = lazy(() => import('./pages/admin/Enquiries').then(m => ({ default: m.AdminEnquiries })));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard').then(m => ({ default: m.AdminDashboard })));
 const AddCompany = lazy(() => import('./pages/admin/AddCompany').then(m => ({ default: m.AddCompany })));
 const AddEmployee = lazy(() => import('./pages/admin/AddEmployee').then(m => ({ default: m.AddEmployee })));
@@ -147,6 +148,7 @@ function App() {
             {/* Admin Routes */}
             <Route element={<AdminRoute />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/enquiries" element={<AdminEnquiries />} />
             <Route path="/admin/industrial-training" element={<IndustrialTrainingAdmin />} />
             <Route path="/admin/industrial-training-candidates" element={<IndustrialTrainingAdmin />} />
             <Route path="/admin/candidates" element={<EmployerCandidates />} />

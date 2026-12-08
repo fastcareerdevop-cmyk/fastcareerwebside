@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, Users, FileText, Settings, Briefcase, BarChart2, Database, ClipboardList, Award, Shield, Search, UserCheck, GraduationCap } from 'lucide-react';
+import { Building, Users, FileText, Settings, Briefcase, BarChart2, Database, ClipboardList, Award, Shield, Search, UserCheck, GraduationCap, Mail } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -47,6 +47,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             <Link to="/admin/dashboard" className={getLinkClass('/admin/dashboard')}>
               <Users size={18} /> Candidates Database
             </Link>
+            {isAdmin && (
+              <Link to="/admin/enquiries" className={getLinkClass('/admin/enquiries')}>
+                <Mail size={18} /> Enquiries
+              </Link>
+            )}
             <Link to="/admin/industrial-training" className={getLinkClass('/admin/industrial-training')}>
               <GraduationCap size={18} className="text-amber-500" /> Industrial Training Form
             </Link>
