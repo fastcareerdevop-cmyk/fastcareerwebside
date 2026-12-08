@@ -41,7 +41,7 @@ const navItems: NavItem[] = [
 ];
 
 const aboutMark = (
-  <img src="/fast-careers-mark.svg" alt="" width={16} height={16} className="size-4 shrink-0 rounded-full bg-white object-contain p-px" />
+  <img src="/fast-careers-mark.svg" alt="" width={24} height={24} className="size-6 shrink-0 rounded-full bg-white object-contain p-px" />
 );
 
 export const Navbar = () => {
@@ -201,8 +201,8 @@ export const Navbar = () => {
                       : 'text-[#111827] hover:bg-slate-100'
                   }`}
                 >
-                  {link.path === '/about' && aboutMark}
                   {link.name}
+                  {link.path === '/about' && aboutMark}
                 </Link>
               );
             })}
@@ -284,8 +284,8 @@ export const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-1.5 text-sm font-medium px-3 py-2.5 rounded-lg text-slate-800 hover:bg-slate-50"
                 >
-                  {link.path === '/about' && aboutMark}
                   {link.name}
+                  {link.path === '/about' && aboutMark}
                 </Link>
               );
             }
