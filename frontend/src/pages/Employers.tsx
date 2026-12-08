@@ -29,7 +29,12 @@ export const Employers = () => {
                     Start Hiring Now <ArrowRight size={18} />
                   </Button>
                 </Link>
-                <Button variant="outline" size="lg">Talk to Sales</Button>
+                <Link to="/services" className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-900 hover:bg-slate-100">
+                  Our Services
+                </Link>
+                <Link to="/contact?type=employer" className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-900 hover:bg-slate-100">
+                  Contact Us
+                </Link>
               </div>
               <div className="mt-8 flex items-center gap-4 text-sm text-gray-500 font-medium">
                 <span className="flex items-center gap-1.5"><CheckCircle2 size={16} className="text-green-500" /> No setup fees</span>

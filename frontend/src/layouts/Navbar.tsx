@@ -207,6 +207,12 @@ export const Navbar = () => {
                 >
                   Sign up
                 </button>
+                <Link
+                  to="/employers"
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
+                >
+                  Employer
+                </Link>
               </div>
             )}
           </div>
@@ -221,6 +227,15 @@ export const Navbar = () => {
               >
                 Sign up
               </button>
+            )}
+            {!user && (
+              <Link
+                to="/employers"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-full border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
+              >
+                Employer
+              </Link>
             )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
