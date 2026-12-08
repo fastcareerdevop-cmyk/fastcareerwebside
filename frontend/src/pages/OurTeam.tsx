@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { 
-  Sparkles, 
   Search, 
   X, 
   MapPin, 
@@ -83,7 +82,6 @@ export const OurTeam: React.FC = () => {
       <div className="relative bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900 py-16 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-slate-200">
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-4 shadow-xs">
-            <Sparkles size={16} className="text-blue-700" />
             <span>Fast Career Consultants Private Limited</span>
           </div>
 

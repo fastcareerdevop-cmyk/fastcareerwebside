@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
-import { X, ArrowRight, Sparkles } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
 
 interface SignUpChoiceModalProps {
   isOpen: boolean;
@@ -76,7 +76,6 @@ export const SignUpChoiceModal: React.FC<SignUpChoiceModalProps> = ({
           {/* Header */}
           <div className="text-center max-w-lg mx-auto mb-4 sm:mb-6 pr-6 sm:pr-0">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] sm:text-xs font-bold mb-1.5 sm:mb-2">
-              <Sparkles size={12} className="text-blue-600" />
               <span>Choose Your Registration Path</span>
             </div>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">

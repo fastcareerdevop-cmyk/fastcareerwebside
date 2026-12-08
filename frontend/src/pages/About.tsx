@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Target, Eye, Shield, Users, Download, FileText, Sparkles, Building2, CheckCircle2, ArrowRight, Award, MapPin } from 'lucide-react';
+import { Target, Eye, Shield, Users, Download, FileText, Building2, CheckCircle2, ArrowRight, Award, MapPin } from 'lucide-react';
 import { RecruiterMarquee } from '../components/RecruiterMarquee';
 import { JourneyTimelineSection } from './home/JourneyTimelineSection';
 import { Link } from 'react-router-dom';
@@ -37,7 +37,6 @@ export const About = () => {
       <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 pt-32 pb-16 px-4 border-b border-slate-200">
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-4">
-            <Sparkles size={15} className="text-blue-700" />
             <span>India's Largest CA Placement Company • Since 2008</span>
           </div>
 

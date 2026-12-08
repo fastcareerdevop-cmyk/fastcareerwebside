@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { MapPin, CheckCircle2, Sparkles } from 'lucide-react';
+import { MapPin, CheckCircle2 } from 'lucide-react';
 
 interface Milestone {
   year: string;
@@ -64,7 +64,6 @@ export const JourneyTimelineSection = () => {
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-10"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-3 hover:scale-105 transition-transform">
-            <Sparkles size={16} className="text-blue-700 animate-pulse" />
             <span>18+ Years of Placement Heritage</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight mb-3">
@@ -114,7 +113,6 @@ export const JourneyTimelineSection = () => {
                   {/* Right Column: Key Milestone Checklist */}
                   <div className="md:col-span-5 bg-slate-50/90 border border-slate-200/80 rounded-2xl p-5 sm:p-6">
                     <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-blue-600" />
                       <span>Key Highlights & Impact</span>
                     </h4>
                     <div className="space-y-2.5">

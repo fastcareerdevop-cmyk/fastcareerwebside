@@ -4,7 +4,6 @@ import {
   TrendingDown, 
   TrendingUp, 
   CheckCircle2, 
-  Sparkles, 
   Award, 
   Users, 
   Building2, 
@@ -135,7 +134,6 @@ export const PlacementResults = () => {
         <div className="max-w-7xl mx-auto text-center">
           
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-extrabold mb-4 shadow-xs">
-            <Sparkles size={16} className="text-blue-700" />
             <span>Official Report • Fast Career Consultants P Ltd.</span>
           </div>
 

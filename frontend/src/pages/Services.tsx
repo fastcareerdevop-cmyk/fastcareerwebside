@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Building2, UserCheck, CalendarCheck, CheckCircle2, ArrowRight, MapPin, Sparkles, FileText, Globe2, PhoneCall, FileSpreadsheet, Users } from 'lucide-react';
+import { Building2, UserCheck, CalendarCheck, CheckCircle2, ArrowRight, MapPin, FileText, Globe2, PhoneCall, FileSpreadsheet, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { RecruiterMarquee } from '../components/RecruiterMarquee';
 import { ExecutiveLeadershipCards } from '../components/ExecutiveLeadershipCards';
@@ -106,7 +106,6 @@ export const Services = () => {
       <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 pt-32 pb-16 px-4 border-b border-slate-200">
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-bold mb-4">
-            <Sparkles size={15} className="text-blue-700" />
             <span>Fast Career Consultants Private Limited</span>
           </div>
 

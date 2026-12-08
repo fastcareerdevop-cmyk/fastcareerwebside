@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Landmark, FileCheck, Calculator, Briefcase, TrendingUp, Award, Building2, Sparkles, ArrowRight } from 'lucide-react';
+import { Landmark, FileCheck, Calculator, Briefcase, TrendingUp, Award, Building2, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { RecruiterMarquee } from '../components/RecruiterMarquee';
 import { ExecutiveLeadershipCards } from '../components/ExecutiveLeadershipCards';
@@ -52,7 +52,6 @@ export const Expertise = () => {
       <section className="bg-slate-900 text-white pt-32 pb-20 px-4 border-b border-slate-800">
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 text-blue-300 text-xs sm:text-sm font-semibold mb-4 border border-blue-400/30">
-            <Sparkles size={15} className="text-blue-400" />
             <span>Bird's Eye Focus on Finance Domain</span>
           </div>
 

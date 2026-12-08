@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useId } from 'react';
 import { 
   X, CheckCircle2, AlertCircle, ShieldCheck, 
-  Send, Sparkles, Building2, Calendar, MapPin, 
+  Send, Building2, Calendar, MapPin,
   User, Mail, Phone, Award, Check, Briefcase,
   FileText, UploadCloud, Trash2
 } from 'lucide-react';
@@ -682,7 +682,6 @@ export const IndustrialTrainingModal: React.FC<IndustrialTrainingModalProps> = (
 
               {/* Eligibility Criteria Header Box */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3">
-                <Sparkles className="text-blue-600 shrink-0 mt-0.5" size={18} />
                 <div className="text-xs text-blue-900 leading-relaxed">
                   <span className="font-bold">CA Industrial Training Eligibility: </span>
                   Articleship trainees who have cleared both groups of CA Inter and have completed 

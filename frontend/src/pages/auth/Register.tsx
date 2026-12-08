@@ -17,7 +17,6 @@ import {
   EyeOff,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
   UploadCloud,
   CheckCircle2,
   AlertCircle,
@@ -1343,7 +1342,6 @@ export const Register = () => {
                     ) : (
                       <div className="flex flex-col items-center justify-center space-y-1.5 py-1">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-[10.5px] font-bold">
-                          <Sparkles size={12} className="text-blue-600" />
                           <span>Auto-Fill Form in 1-Click</span>
                         </div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">

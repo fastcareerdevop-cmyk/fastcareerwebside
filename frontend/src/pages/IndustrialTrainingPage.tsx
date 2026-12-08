@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useId } from 'react';
 import { 
   Building2, CheckCircle2, ShieldCheck, 
-  Sparkles, Award, User, Check, ArrowRight,
+  Award, User, Check, ArrowRight,
   Briefcase, ChevronRight, FileText, UploadCloud, Trash2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -661,7 +661,6 @@ export const IndustrialTrainingPage: React.FC = () => {
 
               {/* Eligibility Criteria Banner */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3">
-                <Sparkles className="text-blue-600 shrink-0 mt-0.5" size={20} />
                 <div className="text-xs text-blue-900 leading-relaxed">
                   <span className="font-bold">CA Industrial Training Eligibility: </span>
                   Articleship trainees who have cleared both groups of CA Inter and have completed 
