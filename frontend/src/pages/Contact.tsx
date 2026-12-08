@@ -106,18 +106,10 @@ export const Contact = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-3xl sm:text-5xl lg:text-6xl font-black mb-4 tracking-tight text-slate-900"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900"
           >
             Contact <span className="text-blue-700">FAST CAREERS</span>
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-normal"
-          >
-            Whether you're an employer looking for exceptional Chartered Accountants, or a candidate seeking placement assistance, our leadership is just a call or message away.
-          </motion.p>
         </div>
       </section>
 
