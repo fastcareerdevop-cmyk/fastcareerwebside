@@ -40,18 +40,9 @@ export const About = () => {
             <span>India's Largest CA Placement Company • Since 2008</span>
           </div>
 
-          <div className="mb-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
-            <img
-              src="/fast-careers-mark.svg"
-              alt=""
-              width={571}
-              height={568}
-              className="h-14 w-14 shrink-0 object-contain sm:h-20 sm:w-20"
-            />
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900">
-              About <span className="text-blue-700">FAST CAREERS</span>
-            </h1>
-          </div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black mb-6 tracking-tight text-slate-900">
+            About <span className="text-blue-700">FAST CAREERS</span>
+          </h1>
           
           <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed mb-8 font-normal">
             <strong className="text-slate-900">Fast Career Consultants Private Limited</strong> connects India's finest Chartered Accountants & finance leaders with 60+ top-notch corporates, Big 4s, and leading industrial conglomerates.

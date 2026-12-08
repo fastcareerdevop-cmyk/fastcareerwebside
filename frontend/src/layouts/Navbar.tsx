@@ -40,6 +40,10 @@ const navItems: NavItem[] = [
   { name: 'Contact', path: '/contact' },
 ];
 
+const aboutMark = (
+  <img src="/fast-careers-mark.svg" alt="" width={16} height={16} className="size-4 shrink-0 rounded-full bg-white object-contain p-px" />
+);
+
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -191,12 +195,13 @@ export const Navbar = () => {
                   key={link.name}
                   to={link.path}
                   onMouseEnter={() => setActiveDropdown(null)}
-                  className={`px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 xl:px-4 py-1.5 rounded-full text-[15px] xl:text-base font-medium transition-all ${
                     isHighlighted
                       ? 'bg-[#191C1F] text-white'
                       : 'text-[#111827] hover:bg-slate-100'
                   }`}
                 >
+                  {link.path === '/about' && aboutMark}
                   {link.name}
                 </Link>
               );
@@ -277,8 +282,9 @@ export const Navbar = () => {
                   key={link.name}
                   to={link.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-medium px-3 py-2.5 rounded-lg text-slate-800 hover:bg-slate-50"
+                  className="flex items-center gap-1.5 text-sm font-medium px-3 py-2.5 rounded-lg text-slate-800 hover:bg-slate-50"
                 >
+                  {link.path === '/about' && aboutMark}
                   {link.name}
                 </Link>
               );
