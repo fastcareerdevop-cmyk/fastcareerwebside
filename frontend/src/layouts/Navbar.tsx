@@ -24,29 +24,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { name: 'About', path: '/about' },
-  {
-    name: 'Services',
-    path: '/services',
-    columns: [
-      {
-        heading: 'Recruitment Solutions',
-        items: [
-          { label: 'All Services Overview', path: '/services' },
-          { label: 'Employer Solutions', path: '/employers' },
-          { label: 'Book a Corporate Drive', path: '/placement-drive' },
-        ],
-      },
-      {
-        heading: 'Specializations',
-        items: [
-          { label: 'Domain Expertise', path: '/expertise' },
-          { label: 'Industrial Training Hiring', path: '/ca-it' },
-        ],
-      },
-    ],
-    footerLabel: 'All Services',
-    footerPath: '/services',
-  },
+  { name: 'Services', path: '/services' },
   {
     name: 'CA Placements',
     path: '/placement-results',
