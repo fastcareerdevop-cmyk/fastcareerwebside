@@ -80,10 +80,11 @@ export const authSlice = createSlice({
       })
       .addCase(checkAuth.rejected, (state) => { state.isLoading = false; })
       .addCase(register.pending, (state) => { state.isLoading = true; })
-      .addCase(register.fulfilled, (state, action: PayloadAction<UserResponse>) => {
+      .addCase(register.fulfilled, (state, action) => {
         state.isLoading = false;
+        if ('otpRequired' in action.payload && action.payload.otpRequired === true) return;
         state.isSuccess = true;
-        state.user = action.payload;
+        state.user = action.payload as UserResponse;
       })
       .addCase(register.rejected, (state, action) => {
         state.isLoading = false;
@@ -92,10 +93,11 @@ export const authSlice = createSlice({
         state.user = null;
       })
       .addCase(login.pending, (state) => { state.isLoading = true; })
-      .addCase(login.fulfilled, (state, action: PayloadAction<UserResponse>) => {
+      .addCase(login.fulfilled, (state, action) => {
         state.isLoading = false;
+        if ('otpRequired' in action.payload && action.payload.otpRequired === true) return;
         state.isSuccess = true;
-        state.user = action.payload;
+        state.user = action.payload as UserResponse;
       })
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;

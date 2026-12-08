@@ -34,3 +34,18 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/contact-enquiries.sql
 
 The script adds the enquiries table and its index. It can be applied more than
 once. MongoDB deployments create the collection when the first enquiry is saved.
+
+## Candidate SMS verification
+
+Set the following values in the backend environment to enable verification:
+
+- `CANDIDATE_MOBILE_OTP_REQUIRED=true`
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_VERIFY_SERVICE_SID`
+
+Use a Twilio Verify service with six-digit codes and SMS delivery enabled for
+India. Candidate login uses the phone number saved on the account. Candidates
+without a valid Indian mobile number need an account-data correction before
+they can sign in. Release the updated mobile app before enabling verification
+if users still sign in or register through the mobile app.

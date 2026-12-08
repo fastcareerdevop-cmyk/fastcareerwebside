@@ -1,3 +1,4 @@
+import type { MobileOtpChallenge } from '../services/authService';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
@@ -333,7 +334,10 @@ export default function RegisterScreen({ navigation }: any) {
     }
   };
 
-  const handleRegister = async () => {
+  const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
+  const [otpCode, setOtpCode] = useState('');
+
+  const handleRegister = async (resend = false) => {
     if (!firstName.trim()) {
       Alert.alert('First Name Required', 'Please enter your First Name.');
       return;
@@ -381,6 +385,11 @@ export default function RegisterScreen({ navigation }: any) {
       }
     }
 
+    if (mobileOtp && !resend && otpCode.length !== 6) {
+      Alert.alert('Mobile verification', 'Enter the 6-digit OTP sent to your mobile number.');
+      return;
+    }
+
     let finalResumeUrl = uploadedResumeUrl;
     if (!finalResumeUrl && resumeFile) {
       try {
@@ -398,7 +407,7 @@ export default function RegisterScreen({ navigation }: any) {
 
     const effectiveCity = currentCity === 'Other' ? customCurrentCity.trim() : currentCity.trim();
 
-    dispatch(
+    const result = await dispatch(
       register({
         firstName,
         lastName,
@@ -408,6 +417,7 @@ export default function RegisterScreen({ navigation }: any) {
         linkedinUrl: linkedinUrl.trim(),
         ...(role === 'candidate' && {
           phone: phone.trim(),
+          ...(mobileOtp && !resend && { otpChallenge: mobileOtp.challenge, otpCode }),
           currentCity: effectiveCity,
           dateOfBirth,
           isFresherCA: workStatus === 'fresher',
@@ -449,6 +459,10 @@ export default function RegisterScreen({ navigation }: any) {
         }),
       })
     );
+    if (register.fulfilled.match(result) && result.payload.otpRequired === true) {
+      setMobileOtp(result.payload as MobileOtpChallenge);
+      setOtpCode('');
+    }
   };
 
   // Filter cities based on search
@@ -1136,17 +1150,35 @@ export default function RegisterScreen({ navigation }: any) {
         </>
       )}
 
+      {mobileOtp && (
+        <View style={styles.inputContainer}>
+          <Text>SMS code for mobile ending in {mobileOtp.phoneLastFour}</Text>
+          <TextInput
+            style={styles.input}
+            value={otpCode}
+            onChangeText={value => setOtpCode(value.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            autoComplete="sms-otp"
+            maxLength={6}
+            placeholder="6-digit OTP"
+          />
+          <TouchableOpacity onPress={() => void handleRegister(true)} disabled={isLoading || isUploading}>
+            <Text style={styles.linkText}>Resend OTP</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* Register Submit Button */}
       <TouchableOpacity
         style={[styles.button, (isLoading || isUploading) && styles.disabledButton]}
-        onPress={handleRegister}
+        onPress={() => void handleRegister()}
         disabled={isLoading || isUploading}
         activeOpacity={0.8}
       >
         {(isLoading || isUploading) ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>Register Now</Text>
+          <Text style={styles.buttonText}>{mobileOtp ? 'Verify and register' : 'Register Now'}</Text>
         )}
       </TouchableOpacity>
 

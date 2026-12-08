@@ -30,9 +30,17 @@ export interface RegisterData {
   role: 'candidate' | 'employer';
 }
 
+export interface MobileOtpChallenge {
+  otpRequired: true;
+  challenge: string;
+  phoneLastFour: string;
+}
+
 export interface LoginData {
   email: string;
   password?: string;
+  otpChallenge?: string;
+  otpCode?: string;
 }
 
 export interface UserResponse {
@@ -90,14 +98,20 @@ const register = async (userData: RegisterData): Promise<UserResponse> => {
   return storeSession(data);
 };
 
-const updateProfile = async (profile: Pick<UserResponse, 'caPortfolio' | 'experienceInfo' | 'qualifications' | 'resumeUrl' | 'profileCompleted' | 'personalDetails'> & { expectedRegistrationStep?: number }): Promise<UserResponse> => {
+const updateProfile = async (profile: Pick<UserResponse, 'caPortfolio' | 'experienceInfo' | 'qualifications' | 'resumeUrl' | 'profileCompleted' | 'personalDetails'> & { expectedRegistrationStep?: number; otpChallenge?: string; otpCode?: string }): Promise<UserResponse> => {
   const { data } = await api.put<UserResponse>('/users/profile', profile);
   return storeSession(data);
 };
 
-const login = async (userData: LoginData): Promise<UserResponse> => {
-  const { data } = await api.post<UserResponse>('/users/login', userData);
-  return storeSession(data);
+const requestRegistrationOtp = async () => {
+  const { data } = await api.post<MobileOtpChallenge | { otpRequired: false }>('/users/registration-otp');
+  return data;
+};
+
+const login = async (userData: LoginData): Promise<UserResponse | MobileOtpChallenge> => {
+  const { data } = await api.post<UserResponse | MobileOtpChallenge>('/users/login', userData);
+  if (data.otpRequired === true) return data as MobileOtpChallenge;
+  return storeSession(data as UserResponse);
 };
 
 const requestPasswordResetOtp = async (email: string): Promise<MessageResponse> => {
@@ -129,6 +143,7 @@ const logout = () => {
 const authService = {
   register,
   updateProfile,
+  requestRegistrationOtp,
   login,
   requestPasswordResetOtp,
   verifyPasswordResetOtp,

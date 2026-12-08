@@ -1,7 +1,9 @@
 import express from 'express';
+import { authRateLimiter, otpRateLimiter } from '../middleware/rateLimitMiddleware';
 import { getAdminCandidatePage, getAdminDashboardCounts } from '../controllers/adminCandidateController';
 import { 
-  authUser, 
+  authUser,
+  requestRegistrationOtp,
   registerUser, 
   getUserProfile, 
   updateUserProfile, 
@@ -46,7 +48,8 @@ router.get('/test-live-whatsapp', async (req, res) => {
 router.route('/').post(registerUser);
 router.get('/check-email', checkEmail);
 router.get('/check-phone', checkPhone);
-router.post('/login', authUser);
+router.post('/login', authRateLimiter, authUser);
+router.post('/registration-otp', protect, otpRateLimiter, requestRegistrationOtp);
 router.post('/forgot-password', requestPasswordResetOtp);
 router.post('/verify-password-reset-otp', verifyPasswordResetOtp);
 router.post('/reset-password', resetPassword);

@@ -5,6 +5,7 @@ import User from '../models/User';
 import Job from '../models/Job';
 import Application from '../models/Application';
 import bcrypt from 'bcrypt';
+import { candidateMobileOtpRequired, CandidateOtpError, checkCandidateOtp, sendCandidateOtp } from '../utils/candidateMobileOtp';
 import generateToken from '../utils/generateToken';
 import { createHash, randomBytes, randomInt } from 'crypto';
 import { isValidCityForState, isValidState } from '../utils/locationHelper';
@@ -95,6 +96,14 @@ export const authUser = async (req: Request, res: Response) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
+    if ((user.role || 'candidate') === 'candidate' && candidateMobileOtpRequired()) {
+      res.set('Cache-Control', 'no-store');
+      if (req.body.otpChallenge === undefined) {
+        return res.status(202).json(await sendCandidateOtp(user, 'candidate-login'));
+      }
+      await checkCandidateOtp(user, 'candidate-login', req.body.otpChallenge, req.body.otpCode);
+    }
+
     return res.json({
       _id: user.id,
       id: user.id,
@@ -113,6 +122,7 @@ export const authUser = async (req: Request, res: Response) => {
       token: generateToken(user.id, user.email),
     });
   } catch (error) {
+    if (error instanceof CandidateOtpError) return res.status(error.status).json({ message: error.message });
     console.error('Error during authentication:', error);
     return res.status(500).json({ message: 'Unable to sign in right now. Please try again.' });
   }
@@ -170,7 +180,7 @@ export const registerUser = async (req: Request, res: Response) => {
       return;
     }
 
-    if (role === 'candidate' && registrationStep === 2 && (
+    if (role === 'candidate' && (registrationStep === 2 || candidateMobileOtpRequired()) && (
       typeof firstName !== 'string' || !firstName.trim() ||
       typeof lastName !== 'string' || !lastName.trim() ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
@@ -182,6 +192,15 @@ export const registerUser = async (req: Request, res: Response) => {
     if (role === 'candidate' && registrationStep === 2 && currentState !== undefined &&
       !isValidRegistrationLocation(currentState, currentCity)) {
       return res.status(400).json({ message: 'Please select a city in your current state.' });
+    }
+
+    if (role === 'candidate' && registrationStep !== 2 && candidateMobileOtpRequired()) {
+      const account = { id: trimmedEmail, phone: normalizedPhone };
+      res.set('Cache-Control', 'no-store');
+      if (req.body.otpChallenge === undefined) {
+        return res.status(202).json(await sendCandidateOtp(account, 'candidate-new-account'));
+      }
+      await checkCandidateOtp(account, 'candidate-new-account', req.body.otpChallenge, req.body.otpCode);
     }
 
     // 1. Try PostgreSQL (Prisma) registration first
@@ -360,6 +379,7 @@ export const registerUser = async (req: Request, res: Response) => {
       res.status(400).json({ message: 'Invalid user data provided.' });
     }
   } catch (error: any) {
+    if (error instanceof CandidateOtpError) return res.status(error.status).json({ message: error.message });
     console.error('Registration Error:', error);
     if (error.code === 11000 || error.message?.includes('duplicate key')) {
       if (error.keyPattern?.phoneNormalized || error.keyValue?.phoneNormalized || error.message?.includes('phoneNormalized')) {
@@ -382,6 +402,21 @@ export const registerUser = async (req: Request, res: Response) => {
 // @access  Private
 export const getUserProfile = async (req: Request, res: Response) => {
   return res.json(req.user);
+};
+
+export const requestRegistrationOtp = async (req: Request, res: Response) => {
+  if (req.user?.role !== 'candidate' || req.user.caPortfolio?.registrationStep !== 3) {
+    return res.status(409).json({ message: 'Continue to the final registration step to verify your mobile number.' });
+  }
+  res.set('Cache-Control', 'no-store');
+  if (!candidateMobileOtpRequired()) return res.json({ otpRequired: false });
+
+  try {
+    return res.json(await sendCandidateOtp(req.user, 'candidate-registration'));
+  } catch (error) {
+    if (error instanceof CandidateOtpError) return res.status(error.status).json({ message: error.message });
+    return res.status(503).json({ message: 'Mobile verification is currently unavailable.' });
+  }
 };
 
 // @desc    Update user profile
@@ -408,6 +443,18 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Invalid registration step.' });
     }
 
+    const storedStep = req.user.caPortfolio?.registrationStep;
+    if (candidateMobileOtpRequired() && req.user.role === 'candidate' && (storedStep === 2 || storedStep === 3)) {
+      if (req.body.phone !== undefined || req.body.personalDetails?.phone !== undefined) {
+        return res.status(400).json({ message: 'Contact FAST Careers to change your registered mobile number during registration.' });
+      }
+      if ((!savingRegistration || nextStep !== 0) && (req.body.profileCompleted || req.body.qualifications ||
+        (!savingRegistration && req.body.caPortfolio !== undefined))) {
+        return res.status(409).json({ message: 'Complete registration from the registration page.' });
+      }
+      if (savingRegistration && storedStep !== expectedStep) return registrationConflict();
+    }
+
     if (savingRegistration && nextStep === 0) {
       const submittedDateOfBirth = req.body.personalDetails?.dateOfBirth;
       const dateOfBirth = submittedDateOfBirth === undefined
@@ -424,6 +471,10 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       if (!isValidRegistrationLocation(currentState, currentCity)) {
         return res.status(400).json({ message: 'Please select a city in your current state.' });
       }
+    }
+
+    if (savingRegistration && nextStep === 0 && candidateMobileOtpRequired()) {
+      await checkCandidateOtp(req.user, 'candidate-registration', req.body.otpChallenge, req.body.otpCode);
     }
 
     // 1. Try PostgreSQL (Prisma) first
@@ -612,6 +663,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       res.status(404).json({ message: 'User not found. Please log in again.' });
     }
   } catch (error: any) {
+    if (error instanceof CandidateOtpError) return res.status(error.status).json({ message: error.message });
     if (req.body.expectedRegistrationStep !== undefined && error instanceof mongoose.Error.DocumentNotFoundError) {
       return res.status(409).json({ message: 'Your registration progress changed. Sign in again to continue from the saved step.' });
     }

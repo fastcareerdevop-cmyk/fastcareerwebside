@@ -4,11 +4,14 @@ import KeyboardAwareLayout from '../components/KeyboardAwareLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { login, reset } from '../store/authSlice';
+import type { MobileOtpChallenge } from '../services/authService';
 import type { AppDispatch, RootState } from '../store';
 
 export default function LoginScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
+  const [otpCode, setOtpCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch<AppDispatch>();
@@ -27,12 +30,24 @@ export default function LoginScreen({ navigation }: any) {
     }
   }, [user, isError, isSuccess, message, dispatch]);
 
-  const handleLogin = () => {
+  const handleLogin = async (resend = false) => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
-    dispatch(login({ email, password }));
+    if (mobileOtp && !resend && otpCode.length !== 6) {
+      Alert.alert('Mobile verification', 'Enter the 6-digit OTP sent to your mobile number.');
+      return;
+    }
+    const result = await dispatch(login({
+      email,
+      password,
+      ...(mobileOtp && !resend && { otpChallenge: mobileOtp.challenge, otpCode }),
+    }));
+    if (login.fulfilled.match(result) && result.payload.otpRequired === true) {
+      setMobileOtp(result.payload as MobileOtpChallenge);
+      setOtpCode('');
+    }
   };
 
   return (
@@ -51,6 +66,7 @@ export default function LoginScreen({ navigation }: any) {
         <TextInput
           style={styles.input}
           value={email}
+          editable={!mobileOtp}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
@@ -64,6 +80,7 @@ export default function LoginScreen({ navigation }: any) {
           <TextInput
             style={styles.passwordInput}
             value={password}
+            editable={!mobileOtp}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
             placeholder="Enter your password"
@@ -74,11 +91,29 @@ export default function LoginScreen({ navigation }: any) {
         </View>
       </View>
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={isLoading}>
+      {mobileOtp && (
+        <View style={styles.inputContainer}>
+          <Text style={styles.label}>SMS code for mobile ending in {mobileOtp.phoneLastFour}</Text>
+          <TextInput
+            style={styles.input}
+            value={otpCode}
+            onChangeText={value => setOtpCode(value.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            autoComplete="sms-otp"
+            maxLength={6}
+            placeholder="6-digit OTP"
+          />
+          <TouchableOpacity onPress={() => void handleLogin(true)} disabled={isLoading}>
+            <Text style={styles.linkText}>Resend OTP</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      <TouchableOpacity style={styles.button} onPress={() => void handleLogin()} disabled={isLoading}>
         {isLoading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>Log In</Text>
+          <Text style={styles.buttonText}>{mobileOtp ? 'Verify and log in' : 'Log In'}</Text>
         )}
       </TouchableOpacity>
 

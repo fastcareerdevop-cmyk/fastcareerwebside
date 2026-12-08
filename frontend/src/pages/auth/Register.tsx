@@ -28,7 +28,8 @@ import { register, reset, syncSession } from '../../store/authSlice';
 import type { AppDispatch, RootState } from '../../store';
 import api from '../../services/api';
 import authService from '../../services/authService';
-import type { RegisterData } from '../../services/authService';
+import { MobileOtpField } from '../../components/MobileOtpField';
+import type { MobileOtpChallenge, RegisterData } from '../../services/authService';
 import {
   STATES,
   STATE_CITY_MAP,
@@ -761,6 +762,18 @@ export const Register = () => {
     }
   };
 
+  const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
+  const [mobileOtpCode, setMobileOtpCode] = useState('');
+
+  const sendRegistrationOtp = async () => {
+    const result = await authService.requestRegistrationOtp();
+    if (!result.otpRequired) return false;
+    setMobileOtp(result);
+    setMobileOtpCode('');
+    requestAnimationFrame(() => document.getElementById('candidate-mobile-otp')?.focus());
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting || isUploading || isLoading || isScanningResume) return;
@@ -1042,6 +1055,29 @@ export const Register = () => {
 
     }
 
+    if (step === 3) {
+      if (mobileOtp && mobileOtpCode.length !== 6) {
+        setFormError('Enter the 6-digit OTP sent to your mobile number.');
+        document.getElementById('candidate-mobile-otp')?.focus();
+        setIsSubmitting(false);
+        return;
+      }
+      if (!mobileOtp) {
+        try {
+          if (await sendRegistrationOtp()) {
+            setIsSubmitting(false);
+            return;
+          }
+        } catch (error: any) {
+          const message = error.response?.data?.message || 'Could not send a mobile OTP. Please try again.';
+          setFormError(message);
+          toast.error(message);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+    }
+
     setFieldErrors({});
     let uploadedResumeUrl = uploadedResume.current?.file === resumeFile ? uploadedResume.current?.url || '' : '';
 
@@ -1177,6 +1213,7 @@ export const Register = () => {
             qualifications,
             resumeUrl: uploadedResumeUrl || user?.resumeUrl,
             profileCompleted: true,
+            ...(mobileOtp && { otpChallenge: mobileOtp.challenge, otpCode: mobileOtpCode }),
           }),
         });
         setEditingCareerStage(false);
@@ -3662,6 +3699,28 @@ export const Register = () => {
                   </>
                 )}
 
+                {step === 3 && mobileOtp && (
+                  <MobileOtpField
+                    value={mobileOtpCode}
+                    onChange={setMobileOtpCode}
+                    phoneLastFour={mobileOtp.phoneLastFour}
+                    disabled={isSubmitting || isUploading}
+                    onResend={async () => {
+                      setIsSubmitting(true);
+                      setFormError('');
+                      try {
+                        await sendRegistrationOtp();
+                      } catch (error: any) {
+                        const message = error.response?.data?.message || 'Could not resend the OTP.';
+                        setFormError(message);
+                        toast.error(message);
+                      } finally {
+                        setIsSubmitting(false);
+                      }
+                    }}
+                  />
+                )}
+
                 {/* Primary Action Button */}
                 <div className="flex gap-3 pt-2">
                   {step === 3 && (
@@ -3689,7 +3748,7 @@ export const Register = () => {
                       <span>Saving Details...</span>
                     ) : (
                       <>
-                        <span>{role === 'candidate' ? (step < 3 ? 'Save & Next' : 'Complete Candidate Profile') : 'Create Employer Account'}</span>
+                        <span>{role === 'candidate' ? (step < 3 ? 'Save & Next' : (mobileOtp ? 'Verify and complete profile' : 'Complete Candidate Profile')) : 'Create Employer Account'}</span>
                         <ArrowRight size={16} />
                       </>
                     )}

@@ -98,11 +98,15 @@ export const authSlice = createSlice({
       })
       .addCase(login.pending, (state) => {
         state.isLoading = true;
+        state.isError = false;
+        state.isSuccess = false;
+        state.message = '';
       })
-      .addCase(login.fulfilled, (state, action: PayloadAction<UserResponse>) => {
+      .addCase(login.fulfilled, (state, action) => {
         state.isLoading = false;
+        if ('otpRequired' in action.payload && action.payload.otpRequired === true) return;
         state.isSuccess = true;
-        state.user = action.payload;
+        state.user = action.payload as UserResponse;
       })
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;

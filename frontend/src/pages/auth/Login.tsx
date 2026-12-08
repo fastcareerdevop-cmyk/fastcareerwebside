@@ -1,3 +1,5 @@
+import { MobileOtpField } from '../../components/MobileOtpField';
+import type { MobileOtpChallenge } from '../../services/authService';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import React, { useState, useEffect, useRef } from 'react';
@@ -54,6 +56,30 @@ export const Login = () => {
 
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
+  const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
+  const [mobileOtpCode, setMobileOtpCode] = useState('');
+
+  const submitLogin = async (resend = false) => {
+    if (isLoading) return;
+    if (mobileOtp && !resend && mobileOtpCode.length !== 6) {
+      setFormError('Enter the 6-digit OTP sent to your mobile number.');
+      return;
+    }
+
+    setFormError('');
+    const result = await dispatch(login({
+      email: email.trim(),
+      password,
+      ...(mobileOtp && !resend && { otpChallenge: mobileOtp.challenge, otpCode: mobileOtpCode }),
+    }));
+    if (login.rejected.match(result)) {
+      setFormError((result.payload as string) || 'Could not log in. Please try again.');
+    } else if (login.fulfilled.match(result) && result.payload.otpRequired === true) {
+      setMobileOtp(result.payload as MobileOtpChallenge);
+      setMobileOtpCode('');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
@@ -73,15 +99,7 @@ export const Login = () => {
     }
 
     setFieldErrors({});
-    const userData = {
-      email: email.trim(),
-      password,
-    };
-    const resultAction = await dispatch(login(userData));
-    if (login.rejected.match(resultAction)) {
-      const err = (resultAction.payload as string) || 'Invalid email or password';
-      setFormError(err);
-    }
+    await submitLogin();
   };
 
   const closeForgotPassword = () => {
@@ -98,6 +116,8 @@ export const Login = () => {
 
   const handleForgotPassword = (e: React.MouseEvent) => {
     e.preventDefault();
+    setMobileOtp(undefined);
+    setMobileOtpCode('');
     setForgotEmail(email.trim());
     setForgotStep('email');
     setResetError('');
@@ -226,6 +246,7 @@ export const Login = () => {
             autoComplete="username"
             autoFocus
             value={email}
+            readOnly={Boolean(mobileOtp)}
             error={fieldErrors.email}
             onChange={(event) => setEmail(event.target.value)}
             required
@@ -237,12 +258,36 @@ export const Login = () => {
             type="password"
             autoComplete="current-password"
             value={password}
+            readOnly={Boolean(mobileOtp)}
             error={fieldErrors.password}
             onChange={(event) => setPassword(event.target.value)}
             required
           />
+          {mobileOtp && (
+            <MobileOtpField
+              value={mobileOtpCode}
+              onChange={setMobileOtpCode}
+              phoneLastFour={mobileOtp.phoneLastFour}
+              disabled={isLoading}
+              onResend={() => void submitLogin(true)}
+            />
+          )}
+          {mobileOtp && (
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => {
+                setMobileOtp(undefined);
+                setMobileOtpCode('');
+                setFormError('');
+              }}
+              className="mb-3 text-sm font-semibold text-blue-700 hover:underline"
+            >
+              Use different login details
+            </button>
+          )}
           <Button type="submit" variant="secondary" isLoading={isLoading} disabled={isLoading} className="min-h-11 w-full">
-            {isLoading ? 'Signing in…' : 'Log in'}
+            {isLoading ? 'Please wait…' : mobileOtp ? 'Verify and log in' : 'Log in'}
           </Button>
         </form>
         <button type="button" onClick={handleForgotPassword} className="mt-4 block w-full text-center text-xs font-semibold text-blue-700 hover:underline">

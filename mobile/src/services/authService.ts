@@ -27,9 +27,17 @@ export interface RegisterData {
   [key: string]: any;
 }
 
+export interface MobileOtpChallenge {
+  otpRequired: true;
+  challenge: string;
+  phoneLastFour: string;
+}
+
 export interface LoginData {
   email: string;
   password?: string;
+  otpChallenge?: string;
+  otpCode?: string;
 }
 
 export interface UserResponse {
@@ -55,17 +63,17 @@ export interface UserResponse {
   [key: string]: any;
 }
 
-const register = async (userData: RegisterData): Promise<UserResponse> => {
-  const response = await api.post('/users', userData);
-  if (response.data) {
+const register = async (userData: RegisterData): Promise<UserResponse | MobileOtpChallenge> => {
+  const response = await api.post<UserResponse | MobileOtpChallenge>('/users', userData);
+  if (!('otpRequired' in response.data)) {
     await AsyncStorage.setItem('user', JSON.stringify(response.data));
   }
   return response.data;
 };
 
-const login = async (userData: LoginData): Promise<UserResponse> => {
-  const response = await api.post('/users/login', userData);
-  if (response.data) {
+const login = async (userData: LoginData): Promise<UserResponse | MobileOtpChallenge> => {
+  const response = await api.post<UserResponse | MobileOtpChallenge>('/users/login', userData);
+  if (!('otpRequired' in response.data)) {
     await AsyncStorage.setItem('user', JSON.stringify(response.data));
   }
   return response.data;
