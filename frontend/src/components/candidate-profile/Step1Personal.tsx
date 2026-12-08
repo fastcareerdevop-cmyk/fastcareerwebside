@@ -1,20 +1,4 @@
-import React, { useState } from 'react';
-import { STATES, STATE_CITY_MAP } from '../../utils/constants';
-
-export const Step1Personal = ({ personal, setPersonal, user, resumeUrl, handleFileUpload, uploading, viewCandidateResume, handleAutoFillFromResume, scanningResume }: any) => {
-  const handleSameAsCurrent = (e: any) => {
-    const isChecked = e.target.checked;
-    setPersonal((prev: any) => {
-      const newState = { ...prev, permanentAddressSameAsCurrent: isChecked };
-      if (isChecked) {
-        newState.permanentAddress = prev.currentAddress || '';
-        newState.permanentState = prev.currentState || '';
-        newState.permanentCity = prev.currentCity || '';
-      }
-      return newState;
-    });
-  };
-
+export const Step1Personal = ({ personal, setPersonal, resumeUrl, handleFileUpload, uploading, viewCandidateResume, handleAutoFillFromResume, scanningResume }: any) => {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-6">
@@ -76,7 +60,7 @@ export const Step1Personal = ({ personal, setPersonal, user, resumeUrl, handleFi
             </div>
           </div>
           <p className="text-xs text-blue-700/80 mt-2.5">
-            Uploading your resume automatically scans and fills your Personal Details, Education, Articleship & Experience across all steps.
+            Uploading your resume automatically scans and fills your personal details, articleship and experience fields.
           </p>
         </div>
 
@@ -103,127 +87,6 @@ export const Step1Personal = ({ personal, setPersonal, user, resumeUrl, handleFi
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6">
-        <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-100 pb-4">Address Information</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Current Address */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Current Address</h4>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Street Address <span className="text-red-500">*</span></label>
-              <textarea value={personal.currentAddress} onChange={(e) => {
-                setPersonal({...personal, currentAddress: e.target.value});
-                if(personal.permanentAddressSameAsCurrent) setPersonal(p => ({...p, permanentAddress: e.target.value}));
-              }} className="w-full px-4 py-2 border border-gray-200 rounded-xl h-24 focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none" placeholder="Enter your full current address" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">State <span className="text-red-500">*</span></label>
-                <select value={personal.currentState} onChange={(e) => {
-                  const val = e.target.value;
-                  setPersonal((prev: any) => {
-                    const next = { ...prev, currentState: val, currentCity: '' };
-                    if (prev.permanentAddressSameAsCurrent) {
-                      next.permanentState = val;
-                      next.permanentCity = '';
-                    }
-                    return next;
-                  });
-                }} className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20">
-                  <option value="">Select State</option>
-                  {STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">City <span className="text-red-500">*</span></label>
-                <select
-                  value={(STATE_CITY_MAP[personal.currentState] || []).includes(personal.currentCity) ? personal.currentCity : (personal.currentCity ? 'Other' : '')}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setPersonal((prev: any) => {
-                      const next = { ...prev, currentCity: val };
-                      if (prev.permanentAddressSameAsCurrent) {
-                        next.permanentCity = val;
-                      }
-                      return next;
-                    });
-                  }}
-                  disabled={!personal.currentState}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 disabled:bg-gray-50"
-                >
-                  <option value="">Select City</option>
-                  {(STATE_CITY_MAP[personal.currentState] || []).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                {(personal.currentCity === 'Other' || (personal.currentCity && !(STATE_CITY_MAP[personal.currentState] || []).filter(c => c !== 'Other').includes(personal.currentCity))) && (
-                  <input
-                    type="text"
-                    placeholder="Enter your city name"
-                    value={personal.currentCity === 'Other' ? '' : personal.currentCity}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setPersonal((prev: any) => {
-                        const next = { ...prev, currentCity: val };
-                        if (prev.permanentAddressSameAsCurrent) {
-                          next.permanentCity = val;
-                        }
-                        return next;
-                      });
-                    }}
-                    className="mt-2 w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 text-sm animate-in fade-in"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Permanent Address */}
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Permanent Address</h4>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={personal.permanentAddressSameAsCurrent} onChange={handleSameAsCurrent} className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" />
-                <span className="text-sm text-gray-600 font-medium">Same as Current</span>
-              </label>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Street Address <span className="text-red-500">*</span></label>
-              <textarea value={personal.permanentAddress} onChange={(e) => setPersonal({...personal, permanentAddress: e.target.value})} disabled={personal.permanentAddressSameAsCurrent} className="w-full px-4 py-2 border border-gray-200 rounded-xl h-24 focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none disabled:bg-gray-50 disabled:text-gray-500" placeholder="Enter your full permanent address" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">State <span className="text-red-500">*</span></label>
-                <select value={personal.permanentState} onChange={(e) => setPersonal({...personal, permanentState: e.target.value, permanentCity: ''})} disabled={personal.permanentAddressSameAsCurrent} className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 disabled:bg-gray-50 disabled:text-gray-500">
-                  <option value="">Select State</option>
-                  {STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">City <span className="text-red-500">*</span></label>
-                <select
-                  value={(STATE_CITY_MAP[personal.permanentState] || []).includes(personal.permanentCity) ? personal.permanentCity : (personal.permanentCity ? 'Other' : '')}
-                  onChange={(e) => setPersonal({...personal, permanentCity: e.target.value})}
-                  disabled={personal.permanentAddressSameAsCurrent || !personal.permanentState}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 disabled:bg-gray-50 disabled:text-gray-500"
-                >
-                  <option value="">Select City</option>
-                  {(STATE_CITY_MAP[personal.permanentState] || []).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                {(personal.permanentCity === 'Other' || (personal.permanentCity && !(STATE_CITY_MAP[personal.permanentState] || []).filter(c => c !== 'Other').includes(personal.permanentCity))) && (
-                  <input
-                    type="text"
-                    placeholder="Enter your city name"
-                    value={personal.permanentCity === 'Other' ? '' : personal.permanentCity}
-                    onChange={(e) => setPersonal({...personal, permanentCity: e.target.value})}
-                    disabled={personal.permanentAddressSameAsCurrent}
-                    className="mt-2 w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 text-sm animate-in fade-in"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

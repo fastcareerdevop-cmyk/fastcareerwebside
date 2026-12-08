@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getResumeUrl } from '../../utils/urlHelper';
 import { STATE_CITY_MAP } from '../../utils/constants';
 import { viewCandidateResume } from '../../utils/clientPdfGenerator';
-import type { RootState, AppDispatch } from '../../store';
+import type { RootState } from '../../store';
 
 import api from '../../services/api';
 import { CandidateLayout } from '../../layouts/CandidateLayout';
@@ -13,7 +13,6 @@ import { ArrowLeft, ArrowRight, Save, Check } from 'lucide-react';
 
 import { Stepper } from '../../components/candidate-profile/Stepper';
 import { Step1Personal } from '../../components/candidate-profile/Step1Personal';
-import { Step4Education } from '../../components/candidate-profile/Step4Education';
 import { Step5Experience } from '../../components/candidate-profile/Step5Experience';
 import { Step6Review } from '../../components/candidate-profile/Step6Review';
 import { parseResumeFile, parseResumeFromUrl, type ParsedResumeData } from '../../utils/resumeParser';
@@ -21,7 +20,6 @@ import { parseResumeFile, parseResumeFromUrl, type ParsedResumeData } from '../.
 export const CandidateDashboard = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
 
   const [step, setStep] = useState(1);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -33,8 +31,7 @@ export const CandidateDashboard = () => {
 
   const [personal, setPersonal] = useState({
     phone: '', password: '', confirmPassword: '',
-    alternatePhone: '', currentAddress: '', currentState: '', currentCity: '',
-    permanentAddressSameAsCurrent: false, permanentAddress: '', permanentState: '', permanentCity: '',
+    alternatePhone: '', currentState: '', currentCity: '',
     dateOfBirth: '', gender: 'Male', maritalStatus: 'Unmarried', preferredCampusCity: '',
     prefCity1: '', prefCity2: '', prefCity3: '', prefCity4: '', prefCity5: ''
   });
@@ -53,11 +50,7 @@ export const CandidateDashboard = () => {
     natureOfWork: ''
   });
 
-  const [qualifications, setQualifications] = useState({
-    graduation: { completed: 'Yes', yearOfCompletion: '2019', percentage: '', college: '', type: 'REGULAR' },
-    class12: { percentage: '', year: '2016', board: '' },
-    class10: { percentage: '', year: '2014', board: '' }
-  });
+  const [qualifications, setQualifications] = useState(user?.qualifications);
 
   const [experienceInfo, setExperienceInfo] = useState({
     isExperienced: false,
@@ -139,15 +132,6 @@ export const CandidateDashboard = () => {
         next.alternatePhone = parsed.alternatePhone;
         updatedSections.push('Alternate Phone');
       }
-      if (parsed.city && !prev.currentCity) {
-        next.currentCity = parsed.city;
-        if (parsed.state) next.currentState = parsed.state;
-        updatedSections.push('Current City');
-      }
-      if (parsed.currentAddress && !prev.currentAddress) {
-        next.currentAddress = parsed.currentAddress;
-        updatedSections.push('Address');
-      }
       if (parsed.dateOfBirth && !prev.dateOfBirth) {
         next.dateOfBirth = parsed.dateOfBirth;
         updatedSections.push('Date of Birth');
@@ -202,40 +186,7 @@ export const CandidateDashboard = () => {
       return next;
     });
 
-    // 3. Qualifications
-    setQualifications(prev => {
-      let next = { ...prev };
-      if (parsed.graduationCollege && !prev.graduation.college) {
-        next.graduation.college = parsed.graduationCollege;
-        updatedSections.push('Graduation College');
-      }
-      if (parsed.graduationYear && !prev.graduation.yearOfCompletion) {
-        next.graduation.yearOfCompletion = parsed.graduationYear;
-      }
-      if (parsed.graduationPercentage && !prev.graduation.percentage) {
-        next.graduation.percentage = parsed.graduationPercentage;
-        updatedSections.push('Graduation %');
-      }
-      if (parsed.class12Percentage && !prev.class12.percentage) {
-        next.class12.percentage = parsed.class12Percentage;
-        updatedSections.push('Class 12 %');
-      }
-      if (parsed.class12Board && !prev.class12.board) {
-        next.class12.board = parsed.class12Board;
-      }
-      if (parsed.class10Percentage && !prev.class10.percentage) {
-        next.class10.percentage = parsed.class10Percentage;
-        updatedSections.push('Class 10 %');
-      }
-      
-      if (parsed.class10Board && !prev.class10.board) {
-        next.class10.board = parsed.class10Board;
-      }
-
-      return next;
-    });
-
-    // 4. Experience Info
+    // 3. Experience Info
     setExperienceInfo(prev => {
       let next = { ...prev };
       if (parsed.isExperienced !== undefined) {
@@ -370,12 +321,23 @@ export const CandidateDashboard = () => {
       const payload: any = {
         phone: personal.phone,
         password: personal.password || undefined,
-        personalDetails: personal,
+        personalDetails: {
+          alternatePhone: personal.alternatePhone,
+          dateOfBirth: personal.dateOfBirth,
+          gender: personal.gender,
+          maritalStatus: personal.maritalStatus,
+          preferredCampusCity: personal.preferredCampusCity,
+          prefCity1: personal.prefCity1,
+          prefCity2: personal.prefCity2,
+          prefCity3: personal.prefCity3,
+          prefCity4: personal.prefCity4,
+          prefCity5: personal.prefCity5,
+        },
         caPortfolio: {
           ...caPortfolio,
           articleshipCompletionDate: `${caPortfolio.articleshipCompletionDateMonth} ${caPortfolio.articleshipCompletionDateYear}`
         },
-        qualifications,
+        ...(isFinal && { profileCompleted: true }),
         experienceInfo
       };
 
@@ -403,7 +365,7 @@ export const CandidateDashboard = () => {
         return;
       }
 
-      if (goToNext && step < 4) {
+      if (goToNext && step < steps.length) {
         setStep(step + 1);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -428,7 +390,7 @@ export const CandidateDashboard = () => {
     Boolean(user?.experienceInfo?.currentCompanyName)
   );
 
-  const steps = ['Personal Details', 'Education Qualifications', 'Placement Preferences', 'Review & Submit'];
+  const steps = ['Personal Details', 'Placement Preferences', 'Review & Submit'];
 
   const calculateProfileCompletion = () => {
     let score = 0;
@@ -465,14 +427,13 @@ export const CandidateDashboard = () => {
           </p>
         </div>
 
-          <Stepper currentStep={step} totalSteps={4} steps={steps} onStepClick={setStep} />
+          <Stepper currentStep={step} totalSteps={steps.length} steps={steps} onStepClick={setStep} />
 
         <div className="relative">
           {step === 1 && (
             <Step1Personal
               personal={personal}
               setPersonal={setPersonal}
-              user={user}
               resumeUrl={resumeUrl}
               handleFileUpload={handleFileUpload}
               uploading={uploading}
@@ -482,12 +443,9 @@ export const CandidateDashboard = () => {
             />
           )}
           {step === 2 && (
-            <Step4Education qualifications={qualifications} setQualifications={setQualifications} />
-          )}
-          {step === 3 && (
             <Step5Experience experienceInfo={experienceInfo} setExperienceInfo={setExperienceInfo} personal={personal} setPersonal={setPersonal} />
           )}
-          {step === 4 && (
+          {step === 3 && (
             <Step6Review
               personal={personal}
               setPersonal={setPersonal}
@@ -522,7 +480,7 @@ export const CandidateDashboard = () => {
               <Save size={18} /> Save Draft
             </Button>
             
-            {step < 4 ? (
+            {step < steps.length ? (
               <Button onClick={() => handleSaveProgress(true)} disabled={savingProfile || uploading} className="gap-2 min-w-[140px] justify-center bg-primary hover:bg-blue-700 text-white shadow-lg shadow-primary/30">
                 {savingProfile ? 'Saving...' : 'Save & Continue'} <ArrowRight size={18} />
               </Button>

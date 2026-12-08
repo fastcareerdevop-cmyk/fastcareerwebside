@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, FileText, Briefcase, GraduationCap, Building, X, Check, Edit3, Sparkles, Save, MapPin, Plus, Trash2, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { STATES, STATE_CITY_MAP, ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS } from '../../utils/constants';
+import { ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS } from '../../utils/constants';
 import { CityDropdownInput } from '../CityDropdownInput';
 
 interface Step6ReviewProps {
@@ -45,9 +45,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
     phone: personal.phone || '',
     dateOfBirth: personal.dateOfBirth || '',
     gender: personal.gender || 'Male',
-    maritalStatus: personal.maritalStatus || 'Unmarried',
-    currentState: personal.currentState || '',
-    currentCity: personal.currentCity || ''
+    maritalStatus: personal.maritalStatus || 'Unmarried'
   });
 
   const [tempCa, setTempCa] = useState({
@@ -84,9 +82,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
       phone: personal.phone || '',
       dateOfBirth: personal.dateOfBirth || '',
       gender: personal.gender || 'Male',
-      maritalStatus: personal.maritalStatus || 'Unmarried',
-      currentState: personal.currentState || '',
-      currentCity: personal.currentCity || ''
+      maritalStatus: personal.maritalStatus || 'Unmarried'
     });
     setEditPersonalModal(true);
   };
@@ -229,17 +225,19 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
 
   const Section = ({ title, icon: Icon, onEdit, step, children }: any) => (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative group">
-      <button
-        type="button"
-        onClick={() => {
-          if (onEdit) onEdit();
-          else if (step !== undefined) setStep(step);
-        }}
-        className="absolute top-5 right-5 text-xs font-semibold text-primary hover:text-blue-800 bg-blue-50/80 hover:bg-blue-100/80 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-      >
-        <Edit3 size={13} />
-        <span>Edit</span>
-      </button>
+      {(onEdit || step !== undefined) && (
+        <button
+          type="button"
+          onClick={() => {
+            if (onEdit) onEdit();
+            else if (step !== undefined) setStep(step);
+          }}
+          className="absolute top-5 right-5 text-xs font-semibold text-primary hover:text-blue-800 bg-blue-50/80 hover:bg-blue-100/80 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+        >
+          <Edit3 size={13} />
+          <span>Edit</span>
+        </button>
+      )}
       <div className="flex items-center gap-3 border-b border-gray-100 pb-4 mb-4">
         <div className="p-2 bg-blue-50 text-primary rounded-xl">
           <Icon size={20} />
@@ -263,7 +261,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Review Your Profile</h2>
-        <p className="text-gray-500 text-sm mt-1">Please verify your information before submitting. Click "Edit" on any section to make changes directly.</p>
+        <p className="text-gray-500 text-sm mt-1">Please verify your information before submitting. Use an Edit button to make changes.</p>
       </div>
 
       {/* 1. Personal Details Section */}
@@ -348,14 +346,14 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
       )}
 
       {/* 4. Education Section */}
-      <Section title="Education" icon={GraduationCap} step={2}>
-        <DataItem label="Graduation" value={`${qualifications.graduation?.type || ''} - ${qualifications.graduation?.college || ''} (${qualifications.graduation?.percentage || ''}%)`} />
-        <DataItem label="Class XII" value={`${qualifications.class12?.percentage || ''}% (${qualifications.class12?.year || ''})`} />
-        <DataItem label="Class X" value={`${qualifications.class10?.percentage || ''}% (${qualifications.class10?.year || ''})`} />
+      <Section title="Education" icon={GraduationCap}>
+        <DataItem label="Graduation" value={`${qualifications?.graduation?.type || ''} - ${qualifications?.graduation?.college || ''} (${qualifications?.graduation?.percentage || ''}%)`} />
+        <DataItem label="Class XII" value={`${qualifications?.class12?.percentage || ''}% (${qualifications?.class12?.year || ''})`} />
+        <DataItem label="Class X" value={`${qualifications?.class10?.percentage || ''}% (${qualifications?.class10?.year || ''})`} />
       </Section>
 
       {/* 5. Placement Preferences Section */}
-      <Section title="Placement Preferences" icon={MapPin} step={3}>
+      <Section title="Placement Preferences" icon={MapPin} step={2}>
         <DataItem label="Preferred Campus City" value={personal.preferredCampusCity || '-'} />
         <DataItem label="Preferred Job Cities" value={[personal.prefCity1, personal.prefCity2, personal.prefCity3].filter(Boolean).join(', ') || '-'} />
       </Section>
@@ -456,39 +454,6 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">State *</label>
-                <select
-                  value={tempPersonal.currentState}
-                  onChange={(e) => setTempPersonal({ ...tempPersonal, currentState: e.target.value, currentCity: '' })}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white cursor-pointer"
-                >
-                  <option value="">Select State</option>
-                  {STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Current City *</label>
-                <select
-                  value={(STATE_CITY_MAP[tempPersonal.currentState] || []).includes(tempPersonal.currentCity) ? tempPersonal.currentCity : (tempPersonal.currentCity ? 'Other' : '')}
-                  onChange={(e) => setTempPersonal({ ...tempPersonal, currentCity: e.target.value })}
-                  disabled={!tempPersonal.currentState}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white disabled:bg-gray-50 cursor-pointer"
-                >
-                  <option value="">Select City</option>
-                  {(STATE_CITY_MAP[tempPersonal.currentState] || []).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                {(tempPersonal.currentCity === 'Other' || (tempPersonal.currentCity && !(STATE_CITY_MAP[tempPersonal.currentState] || []).filter(c => c !== 'Other').includes(tempPersonal.currentCity))) && (
-                  <input
-                    type="text"
-                    placeholder="Enter city name"
-                    value={tempPersonal.currentCity === 'Other' ? '' : tempPersonal.currentCity}
-                    onChange={(e) => setTempPersonal({ ...tempPersonal, currentCity: e.target.value })}
-                    className="mt-2 w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs"
-                  />
-                )}
-              </div>
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
