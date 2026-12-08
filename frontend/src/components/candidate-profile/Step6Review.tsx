@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { User, FileText, Briefcase, GraduationCap, Building, X, Check, Edit3, Sparkles, Save, MapPin, Plus, Trash2, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS } from '../../utils/constants';
+import { ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS, BOARDS, EXPERIENCE_YEARS_OPTIONS, NOTICE_PERIOD_OPTIONS } from '../../utils/constants';
+import { ReviewDetailsEditor } from './ReviewDetailsEditor';
 import { CityDropdownInput } from '../CityDropdownInput';
 
 interface Step6ReviewProps {
@@ -10,7 +11,9 @@ interface Step6ReviewProps {
   caPortfolio: any;
   setCaPortfolio: React.Dispatch<React.SetStateAction<any>>;
   qualifications: any;
+  onEducationChange: (qualifications: any) => void;
   experienceInfo: any;
+  onExperienceChange: (fields: Record<string, string>) => void;
   setStep: (step: number) => void;
   user: any;
 }
@@ -21,11 +24,20 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
   caPortfolio,
   setCaPortfolio,
   qualifications,
+  onEducationChange,
   experienceInfo,
+  onExperienceChange,
   setStep,
   user
 }) => {
   // Modal states for direct editing
+  const [detailsEditor, setDetailsEditor] = useState<'education' | 'experience'>();
+  const graduation = qualifications?.graduation;
+  const schoolYears = (['class12', 'class10'] as const).map((key, index) => ({
+    key,
+    label: index === 0 ? 'Class XII' : 'Class X',
+    data: qualifications?.[key],
+  }));
   const [editPersonalModal, setEditPersonalModal] = useState(false);
   const [editCaModal, setEditCaModal] = useState(false);
   const [editArticleshipModal, setEditArticleshipModal] = useState(false);
@@ -228,6 +240,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
       {(onEdit || step !== undefined) && (
         <button
           type="button"
+          aria-label={`Edit ${title}`}
           onClick={() => {
             if (onEdit) onEdit();
             else if (step !== undefined) setStep(step);
@@ -346,10 +359,20 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
       )}
 
       {/* 4. Education Section */}
-      <Section title="Education" icon={GraduationCap}>
-        <DataItem label="Graduation" value={`${qualifications?.graduation?.type || ''} - ${qualifications?.graduation?.college || ''} (${qualifications?.graduation?.percentage || ''}%)`} />
-        <DataItem label="Class XII" value={`${qualifications?.class12?.percentage || ''}% (${qualifications?.class12?.year || ''})`} />
-        <DataItem label="Class X" value={`${qualifications?.class10?.percentage || ''}% (${qualifications?.class10?.year || ''})`} />
+      <Section title="Education" icon={GraduationCap} onEdit={() => setDetailsEditor('education')}>
+        <DataItem label="Graduation" value={[
+          graduation?.college || graduation?.collegeName,
+          graduation?.degree || graduation?.courseName,
+          graduation?.yearOfCompletion,
+          graduation?.percentage && `${graduation.percentage}%`,
+        ].filter(Boolean).join(' · ')} />
+        {schoolYears.map(({ key, label, data }) => (
+          <DataItem
+            key={key}
+            label={label}
+            value={[data?.percentage && `${data.percentage}%`, data?.year, data?.board].filter(Boolean).join(' · ')}
+          />
+        ))}
       </Section>
 
       {/* 5. Placement Preferences Section */}
@@ -360,7 +383,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
 
       {/* 6. Work Experience Section (Only for Experienced candidates) */}
       {experienceInfo?.isExperienced && (
-        <Section title="Corporate Work Experience" icon={Briefcase}>
+        <Section title="Corporate Work Experience" icon={Briefcase} onEdit={() => setDetailsEditor('experience')}>
           <DataItem label="Total Experience" value={experienceInfo.experienceYears} />
           {experienceInfo.caFinalCompletionYear && (
             <DataItem label="CA Final Year" value={experienceInfo.caFinalCompletionYear} />
@@ -380,6 +403,65 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
             <DataItem label="Expected CTC" value={experienceInfo.expectedCTC} />
           )}
         </Section>
+      )}
+
+      {detailsEditor === 'education' && (
+        <ReviewDetailsEditor
+          title="Edit Education"
+          onCancel={() => setDetailsEditor(undefined)}
+          sections={[
+            {
+              label: 'Graduation',
+              fields: [
+                { name: 'completed', label: 'Graduation status', value: graduation?.completed, options: ['Completed', 'Pursuing', 'Not Pursuing'] },
+                { name: 'type', label: 'Study type', value: graduation?.type, options: [{ value: 'REGULAR', label: 'Regular' }, { value: 'CORRESPONDENCE', label: 'Correspondence' }] },
+                { name: 'degree', label: 'Degree / Course', value: graduation?.degree || graduation?.courseName },
+                { name: 'college', label: 'College / University', value: graduation?.college || graduation?.collegeName },
+                { name: 'yearOfCompletion', label: 'Completion year', value: graduation?.yearOfCompletion, options: YEARS },
+                { name: 'percentage', label: 'Graduation percentage', value: graduation?.percentage, inputMode: 'decimal' },
+              ],
+            },
+            ...schoolYears.map(({ label, key, data }) => ({
+              label,
+              fields: [
+                { name: `${key}Percentage`, label: 'Percentage', value: data?.percentage, inputMode: 'decimal' as const },
+                { name: `${key}Year`, label: 'Passing year', value: data?.year, options: YEARS },
+                { name: `${key}Board`, label: 'Board', value: data?.board, options: BOARDS },
+              ],
+            })),
+          ]}
+          onSave={({ completed, type, degree, college, yearOfCompletion, percentage, ...school }) => {
+            onEducationChange({
+              ...qualifications,
+              graduation: { ...graduation, completed, type, degree, courseName: degree, college, collegeName: college, yearOfCompletion, percentage },
+              ...Object.fromEntries(schoolYears.map(({ key, data }) => [
+                key, { ...data, percentage: school[`${key}Percentage`], year: school[`${key}Year`], board: school[`${key}Board`] },
+              ])),
+            });
+            setDetailsEditor(undefined);
+          }}
+        />
+      )}
+
+      {detailsEditor === 'experience' && (
+        <ReviewDetailsEditor
+          title="Edit Corporate Work Experience"
+          onCancel={() => setDetailsEditor(undefined)}
+          sections={[{ fields: [
+            { name: 'experienceYears', label: 'Total experience', value: experienceInfo.experienceYears, options: EXPERIENCE_YEARS_OPTIONS },
+            { name: 'caFinalCompletionYear', label: 'CA Final year', value: experienceInfo.caFinalCompletionYear, options: YEARS },
+            { name: 'currentCompanyName', label: 'Current company', value: experienceInfo.currentCompanyName },
+            { name: 'currentDesignation', label: 'Designation', value: experienceInfo.currentDesignation },
+            { name: 'noticePeriod', label: 'Notice period', value: experienceInfo.noticePeriod, options: NOTICE_PERIOD_OPTIONS },
+            { name: 'workProfile', label: 'Work profile', value: experienceInfo.workProfile },
+            { name: 'currentCTC', label: 'Current CTC', value: experienceInfo.currentCTC },
+            { name: 'expectedCTC', label: 'Expected CTC', value: experienceInfo.expectedCTC },
+          ] }]}
+          onSave={fields => {
+            onExperienceChange(fields);
+            setDetailsEditor(undefined);
+          }}
+        />
       )}
 
       {/* ═══════════════ EDIT PERSONAL DETAILS MODAL ═══════════════ */}

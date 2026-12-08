@@ -50,7 +50,9 @@ export const CandidateDashboard = () => {
     natureOfWork: ''
   });
 
-  const [qualifications, setQualifications] = useState(user?.qualifications);
+  const [savedQualifications, setSavedQualifications] = useState(user?.qualifications);
+  const [educationDraft, setEducationDraft] = useState<typeof savedQualifications>();
+  const qualifications = educationDraft ?? savedQualifications;
 
   const [experienceInfo, setExperienceInfo] = useState({
     isExperienced: false,
@@ -84,7 +86,7 @@ export const CandidateDashboard = () => {
       }
     if (user.phone) setPersonal(prev => ({ ...prev, phone: user.phone || '' }));
     if (user.caPortfolio) setCaPortfolio(prev => ({ ...prev, ...user.caPortfolio }));
-    if (user.qualifications) setQualifications(prev => ({ ...prev, ...user.qualifications }));
+    if (user.qualifications) setSavedQualifications(prev => ({ ...prev, ...user.qualifications }));
     if (user.experienceInfo) setExperienceInfo(prev => ({ ...prev, ...user.experienceInfo }));
 
     // Fetch fresh profile from backend to ensure latest DB experience data
@@ -108,7 +110,7 @@ export const CandidateDashboard = () => {
           }
           if (freshUser.phone) setPersonal(prev => ({ ...prev, phone: freshUser.phone }));
           if (freshUser.caPortfolio) setCaPortfolio(prev => ({ ...prev, ...freshUser.caPortfolio }));
-          if (freshUser.qualifications) setQualifications(prev => ({ ...prev, ...freshUser.qualifications }));
+          if (freshUser.qualifications) setSavedQualifications(prev => ({ ...prev, ...freshUser.qualifications }));
           if (freshUser.experienceInfo) setExperienceInfo(prev => ({ ...prev, ...freshUser.experienceInfo }));
         }
       } catch (err) {
@@ -337,11 +339,16 @@ export const CandidateDashboard = () => {
           ...caPortfolio,
           articleshipCompletionDate: `${caPortfolio.articleshipCompletionDateMonth} ${caPortfolio.articleshipCompletionDateYear}`
         },
+        ...(educationDraft && { qualifications: educationDraft }),
         ...(isFinal && { profileCompleted: true }),
         experienceInfo
       };
 
       const res = await api.put('/users/profile', payload);
+      if (educationDraft) {
+        setSavedQualifications(res.data?.qualifications ?? educationDraft);
+        setEducationDraft(current => current === educationDraft ? undefined : current);
+      }
       
       // Keep local user and token up-to-date
       if (res.data) {
@@ -452,7 +459,9 @@ export const CandidateDashboard = () => {
               caPortfolio={caPortfolio}
               setCaPortfolio={setCaPortfolio}
               qualifications={qualifications}
+              onEducationChange={setEducationDraft}
               experienceInfo={experienceInfo}
+              onExperienceChange={fields => setExperienceInfo(prev => ({ ...prev, ...fields }))}
               setStep={setStep}
               user={user}
             />
