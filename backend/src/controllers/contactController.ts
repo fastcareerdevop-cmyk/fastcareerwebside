@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import prisma from '../config/prisma';
 import ContactEnquiry from '../models/ContactEnquiry';
+import { Prisma } from '@prisma/client';
+import { withContactEnquiryStorage } from '../utils/contactEnquiryStorage';
 import { sendContactEnquiry } from '../utils/emailService';
 
 const cleanField = (value: unknown) => typeof value === 'string' ? value.trim() : '';
@@ -28,12 +30,13 @@ export const sendContactEmail = async (req: Request, res: Response) => {
   const enquiry = { name, email, phone, company, message, type };
   try {
     if (prisma) {
-      await prisma.contactEnquiry.create({ data: enquiry });
+      await withContactEnquiryStorage(() => prisma.contactEnquiry.create({ data: enquiry }));
     } else {
       if (mongoose.connection.readyState !== 1) throw new Error('Database unavailable');
       await ContactEnquiry.create(enquiry);
     }
-  } catch {
+  } catch (error) {
+    console.error('Contact enquiry storage failed', error instanceof Prisma.PrismaClientKnownRequestError ? error.code : 'unavailable');
     res.status(503).json({ message: 'Could not save your enquiry. Please try again later.' });
     return;
   }
@@ -57,11 +60,11 @@ export const listContactEnquiries = async (req: Request, res: Response) => {
   try {
     if (!prisma && mongoose.connection.readyState !== 1) throw new Error('Database unavailable');
     const rows = prisma
-      ? await prisma.contactEnquiry.findMany({
+      ? await withContactEnquiryStorage(() => prisma.contactEnquiry.findMany({
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: offset,
           take: pageSize + 1,
-        })
+        }))
       : await ContactEnquiry.find()
           .select('name email phone company message type createdAt')
           .sort({ createdAt: -1, _id: -1 })
@@ -72,7 +75,8 @@ export const listContactEnquiries = async (req: Request, res: Response) => {
 
     res.set('Cache-Control', 'no-store');
     res.json({ enquiries: rows.slice(0, pageSize), hasNextPage: rows.length > pageSize });
-  } catch {
+  } catch (error) {
+    console.error('Contact enquiry storage failed', error instanceof Prisma.PrismaClientKnownRequestError ? error.code : 'unavailable');
     res.status(503).json({ message: 'Could not load enquiries. Please try again later.' });
   }
 };
