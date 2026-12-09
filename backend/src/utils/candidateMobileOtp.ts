@@ -1,5 +1,5 @@
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import jwt from 'jsonwebtoken';
+import { createHmac, randomInt, randomUUID } from 'node:crypto';
+import prisma from '../config/prisma';
 
 type Purpose = 'candidate-login' | 'candidate-registration' | 'candidate-new-account';
 type Account = { id?: unknown; _id?: unknown; phone?: unknown; personalDetails?: { phone?: unknown } };
@@ -22,86 +22,116 @@ export class CandidateOtpError extends Error {
   }
 }
 
-function settings() {
-  const authKey = process.env.MSG91_AUTH_KEY;
-  const templateId = process.env.MSG91_OTP_TEMPLATE_ID;
+const unavailable = () => new CandidateOtpError(503, 'Mobile verification is currently unavailable. Please try again.');
+const invalidOtp = () => new CandidateOtpError(400, 'Incorrect or expired OTP. Try again or request a new code.');
+const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+
+function verificationSettings() {
   const secret = process.env.JWT_SECRET;
-  if (!authKey || !templateId || !secret) {
-    throw new CandidateOtpError(503, 'Mobile verification is currently unavailable.');
-  }
-  return { authKey, templateId, secret };
+  if (!secret || !prisma) throw unavailable();
+  return { secret, db: prisma };
 }
 
-function codeDigest(secret: string, purpose: Purpose, subject: string, phone: string, code: string) {
-  return createHmac('sha256', secret).update(JSON.stringify([purpose, subject, phone, code])).digest();
+function digest(secret: string, fields: string[]) {
+  return createHmac('sha256', secret).update(JSON.stringify(fields)).digest('hex');
 }
 
-async function verifyApi(phone: string, code: string, verification: boolean) {
-  const { authKey, templateId } = settings();
-  const endpoint = new URL(verification ? 'https://control.msg91.com/api/v5/otp/verify' : 'https://control.msg91.com/api/v5/otp');
-  endpoint.searchParams.set('mobile', phone.slice(1));
-  endpoint.searchParams.set('otp', code);
-  if (!verification) {
-    endpoint.searchParams.set('template_id', templateId);
-    endpoint.searchParams.set('otp_expiry', '10');
-  }
+async function sendSms(endpoint: URL, fields: Record<string, string>) {
+  endpoint.search = new URLSearchParams(fields).toString();
   try {
     const response = await fetch(endpoint, {
-      method: verification ? 'GET' : 'POST',
-      headers: { authkey: authKey, Accept: 'application/json' },
+      headers: { Accept: 'application/json' },
+      redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });
-    if (response.status === 429) throw new CandidateOtpError(429, 'Too many OTP attempts. Please wait before requesting a new code.');
-    if (verification && (response.status === 400 || response.status === 404)) return null;
-    if (!response.ok) throw new Error('OTP provider request failed.');
-    return await response.json() as { type?: string; message?: string };
+    if (response.status === 429) {
+      throw new CandidateOtpError(429, 'SMS delivery is busy. Please wait before requesting a new code.');
+    }
+    if (!response.ok) throw unavailable();
+    const result = await response.json() as { status?: unknown; return?: unknown } | null;
+    if (result?.return === false || (result?.status !== undefined &&
+      (typeof result.status !== 'string' || result.status.trim().toLowerCase() !== 'success')) ||
+      (result?.status === undefined && result?.return !== true)) throw unavailable();
   } catch (error) {
     if (error instanceof CandidateOtpError) throw error;
-    throw new CandidateOtpError(503, 'Mobile verification is currently unavailable. Please try again.');
+    // Provider errors can include a URL containing the key and the SMS body.
+    throw unavailable();
   }
 }
 
 export async function sendCandidateOtp(account: Account, purpose: Purpose) {
   const phone = registeredNumber(account);
   if (!phone) throw new CandidateOtpError(409, 'No valid mobile number is registered. Please contact FAST Careers for help.');
-  const { secret } = settings();
-  const subject = String(account.id ?? account._id);
-  const code = randomInt(100000, 1000000).toString();
-  const verification = await verifyApi(phone, code, false);
-  if (verification?.type !== 'success') {
-    throw new CandidateOtpError(503, 'Could not send a mobile OTP. Please try again.');
+  const { secret, db } = verificationSettings();
+  const {
+    YOURBULKSMS_API_URL: apiUrl,
+    YOURBULKSMS_AUTH_KEY: authkey,
+    YOURBULKSMS_SENDER_ID: sender,
+    YOURBULKSMS_ROUTE: route,
+    YOURBULKSMS_DLT_TEMPLATE_ID: templateId,
+    YOURBULKSMS_OTP_MESSAGE: message,
+  } = process.env;
+  if (!apiUrl || !authkey || !sender || !route || !templateId || message?.split('{OTP}').length !== 2) throw unavailable();
+  const endpoint = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
+  if (!endpoint || endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw unavailable();
   }
-  const challenge = jwt.sign({ phone, digest: codeDigest(secret, purpose, subject, phone, code).toString('hex') }, secret, {
-    audience: purpose,
-    subject,
-    expiresIn: '10m',
-  });
-  return { otpRequired: true as const, challenge, phoneLastFour: phone.slice(-4) };
+
+  const subject = String(account.id ?? account._id);
+  const phoneKey = digest(secret, ['phone', phone]);
+  const challenge = randomUUID();
+  const code = randomInt(100000, 1000000).toString();
+  const codeHash = digest(secret, ['code', challenge, purpose, subject, phone, code]);
+  const scope = digest(secret, ['scope', purpose, subject]);
+  try {
+    const reserved = await db.$executeRaw`
+      INSERT INTO public.candidate_sms_otp (phone_key, challenge, scope, code_hash, sent_at, attempts)
+      VALUES (${phoneKey}, ${challenge}, ${scope}, ${codeHash}, NOW(), 0)
+      ON CONFLICT (phone_key) DO UPDATE SET
+        challenge = EXCLUDED.challenge, scope = EXCLUDED.scope, code_hash = EXCLUDED.code_hash,
+        sent_at = EXCLUDED.sent_at, attempts = 0, delivered = FALSE
+      WHERE candidate_sms_otp.sent_at <= NOW() - INTERVAL '60 seconds'
+    `;
+    if (!reserved) throw new CandidateOtpError(429, 'Please wait 60 seconds before requesting another OTP.');
+    await sendSms(endpoint, {
+      authkey, sender, route, mobiles: phone.slice(-10), country: '0',
+      message: message.replace('{OTP}', code), DLT_TE_ID: templateId, response: 'json',
+    });
+    await db.$executeRaw`
+      UPDATE public.candidate_sms_otp SET delivered = TRUE
+      WHERE phone_key = ${phoneKey} AND challenge = ${challenge}
+    `;
+    return { otpRequired: true as const, challenge, phoneLastFour: phone.slice(-4) };
+  } catch (error) {
+    if (error instanceof CandidateOtpError) throw error;
+    throw unavailable();
+  }
 }
 
 export async function checkCandidateOtp(account: Account, purpose: Purpose, challenge: unknown, code: unknown) {
-  if (typeof challenge !== 'string' || challenge.length > 2048 || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+  if (typeof challenge !== 'string' || !uuidPattern.test(challenge) || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
     throw new CandidateOtpError(400, 'Enter the 6-digit OTP sent to your mobile number.');
   }
-  const { secret } = settings();
   const phone = registeredNumber(account);
+  if (!phone) throw invalidOtp();
+  const { secret, db } = verificationSettings();
   const subject = String(account.id ?? account._id);
-  const invalidOtp = () => new CandidateOtpError(400, 'Incorrect or expired OTP. Try again or request a new code.');
-  let claims;
+  const phoneKey = digest(secret, ['phone', phone]);
+  const scope = digest(secret, ['scope', purpose, subject]);
+  const codeHash = digest(secret, ['code', challenge, purpose, subject, phone, code]);
   try {
-    claims = jwt.verify(challenge, secret, {
-      algorithms: ['HS256'],
-      audience: purpose,
-      subject,
-    });
-  } catch {
-    throw invalidOtp();
+    const [result] = await db.$queryRaw<{ verified: boolean }[]>`
+      UPDATE public.candidate_sms_otp
+      SET attempts = attempts + 1,
+        code_hash = CASE WHEN code_hash = ${codeHash} THEN NULL ELSE code_hash END
+      WHERE phone_key = ${phoneKey} AND challenge = ${challenge} AND scope = ${scope}
+        AND delivered = TRUE AND attempts < 5 AND code_hash IS NOT NULL
+        AND sent_at > NOW() - INTERVAL '10 minutes'
+      RETURNING code_hash IS NULL AS verified
+    `;
+    if (!result?.verified) throw invalidOtp();
+  } catch (error) {
+    if (error instanceof CandidateOtpError) throw error;
+    throw unavailable();
   }
-  if (!phone || typeof claims === 'string' || claims.phone !== phone || typeof claims.digest !== 'string' || !/^[a-f0-9]{64}$/.test(claims.digest)) {
-    throw invalidOtp();
-  }
-  const result = await verifyApi(phone, code, true);
-  const expectedDigest = codeDigest(secret, purpose, subject, phone, code);
-  if (result?.type !== 'success' || !/^otp verified(?: success(?:fully)?)?[.!]?$/i.test(result.message?.trim() ?? '') ||
-    !timingSafeEqual(Buffer.from(claims.digest, 'hex'), expectedDigest)) throw invalidOtp();
 }
