@@ -1,3 +1,4 @@
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
 type Purpose = 'candidate-login' | 'candidate-registration' | 'candidate-new-account';
@@ -22,32 +23,38 @@ export class CandidateOtpError extends Error {
 }
 
 function settings() {
-  const accountSid = process.env.TWILIO_ACCOUNT_SID;
-  const authToken = process.env.TWILIO_AUTH_TOKEN;
-  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  const authKey = process.env.MSG91_AUTH_KEY;
+  const templateId = process.env.MSG91_OTP_TEMPLATE_ID;
   const secret = process.env.JWT_SECRET;
-  if (!accountSid || !authToken || !serviceSid || !secret) {
+  if (!authKey || !templateId || !secret) {
     throw new CandidateOtpError(503, 'Mobile verification is currently unavailable.');
   }
-  return { accountSid, authToken, serviceSid, secret };
+  return { authKey, templateId, secret };
 }
 
-async function verifyApi(endpoint: 'Verifications' | 'VerificationCheck', fields: Record<string, string>) {
-  const { accountSid, authToken, serviceSid } = settings();
+function codeDigest(secret: string, purpose: Purpose, subject: string, phone: string, code: string) {
+  return createHmac('sha256', secret).update(JSON.stringify([purpose, subject, phone, code])).digest();
+}
+
+async function verifyApi(phone: string, code: string, verification: boolean) {
+  const { authKey, templateId } = settings();
+  const endpoint = new URL(verification ? 'https://control.msg91.com/api/v5/otp/verify' : 'https://control.msg91.com/api/v5/otp');
+  endpoint.searchParams.set('mobile', phone.slice(1));
+  endpoint.searchParams.set('otp', code);
+  if (!verification) {
+    endpoint.searchParams.set('template_id', templateId);
+    endpoint.searchParams.set('otp_expiry', '10');
+  }
   try {
-    const response = await fetch(`https://verify.twilio.com/v2/Services/${encodeURIComponent(serviceSid)}/${endpoint}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString('base64')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams(fields),
+    const response = await fetch(endpoint, {
+      method: verification ? 'GET' : 'POST',
+      headers: { authkey: authKey, Accept: 'application/json' },
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 429) throw new CandidateOtpError(429, 'Too many OTP attempts. Please wait before requesting a new code.');
-    if (endpoint === 'VerificationCheck' && [400, 404].includes(response.status)) return null;
+    if (verification && (response.status === 400 || response.status === 404)) return null;
     if (!response.ok) throw new Error('OTP provider request failed.');
-    return await response.json() as { sid?: string; status?: string; to?: string };
+    return await response.json() as { type?: string; message?: string };
   } catch (error) {
     if (error instanceof CandidateOtpError) throw error;
     throw new CandidateOtpError(503, 'Mobile verification is currently unavailable. Please try again.');
@@ -58,13 +65,15 @@ export async function sendCandidateOtp(account: Account, purpose: Purpose) {
   const phone = registeredNumber(account);
   if (!phone) throw new CandidateOtpError(409, 'No valid mobile number is registered. Please contact FAST Careers for help.');
   const { secret } = settings();
-  const verification = await verifyApi('Verifications', { To: phone, Channel: 'sms' });
-  if (verification?.status !== 'pending' || !verification.sid) {
+  const subject = String(account.id ?? account._id);
+  const code = randomInt(100000, 1000000).toString();
+  const verification = await verifyApi(phone, code, false);
+  if (verification?.type !== 'success') {
     throw new CandidateOtpError(503, 'Could not send a mobile OTP. Please try again.');
   }
-  const challenge = jwt.sign({ phone, verificationSid: verification.sid }, secret, {
+  const challenge = jwt.sign({ phone, digest: codeDigest(secret, purpose, subject, phone, code).toString('hex') }, secret, {
     audience: purpose,
-    subject: String(account.id ?? account._id),
+    subject,
     expiresIn: '10m',
   });
   return { otpRequired: true as const, challenge, phoneLastFour: phone.slice(-4) };
@@ -76,20 +85,23 @@ export async function checkCandidateOtp(account: Account, purpose: Purpose, chal
   }
   const { secret } = settings();
   const phone = registeredNumber(account);
+  const subject = String(account.id ?? account._id);
   const invalidOtp = () => new CandidateOtpError(400, 'Incorrect or expired OTP. Try again or request a new code.');
   let claims;
   try {
     claims = jwt.verify(challenge, secret, {
       algorithms: ['HS256'],
       audience: purpose,
-      subject: String(account.id ?? account._id),
+      subject,
     });
   } catch {
     throw invalidOtp();
   }
-  if (!phone || typeof claims === 'string' || claims.phone !== phone || typeof claims.verificationSid !== 'string') {
+  if (!phone || typeof claims === 'string' || claims.phone !== phone || typeof claims.digest !== 'string' || !/^[a-f0-9]{64}$/.test(claims.digest)) {
     throw invalidOtp();
   }
-  const result = await verifyApi('VerificationCheck', { VerificationSid: claims.verificationSid, Code: code });
-  if (result?.status !== 'approved' || result.to !== phone) throw invalidOtp();
+  const result = await verifyApi(phone, code, true);
+  const expectedDigest = codeDigest(secret, purpose, subject, phone, code);
+  if (result?.type !== 'success' || !/^otp verified(?: success(?:fully)?)?[.!]?$/i.test(result.message?.trim() ?? '') ||
+    !timingSafeEqual(Buffer.from(claims.digest, 'hex'), expectedDigest)) throw invalidOtp();
 }

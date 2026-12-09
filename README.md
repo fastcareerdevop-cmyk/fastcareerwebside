@@ -12,6 +12,20 @@ backend install uses the frontend assets already packaged in `backend/public`.
 Check the deployment log for `Build complete!`, then verify
 `https://fast-india.com/contact` and `https://fast-india.com/api/health`.
 
+## Candidate mobile OTP
+
+To require SMS OTP before candidates finish registration or log in, configure
+the backend app's environment variables in Hostinger:
+
+- `CANDIDATE_MOBILE_OTP_REQUIRED=true`
+- `MSG91_AUTH_KEY` from the MSG91 dashboard
+- `MSG91_OTP_TEMPLATE_ID` for the approved MSG91 OTP SMS template
+- Keep the backend's existing `JWT_SECRET` configured.
+
+Redeploy the backend after saving these values. The MSG91 account needs a
+template approved for Indian mobile numbers. Verify delivery with a real
+candidate number before enabling the setting for live traffic.
+
 ## Development
 
 - Frontend: React + Vite
