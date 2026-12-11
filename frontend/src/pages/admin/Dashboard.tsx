@@ -162,7 +162,7 @@ export const AdminDashboard = () => {
 
     setCreatingCompany(true);
     try {
-      await api.post('/users', {
+      await api.post('/users/admin/employers', {
         companyName: companyForm.companyName,
         firstName: companyForm.hrName,
         lastName: '',

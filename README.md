@@ -12,6 +12,21 @@ backend install uses the frontend assets already packaged in `backend/public`.
 Check the deployment log for `Build complete!`, then verify
 `https://fast-india.com/contact` and `https://fast-india.com/api/health`.
 
+## Registration email OTP
+
+New candidate and employer accounts require a six-digit code sent with Nodemailer.
+Codes expire after 10 minutes, allow five incorrect attempts, and can be resent
+after 60 seconds.
+
+1. On PostgreSQL deployments, run [registration-email-otp.sql](backend/prisma/registration-email-otp.sql)
+   in the production Neon SQL Editor before deploying the registration changes.
+   MongoDB-only deployments use the Mongoose OTP collection.
+2. Keep the existing `JWT_SECRET` and configure `SMTP_HOST`, `SMTP_PORT`,
+   `SMTP_USER`, and `SMTP_PASS` in Hostinger. Set `SMTP_SECURE=true` for implicit
+   TLS, or use the existing Gmail configuration with `EMAIL_USER` and `EMAIL_PASS`.
+3. Deploy the backend and updated web client together. Publish the updated Expo
+   app so mobile users can enter the email code in registration.
+
 ## Candidate mobile OTP
 
 To require YourBulkSMS SMS OTP before candidates finish registration or log in:

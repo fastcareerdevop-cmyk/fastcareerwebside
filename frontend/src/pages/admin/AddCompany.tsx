@@ -78,7 +78,7 @@ export const AddCompany = () => {
         role: 'employer',
       };
       
-      await api.post('/users', payload);
+      await api.post('/users/admin/employers', payload);
       toast.success(`Company ${formData.companyName} created successfully!`);
       setFormData({ firstName: '', lastName: '', companyName: '', email: '', password: '' });
       setIsModalOpen(false);
