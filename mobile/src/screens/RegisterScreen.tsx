@@ -13,10 +13,9 @@ import { register, reset } from '../store/authSlice';
 import type { AppDispatch, RootState } from '../store';
 import * as DocumentPicker from 'expo-document-picker';
 import api, { API_BASE_URL, uploadFileApi } from '../services/api';
-import { ALL_CITIES, RANKER_OPTIONS, getLaterExamSession, YEARS_1970, EXPERIENCE_YEARS_OPTIONS } from '../utils/constants';
+import { ALL_CITIES, CA_EXAM_MONTHS, RANKER_OPTIONS, getLaterExamSession, YEARS_1970, EXPERIENCE_YEARS_OPTIONS } from '../utils/constants';
 import { parseResumeDocument } from '../utils/resumeParser';
 
-const MONTHS = ['Jan', 'May', 'Sep', 'Nov'];
 const YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017', '2016', '2015'];
 const ATTEMPTS = ['1', '2', '3', '4', '5+'];
 
@@ -927,7 +926,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <Text style={styles.subFieldLabel}>Month *</Text>
                   <TouchableOpacity
                     style={styles.dropdownBtn}
-                    onPress={() => openPicker('Inter Group 1 Month', MONTHS, (v) => handleCaInterChange('group1Month', v))}
+                    onPress={() => openPicker('Inter Group 1 Month', CA_EXAM_MONTHS, (v) => handleCaInterChange('group1Month', v))}
                   >
                     <Text style={styles.dropdownBtnText}>{caInter.group1Month}</Text>
                     <Ionicons name="chevron-down" size={14} color="#64748b" />
@@ -971,7 +970,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <TouchableOpacity
                     style={[styles.dropdownBtn, caInter.bothGroups1stAttempt && styles.dropdownDisabled]}
                     disabled={caInter.bothGroups1stAttempt}
-                    onPress={() => openPicker('Inter Group 2 Month', MONTHS, (v) => handleCaInterChange('group2Month', v))}
+                    onPress={() => openPicker('Inter Group 2 Month', CA_EXAM_MONTHS, (v) => handleCaInterChange('group2Month', v))}
                   >
                     <Text style={styles.dropdownBtnText}>{caInter.group2Month}</Text>
                     <Ionicons name="chevron-down" size={14} color="#64748b" />
@@ -1012,7 +1011,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <TouchableOpacity
                     style={[styles.dropdownBtn, { flex: 1, paddingHorizontal: 6 }, caInter.bothGroups1stAttempt && styles.dropdownDisabled]}
                     disabled={caInter.bothGroups1stAttempt}
-                    onPress={() => openPicker('Inter Completion Month', MONTHS, (v) => handleCaInterChange('completionSessionMonth', v))}
+                    onPress={() => openPicker('Inter Completion Month', CA_EXAM_MONTHS, (v) => handleCaInterChange('completionSessionMonth', v))}
                   >
                     <Text style={styles.dropdownBtnText} numberOfLines={1}>{caInter.completionSessionMonth || 'Month'}</Text>
                     <Ionicons name="chevron-down" size={12} color="#64748b" />
@@ -1076,7 +1075,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <Text style={styles.subFieldLabel}>Month *</Text>
                   <TouchableOpacity
                     style={styles.dropdownBtn}
-                    onPress={() => openPicker('Group 1 Month', MONTHS, (v) => handleCaFinalChange('group1Month', v))}
+                    onPress={() => openPicker('Group 1 Month', CA_EXAM_MONTHS, (v) => handleCaFinalChange('group1Month', v))}
                   >
                     <Text style={styles.dropdownBtnText}>{caFinal.group1Month}</Text>
                     <Ionicons name="chevron-down" size={14} color="#64748b" />
@@ -1120,7 +1119,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <TouchableOpacity
                     style={[styles.dropdownBtn, caFinal.bothGroups1stAttempt && styles.dropdownDisabled]}
                     disabled={caFinal.bothGroups1stAttempt}
-                    onPress={() => openPicker('Group 2 Month', MONTHS, (v) => handleCaFinalChange('group2Month', v))}
+                    onPress={() => openPicker('Group 2 Month', CA_EXAM_MONTHS, (v) => handleCaFinalChange('group2Month', v))}
                   >
                     <Text style={styles.dropdownBtnText}>{caFinal.group2Month}</Text>
                     <Ionicons name="chevron-down" size={14} color="#64748b" />
@@ -1161,7 +1160,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <TouchableOpacity
                     style={[styles.dropdownBtn, { flex: 1, paddingHorizontal: 6 }, caFinal.bothGroups1stAttempt && styles.dropdownDisabled]}
                     disabled={caFinal.bothGroups1stAttempt}
-                    onPress={() => openPicker('Final Completion Month', MONTHS, (v) => handleCaFinalChange('completionSessionMonth', v))}
+                    onPress={() => openPicker('Final Completion Month', CA_EXAM_MONTHS, (v) => handleCaFinalChange('completionSessionMonth', v))}
                   >
                     <Text style={styles.dropdownBtnText} numberOfLines={1}>{caFinal.completionSessionMonth || 'Month'}</Text>
                     <Ionicons name="chevron-down" size={12} color="#64748b" />
