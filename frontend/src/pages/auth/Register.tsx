@@ -762,6 +762,26 @@ export const Register = () => {
     }
   };
 
+  const [emailOtp, setEmailOtp] = useState<{ email: string; challenge: string }>();
+  const [emailOtpCode, setEmailOtpCode] = useState('');
+  const activeEmailOtp = emailOtp?.email === email.trim().toLowerCase() ? emailOtp : undefined;
+
+  const sendEmailOtp = async (address: string) => {
+    setIsSubmitting(true);
+    setFormError('');
+    try {
+      const { challenge } = await authService.requestRegistrationEmailOtp(address);
+      setEmailOtp({ email: address, challenge });
+      setEmailOtpCode('');
+      requestAnimationFrame(() => document.getElementById('registration-email-code')?.focus());
+    } catch (error: any) {
+      const message = error.response?.data?.message || 'Could not send the verification code. Please try again.';
+      setFormError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
   const [mobileOtpCode, setMobileOtpCode] = useState('');
 
@@ -1055,6 +1075,17 @@ export const Register = () => {
 
     }
 
+    if (step === 1 && !activeEmailOtp) {
+      await sendEmailOtp(trimmedEmail.toLowerCase());
+      return;
+    }
+    if (step === 1 && emailOtpCode.length !== 6) {
+      setFormError('Enter the 6-digit code sent to your email address.');
+      document.getElementById('registration-email-code')?.focus();
+      setIsSubmitting(false);
+      return;
+    }
+
     if (step === 3) {
       if (mobileOtp && mobileOtpCode.length !== 6) {
         setFormError('Enter the 6-digit OTP sent to your mobile number.');
@@ -1233,6 +1264,8 @@ export const Register = () => {
       lastName,
       email: trimmedEmail,
       password,
+      emailOtpChallenge: activeEmailOtp?.challenge,
+      emailOtpCode,
       role,
       ...(role === 'candidate' && {
         phone,
@@ -1251,7 +1284,7 @@ export const Register = () => {
         dispatch(reset());
 
         const lowerErr = err.toLowerCase();
-        if (lowerErr.includes('email') || lowerErr.includes('already registered')) {
+        if (lowerErr.includes('email') && lowerErr.includes('already registered')) {
           const msg = `This email is already registered. Please enter a different email address.`;
           setFieldErrors(prev => ({ ...prev, email: msg }));
           setFormError(msg);
@@ -3699,6 +3732,32 @@ export const Register = () => {
                   </>
                 )}
 
+                {step === 1 && activeEmailOtp && (
+                  <div className="space-y-2">
+                    <label htmlFor="registration-email-code" className="block text-sm font-semibold text-slate-700">
+                      Verification code sent to {activeEmailOtp.email}
+                    </label>
+                    <input
+                      id="registration-email-code"
+                      value={emailOtpCode}
+                      onChange={event => setEmailOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      disabled={isSubmitting || isLoading}
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={isSubmitting || isLoading}
+                      className="text-sm font-semibold text-blue-700 disabled:opacity-50"
+                      onClick={() => void sendEmailOtp(activeEmailOtp.email)}
+                    >
+                      Resend email code
+                    </button>
+                  </div>
+                )}
+
                 {step === 3 && mobileOtp && (
                   <MobileOtpField
                     value={mobileOtpCode}
@@ -3748,7 +3807,7 @@ export const Register = () => {
                       <span>Saving Details...</span>
                     ) : (
                       <>
-                        <span>{role === 'candidate' ? (step < 3 ? 'Save & Next' : (mobileOtp ? 'Verify and complete profile' : 'Complete Candidate Profile')) : 'Create Employer Account'}</span>
+                        <span>{step === 1 && !activeEmailOtp ? 'Send email verification code' : role === 'candidate' ? (step < 3 ? 'Save & Next' : (mobileOtp ? 'Verify and complete profile' : 'Complete Candidate Profile')) : 'Create Employer Account'}</span>
                         <ArrowRight size={16} />
                       </>
                     )}

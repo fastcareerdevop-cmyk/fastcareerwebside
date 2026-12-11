@@ -1,3 +1,4 @@
+import authService from '../services/authService';
 import type { MobileOtpChallenge } from '../services/authService';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -334,6 +335,25 @@ export default function RegisterScreen({ navigation }: any) {
     }
   };
 
+  const [emailOtp, setEmailOtp] = useState<{ email: string; challenge: string }>();
+  const [emailOtpCode, setEmailOtpCode] = useState('');
+  const [isSendingEmailOtp, setIsSendingEmailOtp] = useState(false);
+  const emailAddress = email.trim().toLowerCase();
+  const activeEmailOtp = emailOtp?.email === emailAddress ? emailOtp : undefined;
+
+  const sendEmailOtp = async () => {
+    setIsSendingEmailOtp(true);
+    try {
+      const { challenge } = await authService.requestRegistrationEmailOtp(emailAddress);
+      setEmailOtp({ email: emailAddress, challenge });
+      setEmailOtpCode('');
+    } catch (error: any) {
+      Alert.alert('Email verification', error.response?.data?.message || 'Could not send the verification code. Please try again.');
+    } finally {
+      setIsSendingEmailOtp(false);
+    }
+  };
+
   const [mobileOtp, setMobileOtp] = useState<MobileOtpChallenge>();
   const [otpCode, setOtpCode] = useState('');
 
@@ -385,6 +405,15 @@ export default function RegisterScreen({ navigation }: any) {
       }
     }
 
+    if (!activeEmailOtp) {
+      await sendEmailOtp();
+      return;
+    }
+    if (emailOtpCode.length !== 6) {
+      Alert.alert('Email verification', 'Enter the 6-digit code sent to your email address.');
+      return;
+    }
+
     if (mobileOtp && !resend && otpCode.length !== 6) {
       Alert.alert('Mobile verification', 'Enter the 6-digit OTP sent to your mobile number.');
       return;
@@ -411,7 +440,9 @@ export default function RegisterScreen({ navigation }: any) {
       register({
         firstName,
         lastName,
-        email: email.trim().toLowerCase(),
+        email: emailAddress,
+        emailOtpChallenge: activeEmailOtp.challenge,
+        emailOtpCode,
         password,
         role: role as 'candidate' | 'employer',
         linkedinUrl: linkedinUrl.trim(),
@@ -1150,6 +1181,24 @@ export default function RegisterScreen({ navigation }: any) {
         </>
       )}
 
+      {activeEmailOtp && (
+        <View style={styles.inputContainer}>
+          <Text>Verification code sent to {activeEmailOtp.email}</Text>
+          <TextInput
+            style={styles.input}
+            value={emailOtpCode}
+            onChangeText={value => setEmailOtpCode(value.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            maxLength={6}
+            autoComplete="one-time-code"
+            accessibilityLabel="Email verification code"
+          />
+          <TouchableOpacity onPress={() => void sendEmailOtp()} disabled={isSendingEmailOtp || isLoading || isUploading}>
+            <Text style={styles.linkText}>Resend email code</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {mobileOtp && (
         <View style={styles.inputContainer}>
           <Text>SMS code for mobile ending in {mobileOtp.phoneLastFour}</Text>
@@ -1162,7 +1211,7 @@ export default function RegisterScreen({ navigation }: any) {
             maxLength={6}
             placeholder="6-digit OTP"
           />
-          <TouchableOpacity onPress={() => void handleRegister(true)} disabled={isLoading || isUploading}>
+          <TouchableOpacity onPress={() => void handleRegister(true)} disabled={isLoading || isUploading || isSendingEmailOtp}>
             <Text style={styles.linkText}>Resend OTP</Text>
           </TouchableOpacity>
         </View>
@@ -1170,15 +1219,15 @@ export default function RegisterScreen({ navigation }: any) {
 
       {/* Register Submit Button */}
       <TouchableOpacity
-        style={[styles.button, (isLoading || isUploading) && styles.disabledButton]}
+        style={[styles.button, (isLoading || isUploading || isSendingEmailOtp) && styles.disabledButton]}
         onPress={() => void handleRegister()}
-        disabled={isLoading || isUploading}
+        disabled={isLoading || isUploading || isSendingEmailOtp}
         activeOpacity={0.8}
       >
-        {(isLoading || isUploading) ? (
+        {(isLoading || isUploading || isSendingEmailOtp) ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>{mobileOtp ? 'Verify and register' : 'Register Now'}</Text>
+          <Text style={styles.buttonText}>{activeEmailOtp ? 'Verify and register' : 'Send email verification code'}</Text>
         )}
       </TouchableOpacity>
 

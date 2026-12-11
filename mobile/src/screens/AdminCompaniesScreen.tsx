@@ -63,7 +63,7 @@ export default function AdminCompaniesScreen({ navigation }: any) {
 
     setSaving(true);
     try {
-      await api.post('/users', {
+      await api.post('/users/admin/employers', {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         companyName: form.companyName.trim(),

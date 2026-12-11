@@ -105,6 +105,19 @@ export const sendPasswordResetOtp = async (email: string, otp: string) => {
   }
 };
 
+export const sendRegistrationEmailOtp = async (email: string, code: string) => {
+  const { user, pass } = getEmailCredentials();
+  if (!user || !pass) throw new Error('Email delivery is not configured.');
+
+  const delivery = await createTransporter(user, pass).sendMail({
+    from: `Fast Careers <${user}>`,
+    to: email,
+    subject: 'Verify your Fast Careers email address',
+    text: `Your Fast Careers registration code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
+  });
+  if (!delivery.accepted.length) throw new Error('SMTP did not accept the registration email.');
+};
+
 export interface SharedCandidateInfo {
   firstName: string;
   lastName?: string;

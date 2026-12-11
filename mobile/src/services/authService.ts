@@ -2,6 +2,8 @@ import api from './api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface RegisterData {
+  emailOtpChallenge?: string;
+  emailOtpCode?: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -84,8 +86,14 @@ const logout = async () => {
   await AsyncStorage.removeItem('token');
 };
 
+const requestRegistrationEmailOtp = async (email: string) => {
+  const { data } = await api.post<{ challenge: string }>('/users/registration-email-otp', { email });
+  return data;
+};
+
 const authService = {
   register,
+  requestRegistrationEmailOtp,
   login,
   logout,
 };
