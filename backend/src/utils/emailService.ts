@@ -106,14 +106,36 @@ export const sendPasswordResetOtp = async (email: string, otp: string) => {
 };
 
 export const sendRegistrationEmailOtp = async (email: string, code: string) => {
-  const { user, pass } = getEmailCredentials();
-  if (!user || !pass) throw new Error('Email delivery is not configured.');
-
-  const delivery = await createTransporter(user, pass).sendMail({
-    from: `Fast Careers <${user}>`,
+  const message = {
     to: email,
     subject: 'Verify your Fast Careers email address',
     text: `Your Fast Careers registration code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
+  };
+  const key = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || process.env.EMAIL_FROM?.trim();
+  if (key && from) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...message, from }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok || !(await response.json() as { id?: string }).id) {
+      console.error('[Registration OTP] Resend rejected delivery', response.status);
+      throw new Error('Registration email was not accepted.');
+    }
+    return;
+  }
+
+  const { user, pass } = getEmailCredentials();
+  const sender = from || user;
+  if (!user || !pass || !sender?.includes('@')) {
+    console.error('[Registration OTP] Configure Resend key and sender or SMTP credentials and sender');
+    throw new Error('Email delivery is not configured.');
+  }
+  const delivery = await createTransporter(user, pass).sendMail({
+    ...message,
+    from: sender.includes('<') ? sender : `Fast Careers <${sender}>`,
   });
   if (!delivery.accepted.length) throw new Error('SMTP did not accept the registration email.');
 };

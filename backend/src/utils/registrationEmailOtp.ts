@@ -32,8 +32,31 @@ export function normalizeRegistrationEmail(input: unknown) {
 
 function otpDigest(...parts: string[]) {
   const secret = process.env.JWT_SECRET;
-  if (!secret || (!prisma && mongoose.connection.readyState !== 1)) throw unavailable();
+  if (!secret || (!prisma && mongoose.connection.readyState !== 1)) {
+    console.error('[Registration OTP]', !secret ? 'Missing JWT_SECRET' : 'Database unavailable');
+    throw unavailable();
+  }
   return createHmac('sha256', secret).update(JSON.stringify(['registration-email', ...parts])).digest('hex');
+}
+
+// Check once per process. Existing installations need no DDL privileges.
+let tableReady: Promise<void> | undefined;
+async function ensureOtpTable() {
+  const [row] = await prisma.$queryRaw<{ present: boolean }[]>`
+    SELECT to_regclass('public.registration_email_otp') IS NOT NULL AS present
+  `;
+  if (!row.present) {
+    await prisma.$executeRaw`
+      CREATE TABLE IF NOT EXISTS public.registration_email_otp (
+        email_key TEXT PRIMARY KEY,
+        challenge TEXT NOT NULL,
+        code_hash TEXT,
+        sent_at TIMESTAMPTZ NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        delivered BOOLEAN NOT NULL DEFAULT FALSE
+      )
+    `;
+  }
 }
 
 export async function issueRegistrationEmailOtp(email: string) {
@@ -45,8 +68,16 @@ export async function issueRegistrationEmailOtp(email: string) {
   const resendBefore = new Date(now.getTime() - RESEND_DELAY_MS);
   const wait = () => new RegistrationEmailOtpError(429, 'Please wait 60 seconds before requesting another code.');
 
+  let stage = 'reserve code';
   try {
     if (prisma) {
+      stage = 'initialize registration_email_otp';
+      tableReady ??= ensureOtpTable().catch(error => {
+        tableReady = undefined;
+        throw error;
+      });
+      await tableReady;
+      stage = 'reserve code';
       const reserved = await prisma.$executeRaw`
         INSERT INTO public.registration_email_otp (email_key, challenge, code_hash, sent_at)
         VALUES (${emailKey}, ${challenge}, ${codeHash}, ${now})
@@ -67,7 +98,9 @@ export async function issueRegistrationEmailOtp(email: string) {
       }
     }
 
+    stage = 'send email';
     await sendRegistrationEmailOtp(email, code);
+    stage = 'record delivery';
     if (prisma) {
       await prisma.$executeRaw`
         UPDATE public.registration_email_otp SET delivered = TRUE
@@ -79,6 +112,7 @@ export async function issueRegistrationEmailOtp(email: string) {
     return { challenge };
   } catch (error) {
     if (error instanceof RegistrationEmailOtpError) throw error;
+    console.error('[Registration OTP] Failed to', stage);
     throw unavailable();
   }
 }
