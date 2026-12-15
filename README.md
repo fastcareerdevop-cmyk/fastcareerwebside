@@ -14,16 +14,18 @@ Check the deployment log for `Build complete!`, then verify
 
 ## Registration email OTP
 
-New candidate and employer accounts require a six-digit code sent with Nodemailer.
-Codes expire after 10 minutes, allow five incorrect attempts, and can be resent
-after 60 seconds.
+Registration codes expire after 10 minutes, allow five incorrect attempts, and
+can be resent after 60 seconds.
 
-1. On PostgreSQL deployments, run [registration-email-otp.sql](backend/prisma/registration-email-otp.sql)
-   in the production Neon SQL Editor before deploying the registration changes.
-   MongoDB-only deployments use the Mongoose OTP collection.
-2. Keep the existing `JWT_SECRET` and configure `SMTP_HOST`, `SMTP_PORT`,
-   `SMTP_USER`, and `SMTP_PASS` in Hostinger. Set `SMTP_SECURE=true` for implicit
-   TLS, or use the existing Gmail configuration with `EMAIL_USER` and `EMAIL_PASS`.
+1. PostgreSQL creates the OTP table on first use if the backend has permission.
+   For restricted roles, run [registration-email-otp.sql](backend/prisma/registration-email-otp.sql)
+   in Neon before deploying. MongoDB uses the Mongoose OTP collection.
+2. Keep the existing backend `JWT_SECRET`. Configure one delivery method in Hostinger.
+   - For Resend over HTTPS, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to an
+     API key and a sender on a verified domain. This takes precedence for registration.
+   - For SMTP, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`.
+     Set `EMAIL_FROM` to a verified sender if the login is not an email address.
+     Use `SMTP_SECURE=true` for implicit TLS. Gmail also supports `EMAIL_USER` and `EMAIL_PASS`.
 3. Deploy the backend and updated web client together. Publish the updated Expo
    app so mobile users can enter the email code in registration.
 
