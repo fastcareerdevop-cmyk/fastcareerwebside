@@ -4,7 +4,6 @@ import { getAdminCandidatePage, getAdminDashboardCounts } from '../controllers/a
 import { 
   authUser,
   requestRegistrationOtp,
-  requestRegistrationEmailOtp,
   registerUser,
   provisionEmployerAccount,
   getUserProfile, 
@@ -49,7 +48,6 @@ router.get('/test-live-whatsapp', async (req, res) => {
 
 router.route('/').post(registerUser);
 router.post('/admin/employers', protect, admin, provisionEmployerAccount);
-router.post('/registration-email-otp', otpRateLimiter, requestRegistrationEmailOtp);
 router.get('/check-email', checkEmail);
 router.get('/check-phone', checkPhone);
 router.post('/login', authRateLimiter, authUser);

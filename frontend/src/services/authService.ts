@@ -2,8 +2,6 @@ import api from './api';
 
 // Types
 export interface RegisterData {
-  emailOtpChallenge?: string;
-  emailOtpCode?: string;
   phone?: string;
   registrationStep?: 2;
   currentState?: string;
@@ -142,14 +140,8 @@ const logout = () => {
   localStorage.removeItem('token');
 };
 
-const requestRegistrationEmailOtp = async (email: string) => {
-  const { data } = await api.post<{ challenge: string }>('/users/registration-email-otp', { email });
-  return data;
-};
-
 const authService = {
   register,
-  requestRegistrationEmailOtp,
   updateProfile,
   requestRegistrationOtp,
   login,

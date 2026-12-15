@@ -11,7 +11,6 @@ import { createHash, randomBytes, randomInt } from 'crypto';
 import { isValidCityForState, isValidState } from '../utils/locationHelper';
 import { isEmailDeliveryConfigured, sendPasswordResetOtp, verifyPasswordResetMailTransport } from '../utils/emailService';
 
-import { checkRegistrationEmailOtp, issueRegistrationEmailOtp, normalizeRegistrationEmail, RegistrationEmailOtpError } from '../utils/registrationEmailOtp';
 
 const isValidRegistrationLocation = (state: unknown, city: unknown) =>
   typeof state === 'string' && isValidState(state) &&
@@ -132,21 +131,10 @@ export const authUser = async (req: Request, res: Response) => {
 
 import { sendRegistrationWhatsApp } from '../utils/whatsappService';
 
-export const requestRegistrationEmailOtp = async (req: Request, res: Response) => {
-  const email = normalizeRegistrationEmail(req.body?.email);
-  res.set('Cache-Control', 'no-store');
-  if (!email) return res.status(400).json({ message: 'Enter a valid email address.' });
-
-  try {
-    if (await findUserByEmail(email)) {
-      return res.status(409).json({ message: 'This email address is already registered. Please sign in.' });
-    }
-    return res.status(202).json(await issueRegistrationEmailOtp(email));
-  } catch (error) {
-    if (error instanceof RegistrationEmailOtpError) return res.status(error.status).json({ message: error.message });
-    return res.status(503).json({ message: 'Registration OTP delivery is temporarily unavailable. Please try again.' });
-  }
-};
+function normalizeRegistrationEmail(input: unknown) {
+  const email = typeof input === 'string' ? input.trim().toLowerCase() : '';
+  return email.length <= 254 && /^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email) ? email : '';
+}
 
 // @desc    Register a new user
 // @route   POST /api/users
@@ -219,17 +207,12 @@ async function createAccount(req: Request, res: Response, adminProvisioning: boo
     }
 
     if (role === 'candidate' && registrationStep !== 2 && candidateMobileOtpRequired()) {
-      await checkRegistrationEmailOtp(trimmedEmail, req.body.emailOtpChallenge, req.body.emailOtpCode, false);
       const account = { id: trimmedEmail, phone: normalizedPhone };
       res.set('Cache-Control', 'no-store');
       if (req.body.otpChallenge === undefined) {
         return res.status(202).json(await sendCandidateOtp(account, 'candidate-new-account'));
       }
       await checkCandidateOtp(account, 'candidate-new-account', req.body.otpChallenge, req.body.otpCode);
-    }
-
-    if (!adminProvisioning) {
-      await checkRegistrationEmailOtp(trimmedEmail, req.body.emailOtpChallenge, req.body.emailOtpCode);
     }
 
     // 1. Try PostgreSQL (Prisma) registration first
@@ -408,7 +391,7 @@ async function createAccount(req: Request, res: Response, adminProvisioning: boo
       res.status(400).json({ message: 'Invalid user data provided.' });
     }
   } catch (error: any) {
-    if (error instanceof CandidateOtpError || error instanceof RegistrationEmailOtpError) return res.status(error.status).json({ message: error.message });
+    if (error instanceof CandidateOtpError) return res.status(error.status).json({ message: error.message });
     console.error('Registration Error:', error);
     if (error.code === 11000 || error.message?.includes('duplicate key')) {
       if (error.keyPattern?.phoneNormalized || error.keyValue?.phoneNormalized || error.message?.includes('phoneNormalized')) {
