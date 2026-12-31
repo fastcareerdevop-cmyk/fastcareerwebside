@@ -8,7 +8,8 @@ import api from '../services/api';
 import { viewResume } from '../utils/fileHelper';
 import CandidateDetailsModal from '../components/CandidateDetailsModal';
 import CalendarModal from '../components/CalendarModal';
-import { STATES, STATE_CITY_MAP, ALL_CITIES } from '../utils/constants';
+import { STATES, CITY_OPTIONS, CITY_OPTIONS_BY_STATE } from '../utils/constants';
+import { searchCities } from '../utils/citySearch';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const INDIAN_STATES = [
@@ -101,8 +102,7 @@ function SelectModal({ label, options, value, onChange, searchable = false }: {
 
   const filteredOptions = useMemo(() => {
     if (!searchable || !query.trim()) return options;
-    const q = query.trim().toLowerCase();
-    return options.filter(opt => opt.toLowerCase().includes(q));
+    return searchCities(options, query);
   }, [options, query, searchable]);
 
   return (
@@ -209,10 +209,10 @@ export default function CandidatesFilterScreen() {
   const stateOptions = useMemo(() => (STATES && STATES.length > 0 ? STATES : INDIAN_STATES), []);
 
   const cityOptions = useMemo(() => {
-    if (temp.state && STATE_CITY_MAP[temp.state]) {
-      return STATE_CITY_MAP[temp.state];
+    if (temp.state && CITY_OPTIONS_BY_STATE[temp.state]) {
+      return CITY_OPTIONS_BY_STATE[temp.state];
     }
-    return ALL_CITIES;
+    return CITY_OPTIONS;
   }, [temp.state]);
 
   const set = useCallback((k: keyof Filters) => (v: string) =>

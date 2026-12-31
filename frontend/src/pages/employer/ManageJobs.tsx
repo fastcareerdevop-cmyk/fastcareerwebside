@@ -6,7 +6,8 @@ import { PlusCircle, Briefcase, X, MapPin, Building, DollarSign, Trash2, Search,
 import { Button } from '../../components/Button';
 import api from '../../services/api';
 import { useSelector } from 'react-redux';
-import { ALL_CITIES } from '../../utils/constants';
+import { CITY_OPTIONS } from '../../utils/constants';
+import { searchCities } from '../../utils/citySearch';
 
 export const ManageJobs = () => {
   const { user } = useSelector((state: any) => state.auth);
@@ -415,7 +416,7 @@ export const ManageJobs = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">Location *</label>
                     <input required type="text" list="allCitiesList" value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} placeholder="Search city..." className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 outline-none" />
                     <datalist id="allCitiesList">
-                      {ALL_CITIES.map(c => <option key={c} value={c} />)}
+                      {searchCities(CITY_OPTIONS, formData.location).map(c => <option key={c} value={c} />)}
                     </datalist>
                   </div>
                   <div>

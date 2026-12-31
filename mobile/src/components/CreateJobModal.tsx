@@ -6,7 +6,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../services/api';
-import { ALL_CITIES } from '../utils/constants';
+import { CITY_OPTIONS } from '../utils/constants';
+import { searchCities } from '../utils/citySearch';
 
 const POPULAR_CITIES = [
   'Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Ahmedabad', 'Chennai',
@@ -71,9 +72,7 @@ export default function CreateJobModal({ visible, onClose, onSuccess, initialCom
 
   // Filter cities based on search query
   const filteredCities = useMemo(() => {
-    const q = citySearchQuery.trim().toLowerCase();
-    if (!q) return ALL_CITIES;
-    return ALL_CITIES.filter(c => c.toLowerCase().includes(q));
+    return searchCities(CITY_OPTIONS, citySearchQuery);
   }, [citySearchQuery]);
 
   const selectCity = (city: string) => {

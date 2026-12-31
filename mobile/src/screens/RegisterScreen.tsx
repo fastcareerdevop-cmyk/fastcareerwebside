@@ -12,7 +12,8 @@ import { register, reset } from '../store/authSlice';
 import type { AppDispatch, RootState } from '../store';
 import * as DocumentPicker from 'expo-document-picker';
 import api, { API_BASE_URL, uploadFileApi } from '../services/api';
-import { ALL_CITIES, RANKER_OPTIONS, getLaterExamSession, YEARS_1970, EXPERIENCE_YEARS_OPTIONS } from '../utils/constants';
+import { CITY_OPTIONS, RANKER_OPTIONS, getLaterExamSession, YEARS_1970, EXPERIENCE_YEARS_OPTIONS } from '../utils/constants';
+import { resolveCity, searchCities } from '../utils/citySearch';
 import { parseResumeDocument } from '../utils/resumeParser';
 
 const MONTHS = ['Jan', 'May', 'Sep', 'Nov'];
@@ -467,9 +468,7 @@ export default function RegisterScreen({ navigation }: any) {
 
   // Filter cities based on search
   const filteredCities = useMemo(() => {
-    const q = citySearchQuery.trim().toLowerCase();
-    if (!q) return ALL_CITIES;
-    return ALL_CITIES.filter(c => c.toLowerCase().includes(q));
+    return searchCities(CITY_OPTIONS, citySearchQuery);
   }, [citySearchQuery]);
 
   const selectCity = (city: string) => {
@@ -1235,7 +1234,7 @@ export default function RegisterScreen({ navigation }: any) {
             keyExtractor={(item) => item}
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
-              citySearchQuery.trim().length > 0 ? (
+              citySearchQuery.trim() && !resolveCity(CITY_OPTIONS, citySearchQuery) ? (
                 <TouchableOpacity
                   style={[styles.cityItem, { backgroundColor: '#f0f9ff', borderColor: '#bae6fd', borderWidth: 1 }]}
                   onPress={() => selectCity(citySearchQuery.trim())}

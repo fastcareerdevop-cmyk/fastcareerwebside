@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, ChevronDown, X, MapPin, Check } from 'lucide-react';
-import { TOP_CA_CITIES, ARTICLESHIP_CITIES, TOP_CA_CITIES_BY_STATE } from '../utils/constants';
+import { ARTICLESHIP_CITIES, TOP_CA_CITIES_BY_STATE } from '../utils/constants';
+import { resolveCity, searchCities } from '../utils/citySearch';
 
 interface CityDropdownInputProps {
   value: string;
@@ -49,14 +50,13 @@ export const CityDropdownInput: React.FC<CityDropdownInputProps> = ({
 
   // Filtered list
   const filteredCities = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) {
+    if (!searchQuery.trim()) {
       if (selectedState !== 'All Hubs' && TOP_CA_CITIES_BY_STATE[selectedState]) {
         return TOP_CA_CITIES_BY_STATE[selectedState];
       }
       return ARTICLESHIP_CITIES.slice(0, 80);
     }
-    return ARTICLESHIP_CITIES.filter(c => c.toLowerCase().includes(q)).slice(0, 80);
+    return searchCities(ARTICLESHIP_CITIES, searchQuery).slice(0, 80);
   }, [searchQuery, selectedState]);
 
   const handleSelect = (city: string) => {
@@ -150,7 +150,7 @@ export const CityDropdownInput: React.FC<CityDropdownInputProps> = ({
             <div className="p-2.5 border-b border-slate-100 bg-white">
               <div className="flex items-center justify-between mb-1.5 gap-2">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                  Top CA Cities (5 per state)
+                  Top CA Cities
                 </span>
                 <select
                   value={selectedState}
@@ -159,13 +159,13 @@ export const CityDropdownInput: React.FC<CityDropdownInputProps> = ({
                 >
                   <option value="All Hubs">All Top Hubs</option>
                   {Object.keys(TOP_CA_CITIES_BY_STATE).map((st) => (
-                    <option key={st} value={st}>{st} (Top 5)</option>
+                    <option key={st} value={st}>{st}</option>
                   ))}
                 </select>
               </div>
               <div className="flex flex-wrap gap-1">
                 {(selectedState === 'All Hubs'
-                  ? ['Mumbai', 'Delhi', 'New Delhi', 'Bengaluru', 'Gurugram', 'Noida', 'Pune', 'Kolkata', 'Ahmedabad', 'Chennai', 'Hyderabad', 'Jaipur', 'Indore', 'Lucknow', 'Chandigarh']
+                  ? ['Mumbai', 'Delhi', 'Bengaluru', 'Gurugram', 'Noida', 'Pune', 'Kolkata', 'Ahmedabad', 'Chennai', 'Hyderabad', 'Jaipur', 'Indore', 'Lucknow', 'Chandigarh']
                   : (TOP_CA_CITIES_BY_STATE[selectedState] || [])
                 ).map((city) => (
                   <button
@@ -186,7 +186,7 @@ export const CityDropdownInput: React.FC<CityDropdownInputProps> = ({
           )}
 
           {/* Custom city option if user typed something not matching exactly */}
-          {searchQuery.trim() && !filteredCities.some(c => c.toLowerCase() === searchQuery.trim().toLowerCase()) && (
+          {searchQuery.trim() && !resolveCity(filteredCities, searchQuery) && (
             <div className="p-1 border-b border-slate-100 bg-blue-50/40">
               <button
                 type="button"
@@ -204,7 +204,7 @@ export const CityDropdownInput: React.FC<CityDropdownInputProps> = ({
             <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider sticky top-0 z-10 flex justify-between items-center">
               <span>{searchQuery.trim() ? 'Search Results' : 'All Cities (Top Hubs First)'}</span>
               <span className="text-[10px] text-slate-400 font-normal">
-                {filteredCities.length} cities
+                {filteredCities.length} {filteredCities.length === 1 ? 'city' : 'cities'}
               </span>
             </div>
 

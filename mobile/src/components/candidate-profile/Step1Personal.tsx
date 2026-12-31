@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator,
 import { Picker } from '@react-native-picker/picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { STATES, STATE_CITY_MAP } from '../../utils/constants';
+import { STATES, CITY_OPTIONS_BY_STATE } from '../../utils/constants';
 import CalendarModal from '../CalendarModal';
 
 interface Step1Props {
@@ -183,7 +183,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ personal, setPersonal, use
         <Text style={styles.label}>City *</Text>
         <View style={styles.pickerContainer}>
           <Picker
-            selectedValue={(STATE_CITY_MAP[personal.currentState] || []).includes(personal.currentCity) ? personal.currentCity : (personal.currentCity ? 'Other' : '')}
+            selectedValue={(CITY_OPTIONS_BY_STATE[personal.currentState] || []).includes(personal.currentCity) ? personal.currentCity : (personal.currentCity ? 'Other' : '')}
             enabled={!!personal.currentState}
             onValueChange={(val) => {
               setPersonal({...personal, currentCity: val});
@@ -191,10 +191,10 @@ export const Step1Personal: React.FC<Step1Props> = ({ personal, setPersonal, use
             }}
           >
             <Picker.Item label="Select City" value="" />
-            {(STATE_CITY_MAP[personal.currentState] || []).map(c => <Picker.Item key={c} label={c} value={c} />)}
+            {(CITY_OPTIONS_BY_STATE[personal.currentState] || []).map(c => <Picker.Item key={c} label={c} value={c} />)}
           </Picker>
         </View>
-        {(personal.currentCity === 'Other' || (personal.currentCity && !(STATE_CITY_MAP[personal.currentState] || []).filter(c => c !== 'Other').includes(personal.currentCity))) && (
+        {(personal.currentCity === 'Other' || (personal.currentCity && !(CITY_OPTIONS_BY_STATE[personal.currentState] || []).filter(c => c !== 'Other').includes(personal.currentCity))) && (
           <TextInput
             style={[styles.input, { marginTop: -4, marginBottom: 12 }]}
             placeholder="Enter city name"
@@ -253,15 +253,15 @@ export const Step1Personal: React.FC<Step1Props> = ({ personal, setPersonal, use
         <Text style={styles.label}>City *</Text>
         <View style={styles.pickerContainer}>
           <Picker
-            selectedValue={(STATE_CITY_MAP[personal.permanentState] || []).includes(personal.permanentCity) ? personal.permanentCity : (personal.permanentCity ? 'Other' : '')}
+            selectedValue={(CITY_OPTIONS_BY_STATE[personal.permanentState] || []).includes(personal.permanentCity) ? personal.permanentCity : (personal.permanentCity ? 'Other' : '')}
             enabled={!!personal.permanentState && !personal.permanentAddressSameAsCurrent}
             onValueChange={(val) => setPersonal({...personal, permanentCity: val})}
           >
             <Picker.Item label="Select City" value="" />
-            {(STATE_CITY_MAP[personal.permanentState] || []).map(c => <Picker.Item key={c} label={c} value={c} />)}
+            {(CITY_OPTIONS_BY_STATE[personal.permanentState] || []).map(c => <Picker.Item key={c} label={c} value={c} />)}
           </Picker>
         </View>
-        {(personal.permanentCity === 'Other' || (personal.permanentCity && !(STATE_CITY_MAP[personal.permanentState] || []).filter(c => c !== 'Other').includes(personal.permanentCity))) && (
+        {(personal.permanentCity === 'Other' || (personal.permanentCity && !(CITY_OPTIONS_BY_STATE[personal.permanentState] || []).filter(c => c !== 'Other').includes(personal.permanentCity))) && (
           <TextInput
             style={[styles.input, { marginTop: -4, marginBottom: 12 }]}
             placeholder="Enter city name"

@@ -10,7 +10,8 @@ import { getResumeUrl } from '../../utils/urlHelper';
 import { fetchCandidateResumeBlob, viewCandidateResume, downloadCandidateResume } from '../../utils/clientPdfGenerator';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { STATES, STATE_CITY_MAP, ALL_CITIES } from '../../utils/constants';
+import { STATES, CITY_OPTIONS, CITY_OPTIONS_BY_STATE } from '../../utils/constants';
+import { searchCities } from '../../utils/citySearch';
 import { DatePicker } from '../../components/DatePicker';
 import { downloadCandidatesExcel } from '../../utils/excelExportHelper';
 
@@ -600,7 +601,7 @@ export const EmployerCandidates = () => {
               <label className="block text-sm text-gray-600 mb-1">City</label>
               <input type="text" list="citiesList" value={filterCity} onChange={e => setFilterCity(e.target.value)} placeholder="e.g. Mumbai" className="w-full px-4 py-2 rounded-lg bg-gray-50 border border-gray-200 outline-none focus:ring-2 focus:ring-primary/20" />
               <datalist id="citiesList">
-                {(filterState ? STATE_CITY_MAP[filterState] || ALL_CITIES : ALL_CITIES).map(c => <option key={c} value={c} />)}
+                {searchCities(CITY_OPTIONS_BY_STATE[filterState] || CITY_OPTIONS, filterCity).map(c => <option key={c} value={c} />)}
               </datalist>
             </div>
             <div>

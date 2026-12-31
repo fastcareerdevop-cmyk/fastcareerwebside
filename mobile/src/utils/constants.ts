@@ -1,4 +1,5 @@
 import { State, City } from 'country-state-city';
+import { uniqueCities } from './citySearch';
 
 const indianStates = State.getStatesOfCountry('IN');
 export const STATE_CITY_MAP: Record<string, string[]> = {};
@@ -21,6 +22,11 @@ if (STATE_CITY_MAP['Haryana']) {
 
 export const STATES = Object.keys(STATE_CITY_MAP);
 export const ALL_CITIES = Array.from(new Set(Object.values(STATE_CITY_MAP).flat())).sort();
+// Lists shown in city dropdowns: one entry per city. STATE_CITY_MAP keeps every name for saved profiles.
+export const CITY_OPTIONS = uniqueCities(ALL_CITIES);
+export const CITY_OPTIONS_BY_STATE: Record<string, string[]> = Object.fromEntries(
+  Object.entries(STATE_CITY_MAP).map(([state, cities]) => [state, uniqueCities(cities)])
+);
 
 export const TOP_CA_CITIES = [
   'Mumbai',
@@ -52,10 +58,10 @@ export const TOP_CA_CITIES = [
   'Kochi'
 ];
 
-export const ARTICLESHIP_CITIES = Array.from(new Set([
+export const ARTICLESHIP_CITIES = uniqueCities([
   ...TOP_CA_CITIES,
   ...ALL_CITIES
-]));
+]);
 export const YEARS = Array.from({length: new Date().getFullYear() - 1940 + 1}, (_, i) => String(new Date().getFullYear() - i));
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const BOARDS = ['CBSE', 'ICSE', 'State Board', 'Other'];

@@ -32,7 +32,7 @@ import { MobileOtpField } from '../../components/MobileOtpField';
 import type { MobileOtpChallenge, RegisterData } from '../../services/authService';
 import {
   STATES,
-  STATE_CITY_MAP,
+  CITY_OPTIONS_BY_STATE,
   ATTEMPTS,
   CA_EXAM_MONTHS,
   YEARS,
@@ -51,12 +51,13 @@ import {
   COLLEGES
 } from '../../utils/constants';
 import { CityDropdownInput } from '../../components/CityDropdownInput';
+import { resolveCity } from '../../utils/citySearch';
 
 const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc', 'Other'];
 
 const REGISTRATION_STATES = [...STATES].sort();
 const getRegistrationCities = (state: string) =>
-  state === 'Delhi' ? ['Delhi'] : [...new Set(STATE_CITY_MAP[state] || [])].filter(city => city !== 'Other');
+  state === 'Delhi' ? ['Delhi'] : (CITY_OPTIONS_BY_STATE[state] || []).filter(city => city !== 'Other');
 
 const DOB_DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
 const DOB_MONTHS = [
@@ -448,7 +449,7 @@ export const Register = () => {
   useEffect(() => {
     if (typeof savedState === 'string' && REGISTRATION_STATES.includes(savedState)) {
       setCurrentState(savedState);
-      setCurrentCity(getRegistrationCities(savedState).includes(savedCity) ? savedCity : '');
+      setCurrentCity(resolveCity(getRegistrationCities(savedState), savedCity || '') || '');
     }
   }, [savedState, savedCity]);
 
@@ -567,7 +568,7 @@ export const Register = () => {
         if (parsed.city && !currentState) {
           const cityName = parsed.city.trim().toLowerCase();
           const matches = cityName && cityName !== 'other' ? REGISTRATION_STATES.flatMap(state => {
-            const city = STATE_CITY_MAP[state].find(name => name.toLowerCase() === cityName);
+            const city = resolveCity(CITY_OPTIONS_BY_STATE[state] || [], cityName);
             return city ? [{ state, city: state === 'Delhi' ? 'Delhi' : city }] : [];
           }) : [];
           if (matches.length === 1) {

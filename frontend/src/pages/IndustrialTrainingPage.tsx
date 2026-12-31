@@ -7,7 +7,7 @@ import {
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
-import { STATES, STATE_CITY_MAP } from '../utils/constants';
+import { STATES, CITY_OPTIONS_BY_STATE } from '../utils/constants';
 
 const CA_INTER_BATCHES = [
   'May 2025',
@@ -129,7 +129,7 @@ export const IndustrialTrainingPage: React.FC = () => {
       setCurrentCities([]);
       return;
     }
-    const cities = STATE_CITY_MAP[formData.currentState] || [];
+    const cities = CITY_OPTIONS_BY_STATE[formData.currentState] || [];
     const filtered = cities.filter(c => c && c.toLowerCase() !== 'other');
     setCurrentCities(filtered);
     if (formData.currentLocation && !filtered.includes(formData.currentLocation) && formData.currentLocation !== 'Other') {
@@ -143,7 +143,7 @@ export const IndustrialTrainingPage: React.FC = () => {
       setPermanentCities([]);
       return;
     }
-    const cities = STATE_CITY_MAP[formData.permanentState] || [];
+    const cities = CITY_OPTIONS_BY_STATE[formData.permanentState] || [];
     const filtered = cities.filter(c => c && c.toLowerCase() !== 'other');
     setPermanentCities(filtered);
     if (formData.permanentLocation && !filtered.includes(formData.permanentLocation) && formData.permanentLocation !== 'Other') {
