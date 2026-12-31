@@ -41,7 +41,6 @@ import {
   getLaterExamSession,
   RANKER_OPTIONS,
   ARTICLESHIP_TYPES,
-  CA_FIRMS,
   MONTHS,
   NATURE_OF_WORK,
   PARTNER_OPTIONS,
@@ -179,7 +178,6 @@ export const Register = () => {
     type: string;
     customType?: string;
     firmName: string;
-    customFirmName?: string;
     city: string;
     noOfPartners: string;
     noOfMonths: string;
@@ -591,14 +589,14 @@ export const Register = () => {
         }
       }
 
-      if (parsed.articleshipFirm || parsed.articleshipCity) {
+      // Candidates enter the firm name themselves, so it is not filled from the resume.
+      if (parsed.articleshipCity) {
         setArticleships(prev => {
           const updated = [...prev];
-          if (parsed.articleshipFirm) updated[0].firmName = parsed.articleshipFirm;
-          if (parsed.articleshipCity) updated[0].city = parsed.articleshipCity;
+          updated[0] = { ...updated[0], city: parsed.articleshipCity || '' };
           return updated;
         });
-        extracted.push('Articleship Firm');
+        extracted.push('Articleship City');
       }
       if (parsed.natureOfWork) {
         const parts = parsed.natureOfWork.split(',').map((w: string) => w.trim()).filter(Boolean);
@@ -847,8 +845,7 @@ export const Register = () => {
       }
 
       articleships.forEach((art, idx) => {
-        const firmVal = art.firmName === 'Other' ? (art.customFirmName || '').trim() : art.firmName.trim();
-        if (!firmVal) {
+        if (!art.firmName.trim()) {
           newErrors[`articleshipFirm_${idx}`] = idx === 0 ? 'Please fill Firm Name for Articleship Firm #1' : `Please fill Firm / Company Name #${idx + 1}`;
         }
         if (!art.city.trim()) {
@@ -1118,7 +1115,7 @@ export const Register = () => {
       cgpaPercentage: cgpaPercentage.trim(),
       articleships: articleships.map(a => ({
         type: a.type === 'Other' && a.customType ? a.customType.trim() : a.type,
-        firmName: a.firmName === 'Other' && a.customFirmName ? a.customFirmName.trim() : a.firmName.trim(),
+        firmName: a.firmName.trim(),
         city: a.city.trim(),
         noOfPartners: a.type === IT_TRAINING ? '' : a.noOfPartners,
         noOfMonths: a.noOfMonths,
@@ -2356,7 +2353,7 @@ export const Register = () => {
                                       type="text"
                                       id={`articleshipFirm_${idx}`}
                                       name={`articleshipFirm_${idx}`}
-                                      list={firm.type === IT_TRAINING ? undefined : `caFirmsList-${idx}`}
+                                      autoComplete="off"
                                       value={firm.firmName}
                                       onChange={(e) => {
                                         updateArticleship(idx, 'firmName', e.target.value);
@@ -2364,32 +2361,13 @@ export const Register = () => {
                                           setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
                                         }
                                       }}
-                                      placeholder={firm.type === IT_TRAINING ? 'Enter Firm / Company Name' : 'e.g. Deloitte, PwC, or Enter Firm Name'}
+                                      placeholder={idx === 0 ? 'Enter Firm Name' : 'Enter Firm / Company Name'}
                                       className={`w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:outline-none bg-white transition-all ${
                                         fieldErrors[`articleshipFirm_${idx}`]
                                           ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
                                           : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
                                       }`}
                                     />
-                                    {firm.type !== IT_TRAINING && (
-                                      <datalist id={`caFirmsList-${idx}`}>
-                                        {CA_FIRMS.map(f => <option key={f} value={f} />)}
-                                      </datalist>
-                                    )}
-                                    {firm.firmName === 'Other' && (
-                                      <input
-                                        type="text"
-                                        placeholder="Enter Firm Name"
-                                        value={firm.customFirmName || ''}
-                                        onChange={(e) => {
-                                          updateArticleship(idx, 'customFirmName', e.target.value);
-                                          if (fieldErrors[`articleshipFirm_${idx}`]) {
-                                            setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
-                                          }
-                                        }}
-                                        className="mt-1.5 w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                                      />
-                                    )}
                                     {fieldErrors[`articleshipFirm_${idx}`] && (
                                       <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
                                         <AlertCircle size={13} className="shrink-0 text-rose-600" />
