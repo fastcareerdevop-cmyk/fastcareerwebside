@@ -51,6 +51,7 @@ import {
   COLLEGES
 } from '../../utils/constants';
 import { CityDropdownInput } from '../../components/CityDropdownInput';
+import { FirmNameSelect } from '../../components/FirmNameSelect';
 import { resolveCity } from '../../utils/citySearch';
 import { ProfileCompletingOverlay } from '../../components/ProfileCompletingOverlay';
 
@@ -2275,25 +2276,44 @@ export const Register = () => {
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                                       {idx === 0 ? 'Firm Name' : 'Firm / Company Name'} <span className="text-red-500">*</span>
                                     </label>
-                                    <input
-                                      type="text"
-                                      id={`articleshipFirm_${idx}`}
-                                      name={`articleshipFirm_${idx}`}
-                                      autoComplete="off"
-                                      value={firm.firmName}
-                                      onChange={(e) => {
-                                        updateArticleship(idx, 'firmName', e.target.value);
-                                        if (fieldErrors[`articleshipFirm_${idx}`]) {
-                                          setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
-                                        }
-                                      }}
-                                      placeholder={idx === 0 ? 'Enter Firm Name' : 'Enter Firm / Company Name'}
-                                      className={`w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:outline-none bg-white transition-all ${
-                                        fieldErrors[`articleshipFirm_${idx}`]
-                                          ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                          : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                                      }`}
-                                    />
+                                    {idx === 0 && firm.type !== IT_TRAINING ? (
+                                      <FirmNameSelect
+                                        id={`articleshipFirm_${idx}`}
+                                        name={`articleshipFirm_${idx}`}
+                                        value={firm.firmName}
+                                        onChange={(firmName) => {
+                                          updateArticleship(idx, 'firmName', firmName);
+                                          if (fieldErrors[`articleshipFirm_${idx}`]) {
+                                            setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
+                                          }
+                                        }}
+                                        className={`w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:outline-none bg-white transition-all ${
+                                          fieldErrors[`articleshipFirm_${idx}`]
+                                            ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                            : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
+                                        }`}
+                                      />
+                                    ) : (
+                                      <input
+                                        type="text"
+                                        id={`articleshipFirm_${idx}`}
+                                        name={`articleshipFirm_${idx}`}
+                                        autoComplete="off"
+                                        value={firm.firmName}
+                                        onChange={(e) => {
+                                          updateArticleship(idx, 'firmName', e.target.value);
+                                          if (fieldErrors[`articleshipFirm_${idx}`]) {
+                                            setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
+                                          }
+                                        }}
+                                        placeholder={idx === 0 ? 'Enter Firm Name' : 'Enter Firm / Company Name'}
+                                        className={`w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:outline-none bg-white transition-all ${
+                                          fieldErrors[`articleshipFirm_${idx}`]
+                                            ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                            : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
+                                        }`}
+                                      />
+                                    )}
                                     {fieldErrors[`articleshipFirm_${idx}`] && (
                                       <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
                                         <AlertCircle size={13} className="shrink-0 text-rose-600" />
