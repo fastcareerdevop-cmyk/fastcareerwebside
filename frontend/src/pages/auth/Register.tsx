@@ -18,6 +18,7 @@ import {
   UploadCloud,
   CheckCircle2,
   AlertCircle,
+  Info,
   Plus,
   Trash2,
   BookOpen
@@ -194,6 +195,7 @@ export const Register = () => {
   const [gmcsCompleted, setGmcsCompleted] = useState<'Yes' | 'No' | ''>('');
   const [industrialTrainee, setIndustrialTrainee] = useState<'Yes' | 'No' | ''>('');
   const [listedCompanyWork, setListedCompanyWork] = useState<'Yes' | 'No' | ''>('');
+  const [showListedInfo, setShowListedInfo] = useState(false);
   const [big6Articleship, setBig6Articleship] = useState<'Yes' | 'No' | ''>('');
 
   const addArticleship = () => {
@@ -832,7 +834,7 @@ export const Register = () => {
       }
 
       if (!articleshipCompletionMonth || !articleshipCompletionYear) {
-        newErrors.articleshipCompletionDate = 'Please select Articleship Completion Date (Month and Year)';
+        newErrors.articleshipCompletionDate = 'Please select Articleship End Date (Month and Year)';
       }
       if (!gmcsCompleted) {
         newErrors.gmcsCompleted = 'Please select: GMCS Completed? (Yes or No)';
@@ -841,7 +843,7 @@ export const Register = () => {
         newErrors.industrialTrainee = 'Please select: Industrial Trainee? (Yes or No)';
       }
       if (!listedCompanyWork) {
-        newErrors.listedCompanyWork = 'Please select: Listed Company Work? (Yes or No)';
+        newErrors.listedCompanyWork = 'Please select: Listed Clients Handled (Yes or No)';
       }
       if (!big6Articleship) {
         newErrors.big6Articleship = 'Please select Yes or No: Have you completed your articleship from any of the Big 6 Audit Firms?';
@@ -2528,11 +2530,11 @@ export const Register = () => {
 
                           {/* Completion Date & Training Questions */}
                           <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-blue-100 shadow-2xs space-y-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1.35fr] gap-3">
                               {/* Completion Month & Year */}
                               <div id="articleshipCompletionDate">
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                  Completion / Due Date <span className="text-red-500">*</span>
+                                  Articleship End Date <span className="text-red-500">*</span>
                                 </label>
                                 <div className="grid grid-cols-2 gap-1.5">
                                   <select
@@ -2628,11 +2630,29 @@ export const Register = () => {
                                 )}
                               </div>
 
-                              {/* Listed Company Work */}
+                              {/* Listed Clients Handled */}
                               <div id="listedCompanyWork">
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                  Listed Company Work? <span className="text-red-500">*</span>
-                                </label>
+                                <div className="relative mb-1 flex items-center gap-1 text-xs font-semibold text-slate-700">
+                                  <span>Listed Clients Handled <span className="text-red-500">*</span></span>
+                                  <button
+                                    type="button"
+                                    aria-label="About Listed Clients Handled"
+                                    aria-describedby="listedClientsInfo"
+                                    aria-expanded={showListedInfo}
+                                    onClick={() => setShowListedInfo(open => !open)}
+                                    onBlur={() => setShowListedInfo(false)}
+                                    className="peer shrink-0 cursor-pointer rounded-full text-blue-600 hover:text-blue-800"
+                                  >
+                                    <Info size={14} />
+                                  </button>
+                                  <span
+                                    id="listedClientsInfo"
+                                    role="tooltip"
+                                    className={`absolute bottom-full right-0 z-20 mb-1.5 w-56 rounded-lg bg-slate-900 px-3 py-2 text-[11px] font-medium leading-snug text-white shadow-lg peer-hover:block ${showListedInfo ? 'block' : 'hidden'}`}
+                                  >
+                                    Yes, only if statutory audit of listed client other than PSU banks done
+                                  </span>
+                                </div>
                                 <div className="grid grid-cols-2 gap-1.5">
                                   {(['Yes', 'No'] as const).map(opt => (
                                     <button
