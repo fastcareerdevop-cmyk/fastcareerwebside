@@ -727,7 +727,7 @@ export default function RegisterScreen({ navigation }: any) {
                   />
                 </View>
                 <Text style={styles.workCardTitle}>Fresher</Text>
-                <Text style={styles.workCardSub}>Recent pass</Text>
+                <Text style={styles.workCardSub}>0–1 year of experience</Text>
               </TouchableOpacity>
 
               <TouchableOpacity

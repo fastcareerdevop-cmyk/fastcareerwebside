@@ -1565,7 +1565,7 @@ export const Register = () => {
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-bold text-slate-900 truncate">Fresher</div>
-                              <div className="text-[10.5px] sm:text-[11px] text-slate-500 truncate">Recent pass</div>
+                              <div className="text-[10.5px] sm:text-[11px] text-slate-500 truncate">0–1 year of experience</div>
                             </div>
                           </div>
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center border shrink-0 transition-colors ${
