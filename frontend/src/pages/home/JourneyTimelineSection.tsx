@@ -19,7 +19,7 @@ const milestones: Milestone[] = [
     badge: 'Foundation Year',
     badgeColor: 'bg-blue-700 text-white',
     description: 'Fast Career Consultants was founded with its very first physical FAST CA Campus Placement Drive in Indore, pioneering specialized private recruitment for Chartered Accountants.',
-    highlights: ['First private CA job fair in Central India', '50+ CAs placed in maiden drive', 'Foundation of 125K+ talent network']
+    highlights: ['First private CA job fair in Central India', '50+ CAs placed in maiden drive', 'Foundation of 150K+ talent network']
   },
   {
     year: '2010',

@@ -61,7 +61,7 @@ const deliveryModes = [
     subtitle: '1-on-1 Executive Hiring',
     description: 'Dedicated shortlisting and 1-on-1 interviews (virtual or in-person) for experienced CA roles.',
     points: [
-      'Screened from 125,000+ CA database',
+      'Screened from 150,000+ CA database',
       'HR recruiters match candidates to your JD',
       'Best for experienced CAs (1–15+ yrs)'
     ],

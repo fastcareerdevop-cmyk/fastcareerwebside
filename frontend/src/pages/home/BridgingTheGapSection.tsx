@@ -12,7 +12,7 @@ import {
 
 const bridgeSteps = [
   {
-    title: '125,000+ CA Pool',
+    title: '150,000+ CA Pool',
     desc: 'Direct access to All India Rankers, fresh qualifieds & experienced finance leaders.',
     icon: Users,
   },

@@ -72,7 +72,7 @@ export const AboutSection = () => {
               <span className="text-xs font-black text-blue-700 uppercase tracking-wider block mb-1">Pillar 02</span>
               <h3 className="text-xl font-black text-[#0F172A] mb-2.5 group-hover:text-blue-700 transition-colors">Largest CA Pool in India</h3>
               <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-3 font-normal">
-                <strong className="text-slate-900">125,000+ CAs have registered with us</strong> at www.fast-india.com seeking job opportunities — <em>larger than any other private source in India</em>.
+                <strong className="text-slate-900">150,000+ CAs have registered with us</strong> at www.fast-india.com seeking job opportunities — <em>larger than any other private source in India</em>.
               </p>
               <div className="bg-blue-50/90 rounded-2xl p-3 text-xs text-blue-900 font-semibold border border-blue-200/80 mb-3 group-hover:bg-blue-100 transition-colors leading-relaxed">
                 <strong>All AIRs & 5000+ candidates</strong> enroll after every ICAI results with us for their first job.

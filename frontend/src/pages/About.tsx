@@ -96,7 +96,7 @@ export const About = () => {
               18+ Years of Excellence in Finance & CA Talent
             </h2>
             <p className="text-slate-600 mb-4 leading-relaxed text-base">
-              Founded in 2008 with our maiden CA Campus in Indore, <strong>Fast Career Consultants Private Limited</strong> has grown into India’s largest specialized CA recruitment powerhouse. Today, over <strong className="text-blue-800">125,000+ Chartered Accountants</strong> are registered on our portal seeking career opportunities.
+              Founded in 2008 with our maiden CA Campus in Indore, <strong>Fast Career Consultants Private Limited</strong> has grown into India’s largest specialized CA recruitment powerhouse. Today, over <strong className="text-blue-800">150,000+ Chartered Accountants</strong> are registered on our portal seeking career opportunities.
             </p>
             <p className="text-slate-600 mb-4 leading-relaxed text-base">
               We partner directly with <strong>60+ top-notch corporates</strong> including <strong>ITC Limited, National Stock Exchange (NSE), Citibank, ICICI Bank, Kotak Mahindra Bank, Deloitte, KPMG, EY, Aditya Birla Group, Vedanta, Johnson & Johnson, Vodafone, JM Financial</strong>, and many more.
@@ -107,7 +107,7 @@ export const About = () => {
 
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
               <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 shadow-xs">
-                <div className="text-2xl font-black text-blue-700">125K+</div>
+                <div className="text-2xl font-black text-blue-700">150K+</div>
                 <div className="text-xs text-slate-600 font-bold">Registered CAs</div>
               </div>
               <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 shadow-xs">
@@ -140,7 +140,7 @@ export const About = () => {
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
                   <div className="font-extrabold text-sm text-emerald-700">Mode 2: Lateral Recruitments</div>
-                  <div className="text-xs text-slate-600 mt-1">1-on-1 executive hiring for experienced CAs & finance leadership from our 125K+ database.</div>
+                  <div className="text-xs text-slate-600 mt-1">1-on-1 executive hiring for experienced CAs & finance leadership from our 150K+ database.</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
                   <div className="font-extrabold text-sm text-slate-900">Mode 3: Company Specific Drives</div>

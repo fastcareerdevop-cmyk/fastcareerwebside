@@ -177,7 +177,7 @@ export const Hero = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-sm sm:text-base text-slate-600 mb-5 max-w-md leading-relaxed font-normal"
         >
-          Connecting <strong className="text-[#1d64f2] font-semibold">60+</strong> top corporates with <strong className="text-[#1d64f2] font-semibold">125,000+</strong> Chartered Accountants and All India Rankers.
+          Connecting <strong className="text-[#1d64f2] font-semibold">60+</strong> top corporates with <strong className="text-[#1d64f2] font-semibold">150,000+</strong> Chartered Accountants and All India Rankers.
         </motion.p>
 
         {/* Live CA Job Registration Badge */}

@@ -7,9 +7,9 @@ const corporateReasons = [
   {
     step: '01',
     title: 'Largest CA Pool in India',
-    desc: '125,000+ registered CAs, including All India Rankers and 5,000+ freshers every attempt.',
+    desc: '150,000+ registered CAs, including All India Rankers and 5,000+ freshers every attempt.',
     icon: Users,
-    tag: '125K+ CAs'
+    tag: '150K+ CAs'
   },
   {
     step: '02',

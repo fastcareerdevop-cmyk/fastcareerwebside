@@ -85,7 +85,7 @@ export const TrustStats = () => {
           <StatItem 
             label="Registered CAs" 
             subtext="Largest private pool in India" 
-            value={125000} 
+            value={150000} 
             suffix="+" 
             index={0}
           />

@@ -48,7 +48,7 @@ export const CandidateSection = () => {
               <span className="text-blue-700">India’s Top Corporates</span>
             </h2>
             <p className="text-slate-600 text-base mb-7 leading-relaxed font-normal max-w-xl">
-              Join <strong className="font-semibold text-slate-900">125,000+ Chartered Accountants</strong> on FAST Careers for campus placements and lateral opportunities.
+              Join <strong className="font-semibold text-slate-900">150,000+ Chartered Accountants</strong> on FAST Careers for campus placements and lateral opportunities.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3.5 mb-6">

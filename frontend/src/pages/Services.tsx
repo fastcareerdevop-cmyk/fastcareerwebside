@@ -34,7 +34,7 @@ const serviceModes = [
     subtitle: 'Traditional 1-on-1 Hiring for Experienced CAs',
     description: 'Traditional Hiring Method where candidates are lined up individually for interviews virtually or in person for face-to-face selection processes.',
     points: [
-      'Screened from our proprietary database of 125,000+ CAs or head-hunted',
+      'Screened from our proprietary database of 150,000+ CAs or head-hunted',
       'Trained HR recruiters match candidates to your exact JD requirements',
       'Quick turnaround with verified audit experience, attempts & fitment',
       'Most suitable for Few Requirements & Experienced Candidates (1 to 15+ years)',

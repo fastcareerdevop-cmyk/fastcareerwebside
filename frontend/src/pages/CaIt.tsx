@@ -87,7 +87,7 @@ export const CaIt: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 py-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           {[
             { icon: <Building2 size={22} className="text-[#2563EB]" />, value: '60+', label: 'Leading Corporates' },
-            { icon: <Users size={22} className="text-[#2563EB]" />, value: '125K+', label: 'CA Pool' },
+            { icon: <Users size={22} className="text-[#2563EB]" />, value: '150K+', label: 'CA Pool' },
             { icon: <Award size={22} className="text-[#2563EB]" />, value: '18+ Yrs', label: 'Placement Heritage' },
             { icon: <GraduationCap size={22} className="text-[#2563EB]" />, value: 'Pan‑India', label: 'Campus Reach' },
           ].map((s, i) => (
@@ -165,7 +165,7 @@ export const CaIt: React.FC = () => {
               <div>
                 <h3 className="text-xl sm:text-2xl font-black mb-1">Are you a Corporate looking for CA‑ITs?</h3>
                 <p className="text-blue-200 text-sm max-w-md">
-                  Contact us to hire CA Industrial Training students from India's largest CA pool — across 125K+ registered CAs.
+                  Contact us to hire CA Industrial Training students from India's largest CA pool — across 150K+ registered CAs.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 shrink-0">
