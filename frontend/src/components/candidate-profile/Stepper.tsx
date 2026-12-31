@@ -29,8 +29,8 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep, totalSteps, steps
 
       {/* Desktop View */}
       <div className="hidden md:block bg-white pt-6 px-12 pb-14 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex justify-between items-center mb-6">
-          <div className="text-sm font-bold text-gray-900">Profile Completion</div>
+        <div className="flex justify-between items-center gap-4 mb-6">
+          <div className="text-sm font-bold text-gray-900">Profile Completed for Jobs! Fill Optional Details for better Shortlisting</div>
           <div className="text-sm font-bold text-primary">{Math.round(progressPercentage)}%</div>
         </div>
         
