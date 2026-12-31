@@ -292,12 +292,10 @@ export const IndustrialTrainingModal: React.FC<IndustrialTrainingModalProps> = (
     const nextMonth = part === 'month' ? val : dobMonth;
     const nextYear = part === 'year' ? val : dobYear;
 
-    if (nextYear && nextMonth && nextDay) {
-      setFormData(prev => ({ ...prev, dob: `${nextYear}-${nextMonth}-${nextDay}` }));
-      if (errors.dob) setErrors(prev => ({ ...prev, dob: '' }));
-    } else {
-      setFormData(prev => ({ ...prev, dob: '' }));
-    }
+    // Keep partly selected dates so each dropdown holds its value; validation checks the full date.
+    const nextDob = nextDay || nextMonth || nextYear ? `${nextYear}-${nextMonth}-${nextDay}` : '';
+    setFormData(prev => ({ ...prev, dob: nextDob }));
+    if (errors.dob) setErrors(prev => ({ ...prev, dob: '' }));
   };
 
   const handleSameAddressToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -521,7 +519,8 @@ export const IndustrialTrainingModal: React.FC<IndustrialTrainingModalProps> = (
     if (!formData.currentLocation.trim()) newErrors.currentLocation = 'Current city is required';
     if (!formData.permanentState) newErrors.permanentState = 'Permanent state is required';
     if (!formData.permanentLocation.trim()) newErrors.permanentLocation = 'Permanent city is required';
-    if (!formData.dob) newErrors.dob = 'Date of birth is required';
+    if (!dobDay || !dobMonth || !dobYear) newErrors.dob = 'Date of birth is required';
+    else if (new Date(formData.dob).toJSON()?.slice(0, 10) !== formData.dob) newErrors.dob = 'Please select a valid date of birth';
     if (!formData.articleshipFirmName.trim()) newErrors.articleshipFirmName = "Articleship Firm's Name 1 is required";
     if (!formData.resumeUrl && !formData.resumeFileName) {
       newErrors.resume = 'Please upload your resume (PDF/DOC)';
