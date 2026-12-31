@@ -727,8 +727,8 @@ export default function RegisterScreen({ navigation }: any) {
                     color={workStatus === 'fresher' ? '#034b71' : '#cbd5e1'}
                   />
                 </View>
-                <Text style={styles.workCardTitle}>Fresher / Semi-CA</Text>
-                <Text style={styles.workCardSub}>Recent pass / Articleship</Text>
+                <Text style={styles.workCardTitle}>Fresher</Text>
+                <Text style={styles.workCardSub}>Recent pass</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
