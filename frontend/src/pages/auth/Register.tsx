@@ -846,13 +846,13 @@ export const Register = () => {
       articleships.forEach((art, idx) => {
         const firmVal = art.firmName === 'Other' ? (art.customFirmName || '').trim() : art.firmName.trim();
         if (!firmVal) {
-          newErrors[`articleshipFirm_${idx}`] = `Please fill Firm Name for Articleship Firm #${idx + 1}`;
+          newErrors[`articleshipFirm_${idx}`] = idx === 0 ? 'Please fill Firm Name for Articleship Firm #1' : `Please fill Firm / Company Name #${idx + 1}`;
         }
         if (!art.city.trim()) {
-          newErrors[`articleshipCity_${idx}`] = `Please select City for Articleship Firm #${idx + 1}`;
+          newErrors[`articleshipCity_${idx}`] = idx === 0 ? 'Please select City for Articleship Firm #1' : `Please select Articleship / I.T. City for Firm / Company #${idx + 1}`;
         }
         if (!art.noOfMonths || parseInt(art.noOfMonths, 10) <= 0) {
-          newErrors[`articleshipMonths_${idx}`] = `Please enter Duration (Months) for Articleship Firm #${idx + 1}`;
+          newErrors[`articleshipMonths_${idx}`] = `Please enter Duration (Months) for ${idx === 0 ? 'Articleship Firm' : 'Firm / Company'} #${idx + 1}`;
         }
       });
 
@@ -2306,7 +2306,8 @@ export const Register = () => {
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                     <Building2 size={14} className="text-blue-600" />
-                                    Articleship Firm {articleships.length > 1 ? `#${idx + 1}` : ''}
+                                    {idx === 0 ? `Articleship Firm${articleships.length > 1 ? ' #1' : ''}` : `Firm / Company Name #${idx + 1}`}
+                                    {idx === 0 && <span className="font-medium text-slate-500">(start from your oldest firm)</span>}
                                   </span>
                                   {idx > 0 && (
                                     <button
@@ -2346,7 +2347,7 @@ export const Register = () => {
                                   {/* Firm Name */}
                                   <div>
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                      Firm Name <span className="text-red-500">*</span>
+                                      {idx === 0 ? 'Firm Name' : 'Firm / Company Name'} <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                       type="text"
@@ -2395,7 +2396,7 @@ export const Register = () => {
                                   {/* Articleship City */}
                                   <div id={`articleshipCity_${idx}`}>
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                      Articleship City <span className="text-red-500">*</span>
+                                      {idx === 0 ? 'Articleship City' : 'Articleship / I.T. City'} <span className="text-red-500">*</span>
                                     </label>
                                     <CityDropdownInput
                                       value={firm.city}
