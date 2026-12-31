@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getResumeUrl } from '../../utils/urlHelper';
-import { STATE_CITY_MAP } from '../../utils/constants';
+import { STATE_CITY_MAP, EMPTY_CA_EXAM } from '../../utils/constants';
 import { viewCandidateResume } from '../../utils/clientPdfGenerator';
 import type { RootState } from '../../store';
 
@@ -37,8 +37,8 @@ export const CandidateDashboard = () => {
 
   const [caPortfolio, setCaPortfolio] = useState({
     isFresherCA: false,
-    caInter: { bothGroups1stAttempt: false, group1Attempts: '1', group1Month: 'May', group1Year: '2020', group2Attempts: '1', group2Month: 'May', group2Year: '2020', ranker: 'No Rank', completionSessionMonth: 'May', completionSessionYear: '2020', percentage: '' },
-    caFinal: { bothGroups1stAttempt: false, group1Attempts: '1', group1Month: 'May', group1Year: '2023', group2Attempts: '1', group2Month: 'May', group2Year: '2023', ranker: 'No Rank', completionSessionMonth: 'May', completionSessionYear: '2023', percentage: '' },
+    caInter: { ...EMPTY_CA_EXAM, percentage: '' },
+    caFinal: { ...EMPTY_CA_EXAM, percentage: '' },
     articleships: [{ type: 'Articleship', firmName: '', city: '', noOfPartners: '1', noOfMonths: '36' }],
     articleshipCompletionDateMonth: 'May',
     articleshipCompletionDateYear: '2023',

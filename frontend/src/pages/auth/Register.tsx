@@ -39,7 +39,8 @@ import {
   EXPERIENCE_YEARS_OPTIONS,
   NOTICE_PERIOD_OPTIONS,
   CTC_OPTIONS,
-  getLaterExamSession,
+  EMPTY_CA_EXAM,
+  withDerivedExamFields,
   getCaExamOrderErrors,
   RANKER_OPTIONS,
   ARTICLESHIP_TYPES,
@@ -53,34 +54,6 @@ import { CityDropdownInput } from '../../components/CityDropdownInput';
 import { resolveCity } from '../../utils/citySearch';
 
 const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc', 'Other'];
-
-const EMPTY_CA_EXAM = {
-  bothGroups1stAttempt: false,
-  group1Attempts: '',
-  group1Month: '',
-  group1Year: '',
-  group2Attempts: '',
-  group2Month: '',
-  group2Year: '',
-  ranker: '',
-  completionSessionMonth: '',
-  completionSessionYear: '',
-};
-
-/** Keeps Group II in step with "Both Groups - 1st Attempt" and sets completion to the later group. */
-const withDerivedExamFields = <T extends typeof EMPTY_CA_EXAM>(exam: T): T => {
-  const next = { ...exam };
-  if (next.bothGroups1stAttempt) {
-    next.group1Attempts = '1';
-    next.group2Attempts = '1';
-    next.group2Month = next.group1Month;
-    next.group2Year = next.group1Year;
-  }
-  const later = getLaterExamSession(next.group1Month, next.group1Year, next.group2Month, next.group2Year);
-  next.completionSessionMonth = later.month;
-  next.completionSessionYear = later.year;
-  return next;
-};
 
 const CA_FINAL_PERCENTAGE_ERROR = 'CA Final Percentage cannot be less than 50% or more than 100%';
 const MAX_ARTICLESHIPS = 3;

@@ -414,6 +414,43 @@ export const getLaterExamSession = (
   };
 };
 
+export const EMPTY_CA_EXAM = {
+  bothGroups1stAttempt: false,
+  group1Attempts: '',
+  group1Month: '',
+  group1Year: '',
+  group2Attempts: '',
+  group2Month: '',
+  group2Year: '',
+  ranker: '',
+  completionSessionMonth: '',
+  completionSessionYear: '',
+};
+
+/**
+ * Keeps Group II in step with "Both Groups - 1st Attempt" and sets completion to the later group.
+ * Completion stays empty until the month and year of both groups are known. Older records that
+ * hold only a completion session keep it.
+ */
+export const withDerivedExamFields = <T extends typeof EMPTY_CA_EXAM>(exam: T): T => {
+  const next = { ...exam };
+  if (next.bothGroups1stAttempt) {
+    next.group1Attempts = '1';
+    next.group2Attempts = '1';
+    next.group2Month = next.group1Month;
+    next.group2Year = next.group1Year;
+  }
+  const groupDates = [next.group1Month, next.group1Year, next.group2Month, next.group2Year];
+  if (!groupDates.some(Boolean)) return next;
+
+  const later = groupDates.every(Boolean)
+    ? getLaterExamSession(next.group1Month, next.group1Year, next.group2Month, next.group2Year)
+    : { month: '', year: '' };
+  next.completionSessionMonth = later.month;
+  next.completionSessionYear = later.year;
+  return next;
+};
+
 interface ExamSessions {
   group1Month: string;
   group1Year: string;
@@ -443,7 +480,7 @@ export const getCaExamOrderErrors = (class12Year: string, inter: ExamSessions, f
 
     if (early.length > 0) {
       errors.caFinalOrder = `CA Final ${early.map(g => g.name).join(' and ')} must be after your CA Inter completion (${interDone.month} ${interDone.year}).`;
-    } else if (finalDone.year && Number(finalDone.year) <= Number(interDone.year)) {
+    } else if (final.group1Year && final.group2Year && Number(finalDone.year) <= Number(interDone.year)) {
       errors.caFinalOrder = `CA Final completion year must be after your CA Inter completion year (${interDone.year}).`;
     }
   }

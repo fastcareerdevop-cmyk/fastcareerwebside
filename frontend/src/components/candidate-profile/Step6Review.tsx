@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, FileText, Briefcase, GraduationCap, Building, X, Check, Edit3, Sparkles, Save, MapPin, Plus, Trash2, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS, BOARDS, EXPERIENCE_YEARS_OPTIONS, NOTICE_PERIOD_OPTIONS } from '../../utils/constants';
+import { ATTEMPTS, CA_EXAM_MONTHS, YEARS, ARTICLESHIP_TYPES, CA_FIRMS, ALL_CITIES, MONTHS, NATURE_OF_WORK, PARTNER_OPTIONS, ARTICLESHIP_CITIES, RANKER_OPTIONS, BOARDS, EXPERIENCE_YEARS_OPTIONS, NOTICE_PERIOD_OPTIONS, EMPTY_CA_EXAM, withDerivedExamFields, getCaExamOrderErrors } from '../../utils/constants';
 import { ReviewDetailsEditor } from './ReviewDetailsEditor';
 import { CityDropdownInput } from '../CityDropdownInput';
 
@@ -60,34 +60,13 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
     maritalStatus: personal.maritalStatus || 'Unmarried'
   });
 
-  const [tempCa, setTempCa] = useState({
+  const savedCaDetails = () => ({
     isFresherCA: caPortfolio.isFresherCA || false,
-    caInter: {
-      bothGroups1stAttempt: caPortfolio.caInter?.bothGroups1stAttempt || false,
-      group1Attempts: caPortfolio.caInter?.group1Attempts || '1',
-      group1Month: caPortfolio.caInter?.group1Month || 'May',
-      group1Year: caPortfolio.caInter?.group1Year || '2020',
-      group2Attempts: caPortfolio.caInter?.group2Attempts || '1',
-      group2Month: caPortfolio.caInter?.group2Month || 'May',
-      group2Year: caPortfolio.caInter?.group2Year || '2020',
-      ranker: (caPortfolio.caInter?.ranker === 'No' || !caPortfolio.caInter?.ranker) ? 'No Rank' : caPortfolio.caInter.ranker,
-      completionSessionMonth: caPortfolio.caInter?.completionSessionMonth || 'May',
-      completionSessionYear: caPortfolio.caInter?.completionSessionYear || '2020',
-    },
-    caFinal: {
-      bothGroups1stAttempt: caPortfolio.caFinal?.bothGroups1stAttempt || false,
-      group1Attempts: caPortfolio.caFinal?.group1Attempts || '1',
-      group1Month: caPortfolio.caFinal?.group1Month || 'May',
-      group1Year: caPortfolio.caFinal?.group1Year || '2023',
-      group2Attempts: caPortfolio.caFinal?.group2Attempts || '1',
-      group2Month: caPortfolio.caFinal?.group2Month || 'May',
-      group2Year: caPortfolio.caFinal?.group2Year || '2023',
-      ranker: (caPortfolio.caFinal?.ranker === 'No' || !caPortfolio.caFinal?.ranker) ? 'No Rank' : caPortfolio.caFinal.ranker,
-      completionSessionMonth: caPortfolio.caFinal?.completionSessionMonth || 'May',
-      completionSessionYear: caPortfolio.caFinal?.completionSessionYear || '2023',
-      percentage: caPortfolio.caFinal?.percentage || '',
-    }
+    caInter: withDerivedExamFields({ ...EMPTY_CA_EXAM, ...caPortfolio.caInter }),
+    caFinal: withDerivedExamFields({ ...EMPTY_CA_EXAM, percentage: '', ...caPortfolio.caFinal }),
   });
+
+  const [tempCa, setTempCa] = useState(savedCaDetails());
 
   const openPersonalModal = () => {
     setTempPersonal({
@@ -109,63 +88,21 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
   };
 
   const openCaModal = () => {
-    setTempCa({
-      isFresherCA: caPortfolio.isFresherCA || false,
-      caInter: {
-        bothGroups1stAttempt: caPortfolio.caInter?.bothGroups1stAttempt || false,
-        group1Attempts: caPortfolio.caInter?.group1Attempts || '1',
-        group1Month: caPortfolio.caInter?.group1Month || 'May',
-        group1Year: caPortfolio.caInter?.group1Year || '2020',
-        group2Attempts: caPortfolio.caInter?.group2Attempts || '1',
-        group2Month: caPortfolio.caInter?.group2Month || 'May',
-        group2Year: caPortfolio.caInter?.group2Year || '2020',
-        ranker: (caPortfolio.caInter?.ranker === 'No' || !caPortfolio.caInter?.ranker) ? 'No Rank' : caPortfolio.caInter.ranker,
-        completionSessionMonth: caPortfolio.caInter?.completionSessionMonth || 'May',
-        completionSessionYear: caPortfolio.caInter?.completionSessionYear || '2020',
-      },
-      caFinal: {
-        bothGroups1stAttempt: caPortfolio.caFinal?.bothGroups1stAttempt || false,
-        group1Attempts: caPortfolio.caFinal?.group1Attempts || '1',
-        group1Month: caPortfolio.caFinal?.group1Month || 'May',
-        group1Year: caPortfolio.caFinal?.group1Year || '2023',
-        group2Attempts: caPortfolio.caFinal?.group2Attempts || '1',
-        group2Month: caPortfolio.caFinal?.group2Month || 'May',
-        group2Year: caPortfolio.caFinal?.group2Year || '2023',
-        ranker: (caPortfolio.caFinal?.ranker === 'No' || !caPortfolio.caFinal?.ranker) ? 'No Rank' : caPortfolio.caFinal.ranker,
-        completionSessionMonth: caPortfolio.caFinal?.completionSessionMonth || 'May',
-        completionSessionYear: caPortfolio.caFinal?.completionSessionYear || '2023',
-        percentage: caPortfolio.caFinal?.percentage || '',
-      }
-    });
+    setTempCa(savedCaDetails());
     setEditCaModal(true);
   };
 
   const handleTempCaChange = (exam: 'caInter' | 'caFinal', field: string, value: any) => {
-    setTempCa(prev => {
-      const examData = { ...prev[exam], [field]: value };
-      if (field === 'bothGroups1stAttempt' && value === true) {
-        examData.group1Attempts = '1';
-        examData.group2Attempts = '1';
-        if (examData.group1Month) examData.group2Month = examData.group1Month;
-        if (examData.group1Year) examData.group2Year = examData.group1Year;
-        if (examData.group1Month) examData.completionSessionMonth = examData.group1Month;
-        if (examData.group1Year) examData.completionSessionYear = examData.group1Year;
-      }
-      if (examData.bothGroups1stAttempt) {
-        if (field === 'group1Month') {
-          examData.group2Month = value;
-          examData.completionSessionMonth = value;
-        }
-        if (field === 'group1Year') {
-          examData.group2Year = value;
-          examData.completionSessionYear = value;
-        }
-      }
-      return { ...prev, [exam]: examData };
-    });
+    setTempCa(prev => ({ ...prev, [exam]: withDerivedExamFields({ ...prev[exam], [field]: value }) }));
   };
 
+  const caFinalOrderError = getCaExamOrderErrors('', tempCa.caInter, tempCa.caFinal).caFinalOrder;
+
   const saveCaModal = () => {
+    if (caFinalOrderError) {
+      toast.error(caFinalOrderError);
+      return;
+    }
     setCaPortfolio(prev => ({
       ...prev,
       isFresherCA: tempCa.isFresherCA,
@@ -629,6 +566,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group1Attempts', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Select</option>
                         {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </div>
@@ -639,6 +577,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group1Month', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                       >
+                        <option value="">Month</option>
                         {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </div>
@@ -649,6 +588,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group1Year', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                       >
+                        <option value="">Year</option>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </div>
@@ -667,6 +607,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group2Attempts', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Select</option>
                         {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </div>
@@ -678,6 +619,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group2Month', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Month</option>
                         {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </div>
@@ -689,6 +631,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caInter', 'group2Year', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Year</option>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </div>
@@ -705,6 +648,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                     onChange={(e) => handleTempCaChange('caInter', 'ranker', e.target.value)}
                     className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                   >
+                    <option value="">Select</option>
                     {RANKER_OPTIONS.map(opt => (
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
@@ -717,19 +661,19 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">CA Inter Completion Session</label>
                   <div className="grid grid-cols-2 gap-2">
                     <select
-                      disabled={tempCa.caInter.bothGroups1stAttempt}
+                      disabled
                       value={tempCa.caInter.completionSessionMonth}
-                      onChange={(e) => handleTempCaChange('caInter', 'completionSessionMonth', e.target.value)}
                       className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                     >
+                      <option value="">Month</option>
                       {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
                     <select
-                      disabled={tempCa.caInter.bothGroups1stAttempt}
+                      disabled
                       value={tempCa.caInter.completionSessionYear}
-                      onChange={(e) => handleTempCaChange('caInter', 'completionSessionYear', e.target.value)}
                       className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                     >
+                      <option value="">Year</option>
                       {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                   </div>
@@ -768,6 +712,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group1Attempts', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Select</option>
                         {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </div>
@@ -778,6 +723,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group1Month', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                       >
+                        <option value="">Month</option>
                         {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </div>
@@ -788,6 +734,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group1Year', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                       >
+                        <option value="">Year</option>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </div>
@@ -806,6 +753,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group2Attempts', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Select</option>
                         {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </div>
@@ -817,6 +765,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group2Month', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Month</option>
                         {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </div>
@@ -828,12 +777,17 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                         onChange={(e) => handleTempCaChange('caFinal', 'group2Year', e.target.value)}
                         className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                       >
+                        <option value="">Year</option>
                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </div>
                   </div>
                 </div>
               </div>
+
+              {caFinalOrderError && (
+                <p role="alert" className="text-xs font-semibold text-rose-600">{caFinalOrderError}</p>
+              )}
 
               {/* Final Ranker & Completion */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-blue-100">
@@ -844,6 +798,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                     onChange={(e) => handleTempCaChange('caFinal', 'ranker', e.target.value)}
                     className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
                   >
+                    <option value="">Select</option>
                     {RANKER_OPTIONS.map(opt => (
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
@@ -856,19 +811,19 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">CA Final Completion Session</label>
                   <div className="grid grid-cols-2 gap-2">
                     <select
-                      disabled={tempCa.caFinal.bothGroups1stAttempt}
+                      disabled
                       value={tempCa.caFinal.completionSessionMonth}
-                      onChange={(e) => handleTempCaChange('caFinal', 'completionSessionMonth', e.target.value)}
                       className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                     >
+                      <option value="">Month</option>
                       {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
                     <select
-                      disabled={tempCa.caFinal.bothGroups1stAttempt}
+                      disabled
                       value={tempCa.caFinal.completionSessionYear}
-                      onChange={(e) => handleTempCaChange('caFinal', 'completionSessionYear', e.target.value)}
                       className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white disabled:bg-gray-50"
                     >
+                      <option value="">Year</option>
                       {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                   </div>
