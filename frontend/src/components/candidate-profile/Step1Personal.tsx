@@ -1,4 +1,4 @@
-export const Step1Personal = ({ personal, setPersonal, resumeUrl, handleFileUpload, uploading, viewCandidateResume, handleAutoFillFromResume, scanningResume }: any) => {
+export const Step1Personal = ({ resumeUrl, handleFileUpload, uploading, viewCandidateResume, handleAutoFillFromResume, scanningResume }: any) => {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-6">
@@ -9,7 +9,7 @@ export const Step1Personal = ({ personal, setPersonal, resumeUrl, handleFileUplo
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6">
         <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-100 pb-4">Basic Information</h3>
         
-        <div className="p-4 border border-blue-100 bg-blue-50/50 rounded-xl mb-6">
+        <div className="p-4 border border-blue-100 bg-blue-50/50 rounded-xl">
           <div className="flex items-center justify-between mb-3">
             <label className="block text-sm font-semibold text-blue-900">
               Resume Upload <span className="text-red-500">*</span>
@@ -62,28 +62,6 @@ export const Step1Personal = ({ personal, setPersonal, resumeUrl, handleFileUplo
           <p className="text-xs text-blue-700/80 mt-2.5">
             Uploading your resume automatically scans and fills your personal details, articleship and experience fields.
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Gender <span className="text-red-500">*</span></label>
-            <select
-              value={personal.gender || 'Male'}
-              onChange={(e) => setPersonal({...personal, gender: e.target.value})}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer bg-white"
-            >
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status <span className="text-red-500">*</span></label>
-            <select value={personal.maritalStatus} onChange={(e) => setPersonal({...personal, maritalStatus: e.target.value})} className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-              <option>Unmarried</option>
-              <option>Married</option>
-            </select>
-          </div>
         </div>
       </div>
 

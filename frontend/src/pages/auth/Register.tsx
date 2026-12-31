@@ -95,6 +95,8 @@ export const Register = () => {
   const [dobMonth, setDobMonth] = useState('');
   const [dobYear, setDobYear] = useState('');
 
+  const [gender, setGender] = useState('');
+  const [maritalStatus, setMaritalStatus] = useState('');
   const dateOfBirth = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth}-${dobDay}` : '';
 
   const fillDateOfBirth = (value: string) => {
@@ -430,6 +432,13 @@ export const Register = () => {
   const role = savedStep === 2 || savedStep === 3 || typeParam !== 'employer' ? 'candidate' : 'employer';
   const [editingCareerStage, setEditingCareerStage] = useState(false);
   const step = editingCareerStage || savedStep === 2 ? 2 : savedStep === 3 ? 3 : 1;
+
+  const savedGender = user?.personalDetails?.gender;
+  const savedMaritalStatus = user?.personalDetails?.maritalStatus;
+  useEffect(() => {
+    if (savedGender) setGender(savedGender);
+    if (savedMaritalStatus) setMaritalStatus(savedMaritalStatus);
+  }, [savedGender, savedMaritalStatus]);
 
   const savedDateOfBirth = user?.personalDetails?.dateOfBirth;
   useEffect(() => {
@@ -792,6 +801,12 @@ export const Register = () => {
       } else if (new Date(dateOfBirth).toJSON()?.slice(0, 10) !== dateOfBirth) {
         newErrors.dateOfBirth = 'Please select a valid Date of Birth.';
       }
+      if (!gender) {
+        newErrors.gender = 'Please select your gender.';
+      }
+      if (!maritalStatus) {
+        newErrors.maritalStatus = 'Please select your marital status.';
+      }
       if (!currentState) {
         newErrors.currentState = 'Please select your current state.';
       }
@@ -1139,7 +1154,7 @@ export const Register = () => {
           caPortfolio: portfolio,
           experienceInfo,
           ...(step === 3 && {
-            personalDetails: { dateOfBirth, currentState, currentCity },
+            personalDetails: { dateOfBirth, gender, maritalStatus, currentState, currentCity },
             qualifications,
             resumeUrl: uploadedResumeUrl || user?.resumeUrl,
             profileCompleted: true,
@@ -2181,6 +2196,57 @@ export const Register = () => {
                           )}
                         </div>
                         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          <div>
+                            <label htmlFor="gender" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                              Gender <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              id="gender"
+                              name="gender"
+                              required
+                              value={gender}
+                              aria-invalid={Boolean(fieldErrors.gender)}
+                              aria-describedby={fieldErrors.gender ? 'genderError' : undefined}
+                              onChange={e => {
+                                setGender(e.target.value);
+                                setFieldErrors(prev => ({ ...prev, gender: '' }));
+                              }}
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500"
+                            >
+                              <option value="">Select Gender</option>
+                              <option value="Male">Male</option>
+                              <option value="Female">Female</option>
+                              <option value="Other">Other</option>
+                            </select>
+                            {fieldErrors.gender && (
+                              <p id="genderError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.gender}</p>
+                            )}
+                          </div>
+                          <div>
+                            <label htmlFor="maritalStatus" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                              Marital Status <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              id="maritalStatus"
+                              name="maritalStatus"
+                              required
+                              value={maritalStatus}
+                              aria-invalid={Boolean(fieldErrors.maritalStatus)}
+                              aria-describedby={fieldErrors.maritalStatus ? 'maritalStatusError' : undefined}
+                              onChange={e => {
+                                setMaritalStatus(e.target.value);
+                                setFieldErrors(prev => ({ ...prev, maritalStatus: '' }));
+                              }}
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm aria-invalid:border-rose-500"
+                            >
+                              <option value="">Select Marital Status</option>
+                              <option value="Unmarried">Unmarried</option>
+                              <option value="Married">Married</option>
+                            </select>
+                            {fieldErrors.maritalStatus && (
+                              <p id="maritalStatusError" className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.maritalStatus}</p>
+                            )}
+                          </div>
                           <div>
                             <label htmlFor="currentState" className="mb-1.5 block text-xs font-semibold text-slate-700">
                               Current State / UT <span className="text-red-500">*</span>

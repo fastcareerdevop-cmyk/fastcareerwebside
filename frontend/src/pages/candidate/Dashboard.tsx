@@ -439,8 +439,6 @@ export const CandidateDashboard = () => {
         <div className="relative">
           {step === 1 && (
             <Step1Personal
-              personal={personal}
-              setPersonal={setPersonal}
               resumeUrl={resumeUrl}
               handleFileUpload={handleFileUpload}
               uploading={uploading}
