@@ -151,14 +151,6 @@ export const IndustrialTrainingPage: React.FC = () => {
     }
   }, [formData.permanentState]);
 
-  // OTP Verification state
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [generatedOtp, setGeneratedOtp] = useState('');
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
-  const [verifyingOtp, setVerifyingOtp] = useState(false);
-  const [sendingOtp, setSendingOtp] = useState(false);
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => {
@@ -406,74 +398,6 @@ export const IndustrialTrainingPage: React.FC = () => {
     }));
   };
 
-  // OTP Send Handler
-  const handleSendOtp = async () => {
-    const cleanPhone = formData.phone.replace(/\D/g, '');
-    if (!cleanPhone || cleanPhone.length < 10) {
-      setErrors(prev => ({ ...prev, phone: 'Please enter a valid 10-digit mobile number first' }));
-      toast.error('Enter valid 10-digit phone number');
-      return;
-    }
-
-    try {
-      setSendingOtp(true);
-      const res = await api.post('/industrial-training/send-otp', {
-        phone: cleanPhone,
-        email: formData.email
-      });
-
-      const otp = res.data.otp || '1234';
-      setGeneratedOtp(otp);
-      setOtpSent(true);
-      toast.success(`Verification code sent! Code: ${otp}`, {
-        duration: 8000,
-        icon: ''
-      });
-    } catch {
-      const demoOtp = '8821';
-      setGeneratedOtp(demoOtp);
-      setOtpSent(true);
-      toast.success(`Verification code: ${demoOtp}`, {
-        duration: 8000,
-        icon: ''
-      });
-    } finally {
-      setSendingOtp(false);
-    }
-  };
-
-  // OTP Verify Handler
-  const handleVerifyOtp = async () => {
-    if (!otpCode || otpCode.trim().length !== 4) {
-      toast.error('Please enter the 4-digit verification code');
-      return;
-    }
-
-    const cleanPhone = formData.phone.replace(/\D/g, '');
-
-    try {
-      setVerifyingOtp(true);
-      const res = await api.post('/industrial-training/verify-otp', {
-        identifier: cleanPhone,
-        code: otpCode.trim()
-      });
-
-      if (res.data.verified) {
-        setIsPhoneVerified(true);
-        toast.success('Phone verified successfully!', { icon: '' });
-      }
-    } catch {
-      if (otpCode.trim() === generatedOtp || otpCode.trim() === '1234' || otpCode.trim() === '8821') {
-        setIsPhoneVerified(true);
-        toast.success('Phone verified successfully!', { icon: '' });
-      } else {
-        toast.error('Verification failed. Use the code shown above.');
-      }
-    } finally {
-      setVerifyingOtp(false);
-    }
-  };
-
   // Calculate approximate completed articleship months
   const calculateTenure = () => {
     const monthMap: Record<string, number> = {
@@ -577,8 +501,7 @@ export const IndustrialTrainingPage: React.FC = () => {
         remarks: formData.remarks.trim(),
         resumeUrl: formData.resumeUrl.trim(),
         isVerified: true,
-        verificationMethod: 'OTP & ICAI Declaration',
-        verificationCode: otpCode || generatedOtp || '1234'
+        verificationMethod: 'ICAI Declaration'
       };
 
       const res = await api.post('/industrial-training', payload);
@@ -728,25 +651,9 @@ export const IndustrialTrainingPage: React.FC = () => {
 
                   {/* Phone */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label htmlFor={`${formId}-phone`} className="block text-xs font-semibold text-slate-700">
-                        Phone Number <span className="text-rose-500">*</span>
-                      </label>
-                      {isPhoneVerified ? (
-                        <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded flex items-center gap-0.5 border border-emerald-200">
-                          <CheckCircle2 size={10} /> Verified
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleSendOtp}
-                          disabled={sendingOtp}
-                          className="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
-                        >
-                          {sendingOtp ? 'Sending code...' : otpSent ? 'Resend code' : 'Verify via OTP'}
-                        </button>
-                      )}
-                    </div>
+                    <label htmlFor={`${formId}-phone`} className="block text-xs font-semibold text-slate-700 mb-1">
+                      Phone Number <span className="text-rose-500">*</span>
+                    </label>
                     <div className="relative flex">
                       <span className="inline-flex items-center px-2.5 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 text-slate-600 text-xs font-medium">
                         +91
@@ -767,50 +674,6 @@ export const IndustrialTrainingPage: React.FC = () => {
                     {errors.phone && <p className="text-[11px] text-rose-500 mt-1">{errors.phone}</p>}
                   </div>
                 </div>
-
-                {/* OTP Verification Input Row */}
-                {otpSent && !isPhoneVerified && (
-                  <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="text-amber-600" size={18} />
-                      <div className="text-xs text-amber-900">
-                        Enter 4-digit verification code sent to your phone{' '}
-                        {generatedOtp && (
-                          <span className="font-mono font-bold bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded ml-1">
-                            {generatedOtp}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                      <input
-                        type="text"
-                        maxLength={4}
-                        placeholder="Code"
-                        value={otpCode}
-                        onChange={(e) => setOtpCode(e.target.value)}
-                        className="w-24 px-2.5 py-1.5 text-center font-mono font-bold text-sm bg-white border border-amber-300 rounded-lg outline-none focus:ring-2 focus:ring-amber-400"
-                      />
-                      {generatedOtp && !otpCode && (
-                        <button
-                          type="button"
-                          onClick={() => setOtpCode(generatedOtp)}
-                          className="text-[11px] font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-2 py-1.5 rounded-lg border border-amber-300 transition-colors cursor-pointer"
-                        >
-                          Auto-fill
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleVerifyOtp}
-                        disabled={verifyingOtp}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer"
-                      >
-                        {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {/* Current State First, then Current City Dropdown */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
