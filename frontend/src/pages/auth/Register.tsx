@@ -788,14 +788,14 @@ export const Register = () => {
         newErrors.password = 'Password must be at least 4 digits / characters.';
       }
 
-      if (role === 'candidate') {
-        const cleanPhone = phone.replace(/\D/g, '');
-        if (!cleanPhone) {
-          newErrors.phone = 'Please fill this field: Mobile Number';
-        } else if (cleanPhone.length !== 10) {
-          newErrors.phone = 'Please enter a valid 10-digit mobile number.';
-        }
-      } else {
+      const cleanPhone = phone.replace(/\D/g, '');
+      if (!cleanPhone) {
+        newErrors.phone = 'Please fill this field: Mobile Number';
+      } else if (cleanPhone.length !== 10) {
+        newErrors.phone = 'Please enter a valid 10-digit mobile number.';
+      }
+
+      if (role === 'employer') {
         const effectiveCity = currentCity === 'Other' ? customCityInput.trim() : currentCity.trim();
         if (!effectiveCity) newErrors.currentCity = 'Please fill this field: Current Location';
       }
@@ -1004,7 +1004,7 @@ export const Register = () => {
       try {
         const [emailTaken, phoneError] = await Promise.all([
           emailExists(trimmedEmail).catch(() => false),
-          (role === 'candidate' && phone.replace(/\D/g, '').length === 10)
+          phone.replace(/\D/g, '').length === 10
             ? checkPhoneUnique(phone).catch(() => null)
             : Promise.resolve(null),
         ]);
@@ -1217,8 +1217,8 @@ export const Register = () => {
       email: trimmedEmail,
       password,
       role,
+      phone,
       ...(role === 'candidate' && {
-        phone,
         resumeUrl: uploadedResumeUrl,
         registrationStep: 2,
       }),
@@ -1535,7 +1535,7 @@ export const Register = () => {
                             setFieldErrors(prev => ({ ...prev, phone: 'Please fill this field: Mobile Number' }));
                           } else if (clean.length !== 10) {
                             setFieldErrors(prev => ({ ...prev, phone: 'Please enter a valid 10-digit mobile number.' }));
-                          } else if (role === 'candidate') {
+                          } else {
                             void checkPhoneUnique(clean);
                           }
                         }}
