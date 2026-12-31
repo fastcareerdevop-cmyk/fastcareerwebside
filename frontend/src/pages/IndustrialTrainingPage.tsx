@@ -488,7 +488,7 @@ export const IndustrialTrainingPage: React.FC = () => {
   };
 
   const tenureMonths = calculateTenure();
-  const isTenureEligible = tenureMonths >= 9 && tenureMonths <= 15;
+  const isTenureEligible = tenureMonths >= 9 && tenureMonths <= 18;
 
   // Validation
   const validate = (): { isValid: boolean; firstError?: string; firstKey?: string } => {
@@ -513,11 +513,11 @@ export const IndustrialTrainingPage: React.FC = () => {
       newErrors.resume = 'Please upload your resume (PDF/DOC)';
     }
     
-    // Articleship Tenure Eligibility Check (9 to 15 months only)
+    // Articleship Tenure Eligibility Check (9 to 18 months only)
     if (tenureMonths < 9) {
       newErrors.articleshipStartMonthYear = `Minimum 9 months articleship required (Completed: ${tenureMonths} months)`;
-    } else if (tenureMonths > 15) {
-      newErrors.articleshipStartMonthYear = `Articleship tenure exceeds limit (Completed: ${tenureMonths} months, Max allowed: 15 months)`;
+    } else if (tenureMonths > 18) {
+      newErrors.articleshipStartMonthYear = `Articleship tenure exceeds limit (Completed: ${tenureMonths} months, Max allowed: 18 months)`;
     }
 
     if (!formData.verifiedDeclaration) newErrors.verifiedDeclaration = 'Please accept the verification declaration';
@@ -663,7 +663,7 @@ export const IndustrialTrainingPage: React.FC = () => {
                 <div className="text-xs text-blue-900 leading-relaxed">
                   <span className="font-bold">CA Industrial Training Eligibility: </span>
                   Articleship trainees who have cleared both groups of CA Inter and have completed 
-                  <span className="font-bold text-blue-800"> 9 to 15 months </span>
+                  <span className="font-bold text-blue-800"> 9 to 18 months </span>
                   of articleship are eligible. Please fill in your authentic details for direct shortlisting.
                 </div>
               </div>
@@ -1238,7 +1238,7 @@ export const IndustrialTrainingPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Section 3: Articleship Details (9 to 15 months only) */}
+              {/* Section 3: Articleship Details (9 to 18 months only) */}
               <div className="space-y-4 pt-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                   <div className="flex items-center gap-2">
@@ -1260,7 +1260,7 @@ export const IndustrialTrainingPage: React.FC = () => {
                           ? '✓ Eligible for Industrial Training' 
                           : tenureMonths < 9
                           ? '(Min. 9 Months Required)'
-                          : '(Max. 15 Months Allowed)'
+                          : '(Max. 18 Months Allowed)'
                       }
                     </span>
                   )}
@@ -1332,7 +1332,7 @@ export const IndustrialTrainingPage: React.FC = () => {
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
                       <span>Selected: <span className="font-semibold text-slate-800">{formData.articleshipStartMonth} {formData.articleshipStartYear}</span></span>
-                      <span className="text-slate-600 font-medium">Eligibility: 9 to 15 Months</span>
+                      <span className="text-slate-600 font-medium">Eligibility: 9 to 18 Months</span>
                     </div>
                     {errors.articleshipStartMonthYear && (
                       <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.articleshipStartMonthYear}</p>
@@ -1530,7 +1530,7 @@ export const IndustrialTrainingPage: React.FC = () => {
                   />
                   <label htmlFor={`${formId}-verifiedDeclaration`} className="text-xs text-slate-700 leading-relaxed cursor-pointer">
                     <span className="font-bold text-slate-900">ICAI Verification Declaration: </span>
-                    I hereby verify that all information provided above regarding my CA Inter attempts, batch, articleship tenure (9 to 15 months), and firm is true, authentic, and verifiable as per ICAI guidelines.
+                    I hereby verify that all information provided above regarding my CA Inter attempts, batch, articleship tenure (9 to 18 months), and firm is true, authentic, and verifiable as per ICAI guidelines.
                   </label>
                 </div>
                 {errors.verifiedDeclaration && (

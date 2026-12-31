@@ -378,7 +378,7 @@ export const Hero = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-sm sm:text-base text-slate-600 mb-5 max-w-md leading-relaxed font-normal"
         >
-          Connecting CA articleship students with top firms and corporates for 9–15 month <strong className="text-[#16a34a] font-semibold">Industrial Training</strong> across India.
+          Connecting CA articleship students with top firms and corporates for 9–18 month <strong className="text-[#16a34a] font-semibold">Industrial Training</strong> across India.
         </motion.p>
 
         <motion.div
