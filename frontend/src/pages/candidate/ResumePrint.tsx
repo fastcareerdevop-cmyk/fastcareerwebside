@@ -109,7 +109,7 @@ export const ResumePrint = () => {
                   <h4 className="font-bold text-gray-900">{art.firmName}</h4>
                   <span className="text-primary font-medium text-sm">{art.startDate ? new Date(art.startDate).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) : ''} - {art.endDate ? new Date(art.endDate).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) : ''}</span>
                 </div>
-                <div className="text-gray-600 font-medium text-sm mb-2">{art.city}, {art.firmType} Firm ({art.noOfPartners} Partners)</div>
+                <div className="text-gray-600 font-medium text-sm mb-2">{art.city}, {art.firmType} Firm{art.noOfPartners ? ` (${art.noOfPartners} Partners)` : ''}</div>
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">{art.workExperience}</p>
               </div>
             ))}

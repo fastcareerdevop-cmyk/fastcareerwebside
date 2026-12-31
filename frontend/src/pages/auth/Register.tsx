@@ -53,6 +53,9 @@ import { resolveCity } from '../../utils/citySearch';
 
 const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc', 'Other'];
 
+const MAX_ARTICLESHIPS = 3;
+const IT_TRAINING = 'I.T. Training';
+
 const REGISTRATION_STATES = [...STATES].sort();
 const getRegistrationCities = (state: string) =>
   state === 'Delhi' ? ['Delhi'] : (CITY_OPTIONS_BY_STATE[state] || []).filter(city => city !== 'Other');
@@ -193,7 +196,7 @@ export const Register = () => {
   const [big6Articleship, setBig6Articleship] = useState<'Yes' | 'No' | ''>('');
 
   const addArticleship = () => {
-    setArticleships(prev => [
+    setArticleships(prev => prev.length >= MAX_ARTICLESHIPS ? prev : [
       ...prev,
       { type: 'Articleship', firmName: '', city: '', noOfPartners: '1', noOfMonths: '0' }
     ]);
@@ -1117,7 +1120,7 @@ export const Register = () => {
         type: a.type === 'Other' && a.customType ? a.customType.trim() : a.type,
         firmName: a.firmName === 'Other' && a.customFirmName ? a.customFirmName.trim() : a.firmName.trim(),
         city: a.city.trim(),
-        noOfPartners: a.noOfPartners,
+        noOfPartners: a.type === IT_TRAINING ? '' : a.noOfPartners,
         noOfMonths: a.noOfMonths,
       })),
       articleshipCompletionDate: `${articleshipCompletionMonth} ${articleshipCompletionYear}`,
@@ -2353,7 +2356,7 @@ export const Register = () => {
                                       type="text"
                                       id={`articleshipFirm_${idx}`}
                                       name={`articleshipFirm_${idx}`}
-                                      list={`caFirmsList-${idx}`}
+                                      list={firm.type === IT_TRAINING ? undefined : `caFirmsList-${idx}`}
                                       value={firm.firmName}
                                       onChange={(e) => {
                                         updateArticleship(idx, 'firmName', e.target.value);
@@ -2361,16 +2364,18 @@ export const Register = () => {
                                           setFieldErrors(prev => ({ ...prev, [`articleshipFirm_${idx}`]: '' }));
                                         }
                                       }}
-                                      placeholder="e.g. Deloitte, PwC, or Enter Firm Name"
+                                      placeholder={firm.type === IT_TRAINING ? 'Enter Firm / Company Name' : 'e.g. Deloitte, PwC, or Enter Firm Name'}
                                       className={`w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:outline-none bg-white transition-all ${
                                         fieldErrors[`articleshipFirm_${idx}`]
                                           ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
                                           : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
                                       }`}
                                     />
-                                    <datalist id={`caFirmsList-${idx}`}>
-                                      {CA_FIRMS.map(f => <option key={f} value={f} />)}
-                                    </datalist>
+                                    {firm.type !== IT_TRAINING && (
+                                      <datalist id={`caFirmsList-${idx}`}>
+                                        {CA_FIRMS.map(f => <option key={f} value={f} />)}
+                                      </datalist>
+                                    )}
                                     {firm.firmName === 'Other' && (
                                       <input
                                         type="text"
@@ -2418,25 +2423,27 @@ export const Register = () => {
                                   </div>
 
                                   {/* Number of Partners */}
-                                  <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                      Number of Partners
-                                    </label>
-                                    <select
-                                      value={firm.noOfPartners || '1'}
-                                      onChange={(e) => updateArticleship(idx, 'noOfPartners', e.target.value)}
-                                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white cursor-pointer"
-                                    >
-                                      {PARTNER_OPTIONS.map(opt => (
-                                        <option key={opt} value={opt}>
-                                          {opt === '1' ? '1' : opt}
-                                        </option>
-                                      ))}
-                                      {firm.noOfPartners && !PARTNER_OPTIONS.includes(firm.noOfPartners) && (
-                                        <option value={firm.noOfPartners}>{firm.noOfPartners}</option>
-                                      )}
-                                    </select>
-                                  </div>
+                                  {firm.type !== IT_TRAINING && (
+                                    <div>
+                                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                        Number of Partners
+                                      </label>
+                                      <select
+                                        value={firm.noOfPartners || '1'}
+                                        onChange={(e) => updateArticleship(idx, 'noOfPartners', e.target.value)}
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white cursor-pointer"
+                                      >
+                                        {PARTNER_OPTIONS.map(opt => (
+                                          <option key={opt} value={opt}>
+                                            {opt === '1' ? '1' : opt}
+                                          </option>
+                                        ))}
+                                        {firm.noOfPartners && !PARTNER_OPTIONS.includes(firm.noOfPartners) && (
+                                          <option value={firm.noOfPartners}>{firm.noOfPartners}</option>
+                                        )}
+                                      </select>
+                                    </div>
+                                  )}
 
                                   {/* Duration (Months) */}
                                   <div>
@@ -2477,13 +2484,15 @@ export const Register = () => {
                               </div>
                             ))}
 
-                            <button
-                              type="button"
-                              onClick={addArticleship}
-                              className="w-full py-2 border border-dashed border-blue-300 text-blue-600 hover:bg-blue-100/50 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <Plus size={14} /> Add Another Articleship / Training Firm
-                            </button>
+                            {articleships.length < MAX_ARTICLESHIPS && (
+                              <button
+                                type="button"
+                                onClick={addArticleship}
+                                className="w-full py-2 border border-dashed border-blue-300 text-blue-600 hover:bg-blue-100/50 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <Plus size={14} /> Add Another Articleship / Training Firm
+                              </button>
+                            )}
 
                             {/* Live Articleship Duration Summary & Warning */}
                             {(() => {
