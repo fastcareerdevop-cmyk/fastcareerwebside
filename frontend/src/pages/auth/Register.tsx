@@ -54,6 +54,34 @@ import { resolveCity } from '../../utils/citySearch';
 
 const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc', 'Other'];
 
+const EMPTY_CA_EXAM = {
+  bothGroups1stAttempt: false,
+  group1Attempts: '',
+  group1Month: '',
+  group1Year: '',
+  group2Attempts: '',
+  group2Month: '',
+  group2Year: '',
+  ranker: '',
+  completionSessionMonth: '',
+  completionSessionYear: '',
+};
+
+/** Keeps Group II in step with "Both Groups - 1st Attempt" and sets completion to the later group. */
+const withDerivedExamFields = <T extends typeof EMPTY_CA_EXAM>(exam: T): T => {
+  const next = { ...exam };
+  if (next.bothGroups1stAttempt) {
+    next.group1Attempts = '1';
+    next.group2Attempts = '1';
+    next.group2Month = next.group1Month;
+    next.group2Year = next.group1Year;
+  }
+  const later = getLaterExamSession(next.group1Month, next.group1Year, next.group2Month, next.group2Year);
+  next.completionSessionMonth = later.month;
+  next.completionSessionYear = later.year;
+  return next;
+};
+
 const CA_FINAL_PERCENTAGE_ERROR = 'CA Final Percentage cannot be less than 50% or more than 100%';
 const MAX_ARTICLESHIPS = 3;
 const IT_TRAINING = 'I.T. Training';
@@ -223,124 +251,18 @@ export const Register = () => {
     );
   };
 
-  // CA Intermediate Examination State
-  const [caInter, setCaInter] = useState({
-    bothGroups1stAttempt: false,
-    group1Attempts: '1',
-    group1Month: 'May',
-    group1Year: '2020',
-    group2Attempts: '1',
-    group2Month: 'May',
-    group2Year: '2020',
-    ranker: 'No Rank',
-    completionSessionMonth: 'May',
-    completionSessionYear: '2020',
-  });
+  // CA examination details start empty so candidates select every value themselves.
+  const [caInter, setCaInter] = useState(EMPTY_CA_EXAM);
+  const [caFinal, setCaFinal] = useState({ ...EMPTY_CA_EXAM, percentage: '' });
 
   const handleCaInterChange = (field: string, value: any) => {
-    setCaInter(prev => {
-      const next = { ...prev, [field]: value };
-      if (field === 'bothGroups1stAttempt' && value === true) {
-        next.group1Attempts = '1';
-        next.group2Attempts = '1';
-        if (next.group1Month) next.group2Month = next.group1Month;
-        if (next.group1Year) next.group2Year = next.group1Year;
-        if (next.group1Month) next.completionSessionMonth = next.group1Month;
-        if (next.group1Year) next.completionSessionYear = next.group1Year;
-      } else if (next.bothGroups1stAttempt) {
-        if (field === 'group1Month') {
-          next.group2Month = value;
-          next.completionSessionMonth = value;
-        }
-        if (field === 'group1Year') {
-          next.group2Year = value;
-          next.completionSessionYear = value;
-        }
-      } else if (
-        field === 'group1Month' ||
-        field === 'group1Year' ||
-        field === 'group2Month' ||
-        field === 'group2Year' ||
-        field === 'bothGroups1stAttempt'
-      ) {
-        const later = getLaterExamSession(
-          next.group1Month,
-          next.group1Year,
-          next.group2Month,
-          next.group2Year
-        );
-        if (later.month) next.completionSessionMonth = later.month;
-        if (later.year) next.completionSessionYear = later.year;
-      }
-      return next;
-    });
+    setCaInter(prev => withDerivedExamFields({ ...prev, [field]: value }));
   };
-
-  // CA Final Examination State
-  const [caFinal, setCaFinal] = useState({
-    bothGroups1stAttempt: false,
-    group1Attempts: '1',
-    group1Month: 'May',
-    group1Year: '2023',
-    group2Attempts: '1',
-    group2Month: 'May',
-    group2Year: '2023',
-    ranker: 'No Rank',
-    completionSessionMonth: 'May',
-    completionSessionYear: '2023',
-    percentage: '',
-  });
 
   const handleCaFinalChange = (field: string, value: any) => {
-    setCaFinal(prev => {
-      const next = { ...prev, [field]: value };
-      if (field === 'bothGroups1stAttempt' && value === true) {
-        next.group1Attempts = '1';
-        next.group2Attempts = '1';
-        if (next.group1Month) next.group2Month = next.group1Month;
-        if (next.group1Year) next.group2Year = next.group1Year;
-        if (next.group1Month) next.completionSessionMonth = next.group1Month;
-        if (next.group1Year) next.completionSessionYear = next.group1Year;
-        if (next.group1Year) setCaFinalCompletionYear(next.group1Year);
-      } else if (next.bothGroups1stAttempt) {
-        if (field === 'group1Month') {
-          next.group2Month = value;
-          next.completionSessionMonth = value;
-        }
-        if (field === 'group1Year') {
-          next.group2Year = value;
-          next.completionSessionYear = value;
-          setCaFinalCompletionYear(value || '');
-        }
-      } else if (
-        field === 'group1Month' ||
-        field === 'group1Year' ||
-        field === 'group2Month' ||
-        field === 'group2Year' ||
-        field === 'bothGroups1stAttempt'
-      ) {
-        const later = getLaterExamSession(
-          next.group1Month,
-          next.group1Year,
-          next.group2Month,
-          next.group2Year
-        );
-        if (later.month) next.completionSessionMonth = later.month;
-        if (later.year) {
-          next.completionSessionYear = later.year;
-          setCaFinalCompletionYear(later.year);
-        }
-      }
-      return next;
-    });
-  };
-
-  // Keep both CA Final groups in line with the completion year chosen in the career step.
-  const applyCaFinalYear = (year: string) => {
-    setCaFinalCompletionYear(year);
-    if (year) {
-      setCaFinal(prev => ({ ...prev, group1Year: year, group2Year: year, completionSessionYear: year }));
-    }
+    const next = withDerivedExamFields({ ...caFinal, [field]: value });
+    setCaFinal(next);
+    if (next.completionSessionYear) setCaFinalCompletionYear(next.completionSessionYear);
   };
 
   const examOrderErrors = getCaExamOrderErrors(class12Year, caInter, caFinal);
@@ -461,7 +383,7 @@ export const Register = () => {
     const info = user.experienceInfo;
     setWorkStatus(info.isExperienced ? 'experienced' : 'fresher');
     setExperienceYears(info.isExperienced ? info.experienceYears || '' : '');
-    applyCaFinalYear(info.caFinalCompletionYear || '');
+    setCaFinalCompletionYear(info.caFinalCompletionYear || '');
     setCurrentCompanyName(info.currentCompanyName || '');
     setCurrentDesignation(info.currentDesignation || '');
     setCurrentCTC(info.currentCTC || '');
@@ -1094,27 +1016,27 @@ export const Register = () => {
       big6Articleship,
       caInter: {
         bothGroups1stAttempt: caInter.bothGroups1stAttempt,
-        group1Attempts: caInter.group1Attempts || '1',
-        group1Month: caInter.group1Month || 'May',
-        group1Year: caInter.group1Year || '2020',
-        group2Attempts: caInter.group2Attempts || '1',
-        group2Month: caInter.group2Month || 'May',
-        group2Year: caInter.group2Year || '2020',
-        ranker: (caInter.ranker === 'No' || !caInter.ranker) ? 'No Rank' : caInter.ranker,
-        completionSessionMonth: caInter.completionSessionMonth || 'May',
-        completionSessionYear: caInter.completionSessionYear || '2020',
+        group1Attempts: caInter.group1Attempts,
+        group1Month: caInter.group1Month,
+        group1Year: caInter.group1Year,
+        group2Attempts: caInter.group2Attempts,
+        group2Month: caInter.group2Month,
+        group2Year: caInter.group2Year,
+        ranker: caInter.ranker,
+        completionSessionMonth: caInter.completionSessionMonth,
+        completionSessionYear: caInter.completionSessionYear,
       },
       caFinal: {
         bothGroups1stAttempt: caFinal.bothGroups1stAttempt,
-        group1Attempts: caFinal.group1Attempts || '1',
-        group1Month: caFinal.group1Month || 'May',
-        group1Year: caFinal.group1Year || '2023',
-        group2Attempts: caFinal.group2Attempts || '1',
-        group2Month: caFinal.group2Month || 'May',
-        group2Year: caFinal.group2Year || '2023',
-        ranker: (caFinal.ranker === 'No' || !caFinal.ranker) ? 'No Rank' : caFinal.ranker,
-        completionSessionMonth: caFinal.completionSessionMonth || 'May',
-        completionSessionYear: caFinal.completionSessionYear || caFinalCompletionYear || '2023',
+        group1Attempts: caFinal.group1Attempts,
+        group1Month: caFinal.group1Month,
+        group1Year: caFinal.group1Year,
+        group2Attempts: caFinal.group2Attempts,
+        group2Month: caFinal.group2Month,
+        group2Year: caFinal.group2Year,
+        ranker: caFinal.ranker,
+        completionSessionMonth: caFinal.completionSessionMonth,
+        completionSessionYear: caFinal.completionSessionYear,
         percentage: caFinal.percentage ? String(caFinal.percentage).trim() : '',
       },
     };
@@ -1752,7 +1674,7 @@ export const Register = () => {
                                 required={workStatus === 'experienced'}
                                 value={caFinalCompletionYear}
                                 onChange={(e) => {
-                                  applyCaFinalYear(e.target.value);
+                                  setCaFinalCompletionYear(e.target.value);
                                   if (fieldErrors.caFinalCompletionYear) setFieldErrors(prev => ({ ...prev, caFinalCompletionYear: '' }));
                                 }}
                                 onBlur={() => {
@@ -2818,19 +2740,24 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Attempts *</label>
                               <select
                                 disabled={caInter.bothGroups1stAttempt}
+                                name="caInterGroup1Attempts"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup1Attempts && !caInter.group1Attempts)}
                                 value={caInter.group1Attempts}
                                 onChange={(e) => handleCaInterChange('group1Attempts', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
+                                <option value="">Select</option>
                                 {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                               </select>
                             </div>
                             <div>
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
                               <select
+                                name="caInterGroup1Month"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup1Month && !caInter.group1Month)}
                                 value={caInter.group1Month}
                                 onChange={(e) => handleCaInterChange('group1Month', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Month</option>
                                 {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
@@ -2839,9 +2766,11 @@ export const Register = () => {
                             <div>
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
                               <select
+                                name="caInterGroup1Year"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup1Year && !caInter.group1Year)}
                                 value={caInter.group1Year}
                                 onChange={(e) => handleCaInterChange('group1Year', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Year</option>
                                 {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
@@ -2861,10 +2790,13 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Attempts *</label>
                               <select
                                 disabled={caInter.bothGroups1stAttempt}
+                                name="caInterGroup2Attempts"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup2Attempts && !caInter.group2Attempts)}
                                 value={caInter.group2Attempts}
                                 onChange={(e) => handleCaInterChange('group2Attempts', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
+                                <option value="">Select</option>
                                 {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                               </select>
                             </div>
@@ -2872,9 +2804,11 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
                               <select
                                 disabled={caInter.bothGroups1stAttempt}
+                                name="caInterGroup2Month"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup2Month && !caInter.group2Month)}
                                 value={caInter.group2Month}
                                 onChange={(e) => handleCaInterChange('group2Month', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Month</option>
                                 {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
@@ -2884,9 +2818,11 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
                               <select
                                 disabled={caInter.bothGroups1stAttempt}
+                                name="caInterGroup2Year"
+                                aria-invalid={Boolean(fieldErrors.caInterGroup2Year && !caInter.group2Year)}
                                 value={caInter.group2Year}
                                 onChange={(e) => handleCaInterChange('group2Year', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Year</option>
                                 {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
@@ -2895,6 +2831,13 @@ export const Register = () => {
                           </div>
                         </div>
                       </div>
+
+                      {Object.entries(fieldErrors).some(([key, message]) => message && key.startsWith('caInterGroup')) && [caInter.group1Attempts, caInter.group1Month, caInter.group1Year, caInter.group2Attempts, caInter.group2Month, caInter.group2Year].includes('') && (
+                        <p className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
+                          <span>Please select Attempts, Month and Year for both CA Inter groups.</span>
+                        </p>
+                      )}
 
                       {examOrderErrors.caInterOrder && (
                         <p id="caInterOrder" className="text-xs font-semibold text-rose-600 flex items-center gap-1">
@@ -2908,10 +2851,13 @@ export const Register = () => {
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1">Ranker *</label>
                           <select
+                            name="caInterRanker"
+                            aria-invalid={Boolean(fieldErrors.caInterRanker && !caInter.ranker)}
                             value={caInter.ranker === 'No' ? 'No Rank' : caInter.ranker}
                             onChange={(e) => handleCaInterChange('ranker', e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
+                            className="w-full aria-[invalid=true]:!border-rose-500 px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 font-medium bg-white cursor-pointer"
                           >
+                            <option value="">Select</option>
                             {RANKER_OPTIONS.map(opt => (
                               <option key={opt} value={opt}>{opt}</option>
                             ))}
@@ -2919,6 +2865,9 @@ export const Register = () => {
                               <option value={caInter.ranker}>{caInter.ranker}</option>
                             )}
                           </select>
+                          {fieldErrors.caInterRanker && !caInter.ranker && (
+                            <p className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.caInterRanker}</p>
+                          )}
                         </div>
                         <div className="sm:col-span-2">
                           <label className="block text-xs font-semibold text-slate-700 mb-1">CA Inter Completion Session *</label>
@@ -2984,19 +2933,24 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Attempts *</label>
                               <select 
                                 disabled={caFinal.bothGroups1stAttempt}
+                                name="caFinalGroup1Attempts"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup1Attempts && !caFinal.group1Attempts)}
                                 value={caFinal.group1Attempts}
                                 onChange={(e) => handleCaFinalChange('group1Attempts', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
+                                <option value="">Select</option>
                                 {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                               </select>
                             </div>
                             <div>
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
                               <select 
+                                name="caFinalGroup1Month"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup1Month && !caFinal.group1Month)}
                                 value={caFinal.group1Month}
                                 onChange={(e) => handleCaFinalChange('group1Month', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Month</option>
                                 {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
@@ -3005,9 +2959,11 @@ export const Register = () => {
                             <div>
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
                               <select 
+                                name="caFinalGroup1Year"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup1Year && !caFinal.group1Year)}
                                 value={caFinal.group1Year}
                                 onChange={(e) => handleCaFinalChange('group1Year', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Year</option>
                                 {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
@@ -3027,10 +2983,13 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Attempts *</label>
                               <select 
                                 disabled={caFinal.bothGroups1stAttempt}
+                                name="caFinalGroup2Attempts"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup2Attempts && !caFinal.group2Attempts)}
                                 value={caFinal.group2Attempts}
                                 onChange={(e) => handleCaFinalChange('group2Attempts', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
+                                <option value="">Select</option>
                                 {ATTEMPTS.map(a => <option key={a} value={a}>{a}</option>)}
                               </select>
                             </div>
@@ -3038,9 +2997,11 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Month *</label>
                               <select 
                                 disabled={caFinal.bothGroups1stAttempt}
+                                name="caFinalGroup2Month"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup2Month && !caFinal.group2Month)}
                                 value={caFinal.group2Month}
                                 onChange={(e) => handleCaFinalChange('group2Month', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Month</option>
                                 {CA_EXAM_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
@@ -3050,9 +3011,11 @@ export const Register = () => {
                               <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">Year *</label>
                               <select 
                                 disabled={caFinal.bothGroups1stAttempt}
+                                name="caFinalGroup2Year"
+                                aria-invalid={Boolean(fieldErrors.caFinalGroup2Year && !caFinal.group2Year)}
                                 value={caFinal.group2Year}
                                 onChange={(e) => handleCaFinalChange('group2Year', e.target.value)}
-                                className="w-full px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
+                                className="w-full aria-[invalid=true]:!border-rose-500 px-2 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400 font-medium bg-white cursor-pointer"
                               >
                                 <option value="">Year</option>
                                 {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
@@ -3061,6 +3024,13 @@ export const Register = () => {
                           </div>
                         </div>
                       </div>
+
+                      {Object.entries(fieldErrors).some(([key, message]) => message && key.startsWith('caFinalGroup')) && [caFinal.group1Attempts, caFinal.group1Month, caFinal.group1Year, caFinal.group2Attempts, caFinal.group2Month, caFinal.group2Year].includes('') && (
+                        <p className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+                          <AlertCircle size={13} className="shrink-0 text-rose-600" />
+                          <span>Please select Attempts, Month and Year for both CA Final groups.</span>
+                        </p>
+                      )}
 
                       {examOrderErrors.caFinalOrder && (
                         <p id="caFinalOrder" className="text-xs font-semibold text-rose-600 flex items-center gap-1">
@@ -3074,10 +3044,13 @@ export const Register = () => {
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1">Ranker *</label>
                           <select 
+                            name="caFinalRanker"
+                            aria-invalid={Boolean(fieldErrors.caFinalRanker && !caFinal.ranker)}
                             value={caFinal.ranker === 'No' ? 'No Rank' : caFinal.ranker}
                             onChange={(e) => handleCaFinalChange('ranker', e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
+                            className="w-full aria-[invalid=true]:!border-rose-500 px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 font-medium bg-white cursor-pointer"
                           >
+                            <option value="">Select</option>
                             {RANKER_OPTIONS.map(opt => (
                               <option key={opt} value={opt}>{opt}</option>
                             ))}
@@ -3085,6 +3058,9 @@ export const Register = () => {
                               <option value={caFinal.ranker}>{caFinal.ranker}</option>
                             )}
                           </select>
+                          {fieldErrors.caFinalRanker && !caFinal.ranker && (
+                            <p className="mt-1 text-xs font-semibold text-rose-600">{fieldErrors.caFinalRanker}</p>
+                          )}
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1">CA Final Completion Session *</label>
