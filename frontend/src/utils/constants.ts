@@ -414,6 +414,42 @@ export const getLaterExamSession = (
   };
 };
 
+interface ExamSessions {
+  group1Month: string;
+  group1Year: string;
+  group2Month: string;
+  group2Year: string;
+}
+
+const sessionOrder = (month: string, year: string) =>
+  (parseInt(year, 10) || 0) * 12 + (MONTH_ORDER[month.toLowerCase()] || 0);
+
+/** Checks the order Class 12th -> CA Inter -> CA Final. Unselected values are skipped. */
+export const getCaExamOrderErrors = (class12Year: string, inter: ExamSessions, final: ExamSessions) => {
+  const errors: { caInterOrder?: string; caFinalOrder?: string } = {};
+  const interDone = getLaterExamSession(inter.group1Month, inter.group1Year, inter.group2Month, inter.group2Year);
+  const finalDone = getLaterExamSession(final.group1Month, final.group1Year, final.group2Month, final.group2Year);
+
+  if (class12Year && [inter.group1Year, inter.group2Year].some(y => y && Number(y) <= Number(class12Year))) {
+    errors.caInterOrder = `CA Inter year must be after your Class 12th passing year (${class12Year}).`;
+  }
+
+  if (interDone.month && interDone.year) {
+    const interOrder = sessionOrder(interDone.month, interDone.year);
+    const early = [
+      { name: 'Group I', month: final.group1Month, year: final.group1Year },
+      { name: 'Group II', month: final.group2Month, year: final.group2Year },
+    ].filter(g => g.month && g.year && sessionOrder(g.month, g.year) <= interOrder);
+
+    if (early.length > 0) {
+      errors.caFinalOrder = `CA Final ${early.map(g => g.name).join(' and ')} must be after your CA Inter completion (${interDone.month} ${interDone.year}).`;
+    } else if (finalDone.year && Number(finalDone.year) <= Number(interDone.year)) {
+      errors.caFinalOrder = `CA Final completion year must be after your CA Inter completion year (${interDone.year}).`;
+    }
+  }
+  return errors;
+};
+
 export const getBackendUrl = (): string => {
   // When running in production on fast-india.com or any non-localhost custom domain (like Hostinger)
   if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && !window.location.hostname.includes('vercel.app')) {
