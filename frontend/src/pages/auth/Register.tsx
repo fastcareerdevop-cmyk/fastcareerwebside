@@ -607,61 +607,7 @@ export const Register = () => {
       }
       if (parsed.industrialTrainee) setIndustrialTrainee(parsed.industrialTrainee as 'Yes' | 'No');
       if (parsed.gmcsCompleted) setGmcsCompleted(parsed.gmcsCompleted as 'Yes' | 'No');
-      if (parsed.caFinalCompletionYear || parsed.caFinalYear) {
-        const yearVal = parsed.caFinalCompletionYear || parsed.caFinalYear;
-        if (yearVal) {
-          setCaFinalCompletionYear(yearVal);
-        }
-      }
-      if (parsed.caInterBothGroups1stAttempt !== undefined || parsed.caInterGroup1Year || parsed.caInterYear) {
-        setCaInter(prev => {
-          const next = { ...prev };
-          if (parsed.caInterBothGroups1stAttempt !== undefined) {
-            next.bothGroups1stAttempt = parsed.caInterBothGroups1stAttempt;
-          }
-          if (parsed.caInterGroup1Attempts) next.group1Attempts = parsed.caInterGroup1Attempts;
-          if (parsed.caInterGroup1Month) next.group1Month = parsed.caInterGroup1Month;
-          if (parsed.caInterGroup1Year) next.group1Year = parsed.caInterGroup1Year;
-          if (parsed.caInterGroup2Attempts) next.group2Attempts = parsed.caInterGroup2Attempts;
-          if (parsed.caInterGroup2Month) next.group2Month = parsed.caInterGroup2Month;
-          if (parsed.caInterGroup2Year) next.group2Year = parsed.caInterGroup2Year;
-          if (parsed.caInterRanker) next.ranker = parsed.caInterRanker;
-          if (parsed.caInterCompletionMonth) next.completionSessionMonth = parsed.caInterCompletionMonth;
-          if (parsed.caInterCompletionYear) next.completionSessionYear = parsed.caInterCompletionYear;
-          return next;
-        });
-        extracted.push('CA Inter Details');
-      }
-      if (parsed.caFinalBothGroups1stAttempt !== undefined || parsed.caFinalGroup1Year || parsed.caFinalYear) {
-        setCaFinal(prev => {
-          const next = { ...prev };
-          if (parsed.caFinalBothGroups1stAttempt !== undefined) {
-            next.bothGroups1stAttempt = parsed.caFinalBothGroups1stAttempt;
-          }
-          if (parsed.caFinalGroup1Attempts) next.group1Attempts = parsed.caFinalGroup1Attempts;
-          if (parsed.caFinalGroup1Month) next.group1Month = parsed.caFinalGroup1Month;
-          if (parsed.caFinalGroup1Year) next.group1Year = parsed.caFinalGroup1Year;
-          if (parsed.caFinalGroup2Attempts) next.group2Attempts = parsed.caFinalGroup2Attempts;
-          if (parsed.caFinalGroup2Month) next.group2Month = parsed.caFinalGroup2Month;
-          if (parsed.caFinalGroup2Year) next.group2Year = parsed.caFinalGroup2Year;
-          if (parsed.caFinalRanker) next.ranker = parsed.caFinalRanker;
-          if (parsed.caFinalCompletionMonth) next.completionSessionMonth = parsed.caFinalCompletionMonth;
-          if (parsed.caFinalCompletionYear) {
-            next.completionSessionYear = parsed.caFinalCompletionYear;
-            setCaFinalCompletionYear(parsed.caFinalCompletionYear);
-          }
-          if (parsed.caFinalPercentage) {
-            next.percentage = parsed.caFinalPercentage;
-          }
-          return next;
-        });
-        extracted.push('CA Final Details');
-      }
-
-      if (parsed.cgpaPercentage) {
-        setCgpaPercentage(parsed.cgpaPercentage);
-        extracted.push('CGPA / Percentage');
-      }
+      // Candidates enter CA Inter and CA Final details themselves, so they are not filled from the resume.
 
       if (parsed.class10Percentage) {
         setClass10Percentage(parsed.class10Percentage);
@@ -2759,7 +2705,7 @@ export const Register = () => {
                             </h3>
                           </div>
                           <p className="text-[11px] text-slate-500 mt-0.5">
-                            Auto-filled from resume if mentioned, or select manually (Mandatory)
+                            Select your details manually (Mandatory)
                           </p>
                         </div>
                         <label className="flex items-center gap-2 cursor-pointer bg-indigo-50/90 px-3.5 py-1.5 rounded-xl border border-indigo-200/80 hover:bg-indigo-100/70 transition-colors shrink-0">
@@ -2918,7 +2864,7 @@ export const Register = () => {
                             </h3>
                           </div>
                           <p className="text-[11px] text-slate-500 mt-0.5">
-                            Auto-filled from resume if mentioned, or select manually (Mandatory)
+                            Select your details manually (Mandatory)
                           </p>
                         </div>
                         <label className="flex items-center gap-2 cursor-pointer bg-blue-50/90 px-3.5 py-1.5 rounded-xl border border-blue-200/80 hover:bg-blue-100/70 transition-colors shrink-0">
