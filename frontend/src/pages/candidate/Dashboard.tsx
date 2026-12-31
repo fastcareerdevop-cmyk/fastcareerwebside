@@ -429,9 +429,9 @@ export const CandidateDashboard = () => {
           <div className="w-full bg-gray-200 rounded-full h-2.5">
             <div className="bg-green-600 h-2.5 rounded-full transition-all duration-500 ease-in-out" style={{ width: `${completionPercentage}%` }}></div>
           </div>
-          <p className="text-sm text-gray-500 mt-2">
-            {completionPercentage === 100 ? "Your profile is fully complete! You are ready to apply for jobs." : "Complete your profile to stand out to employers."}
-          </p>
+          {completionPercentage < 100 && (
+            <p className="text-sm text-gray-500 mt-2">Complete your profile to stand out to employers.</p>
+          )}
         </div>
 
           <Stepper currentStep={step} totalSteps={steps.length} steps={steps} onStepClick={setStep} />
