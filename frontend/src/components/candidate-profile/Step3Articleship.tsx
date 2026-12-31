@@ -165,7 +165,7 @@ export const Step3Articleship = ({ caPortfolio, setCaPortfolio, isOptional = fal
               </div>
               {!isValidDuration && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium leading-relaxed">
-                  <strong>Notice:</strong> Articleship ka total duration sabhi firms ko milakar ya to exactly <strong>24 Months</strong> (New Scheme) hona chahiye ya <strong>36 Months</strong> (Old Scheme). Current total: <strong>{totalMonths} Months</strong>.
+                  <strong>Notice:</strong> Your total articleship duration across all firms must be exactly <strong>24 Months</strong> (New Scheme) or <strong>36 Months</strong> (Old Scheme). Current total: <strong>{totalMonths} Months</strong>.
                 </div>
               )}
             </div>

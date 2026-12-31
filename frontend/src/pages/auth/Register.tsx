@@ -2513,7 +2513,7 @@ export const Register = () => {
                                   </div>
                                   {!isValid && (
                                     <p className="text-[11.5px] leading-relaxed text-amber-800 mt-2 font-medium">
-                                      <strong>Required Rule:</strong> Articleship ka total duration (chahe aap 1 firm dalein ya multiple firms) ya to exactly <strong>24 Months</strong> (New Scheme) hona chahiye ya <strong>36 Months</strong> (Old Scheme). Na 24 se kam, na 36 se zyada. Current total: <strong>{totalMonths} Months</strong>. Please firm durations check karein.
+                                      <strong>Required Rule:</strong> Your total articleship duration, whether at one firm or several, must be exactly <strong>24 Months</strong> (New Scheme) or <strong>36 Months</strong> (Old Scheme). Current total: <strong>{totalMonths} Months</strong>. Please check the duration entered for each firm.
                                     </p>
                                   )}
                                   {fieldErrors.articleshipMonths && (
