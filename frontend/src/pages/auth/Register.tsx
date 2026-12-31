@@ -57,6 +57,8 @@ const GRADUATION_DEGREES = ['B.Com', 'B.Com (Hons)', 'BBA', 'BMS', 'BA', 'B.Sc',
 
 const CA_FINAL_PERCENTAGE_ERROR = 'CA Final Percentage cannot be less than 50% or more than 100%';
 const MAX_ARTICLESHIPS = 3;
+/** Keeps the "completing your profile" message up long enough to read when saving is quick. */
+const COMPLETING_MESSAGE_MS = 2000;
 const IT_TRAINING = 'I.T. Training';
 
 const REGISTRATION_STATES = [...STATES].sort();
@@ -325,6 +327,7 @@ export const Register = () => {
     (state: RootState) => state.auth
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCompletingProfile, setIsCompletingProfile] = useState(false);
   const savedStep = user?.role === 'candidate' ? user.caPortfolio?.registrationStep : undefined;
   const role = savedStep === 2 || savedStep === 3 || typeParam !== 'employer' ? 'candidate' : 'employer';
   const [editingCareerStage, setEditingCareerStage] = useState(false);
@@ -923,6 +926,8 @@ export const Register = () => {
     }
 
     setFieldErrors({});
+    const messageShown = step === 3 ? new Promise(resolve => setTimeout(resolve, COMPLETING_MESSAGE_MS)) : undefined;
+    if (step === 3) setIsCompletingProfile(true);
     let uploadedResumeUrl = uploadedResume.current?.file === resumeFile ? uploadedResume.current?.url || '' : '';
 
     if (step !== 2 && !uploadedResumeUrl && role === 'candidate' && resumeFile && pendingResume.current?.file === resumeFile) {
@@ -944,6 +949,7 @@ export const Register = () => {
         toast.error('Failed to upload resume. Please try again.');
         setIsUploading(false);
         setIsSubmitting(false);
+        setIsCompletingProfile(false);
         return;
       }
       setIsUploading(false);
@@ -1058,6 +1064,7 @@ export const Register = () => {
             ...(mobileOtp && { otpChallenge: mobileOtp.challenge, otpCode: mobileOtpCode }),
           }),
         });
+        await messageShown;
         setEditingCareerStage(false);
         dispatch(syncSession(updatedUser));
       } catch (error: any) {
@@ -1066,6 +1073,7 @@ export const Register = () => {
         toast.error(message);
       } finally {
         setIsSubmitting(false);
+        setIsCompletingProfile(false);
       }
       return;
     }
@@ -1129,6 +1137,20 @@ export const Register = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/25 to-slate-100 flex flex-col justify-between pt-20 sm:pt-24 pb-10 px-2 sm:px-6 lg:px-8">
+      {isCompletingProfile && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <div role="alert" className="w-full max-w-md rounded-2xl bg-white p-7 text-center shadow-2xl sm:p-9">
+            <div className="mx-auto mb-5 h-14 w-14 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Your CA Profile is Being Completed</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Please wait while we save your details. You will be taken to your dashboard shortly.
+            </p>
+            <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+              Please do not close or refresh this page.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="max-w-3xl mx-auto w-full pt-2 pb-6">
         <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-3.5 sm:p-9">
           
