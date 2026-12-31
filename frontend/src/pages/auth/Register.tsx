@@ -1737,8 +1737,8 @@ export const Register = () => {
                               <GraduationCap size={16} />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">Fresher / Semi-CA</div>
-                              <div className="text-[10.5px] sm:text-[11px] text-slate-500 truncate">Recent pass / Articleship</div>
+                              <div className="text-xs font-bold text-slate-900 truncate">Fresher</div>
+                              <div className="text-[10.5px] sm:text-[11px] text-slate-500 truncate">Recent pass</div>
                             </div>
                           </div>
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center border shrink-0 transition-colors ${
