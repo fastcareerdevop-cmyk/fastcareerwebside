@@ -7,6 +7,7 @@ import { viewCandidateResume } from '../../utils/clientPdfGenerator';
 import type { RootState } from '../../store';
 
 import api from '../../services/api';
+import authService from '../../services/authService';
 import { CandidateLayout } from '../../layouts/CandidateLayout';
 import { Button } from '../../components/Button';
 import { ArrowLeft, ArrowRight, Save, Check } from 'lucide-react';
@@ -15,7 +16,6 @@ import { Stepper } from '../../components/candidate-profile/Stepper';
 import { Step1Personal } from '../../components/candidate-profile/Step1Personal';
 import { Step5Experience } from '../../components/candidate-profile/Step5Experience';
 import { Step6Review } from '../../components/candidate-profile/Step6Review';
-import { parseResumeFile, parseResumeFromUrl, type ParsedResumeData } from '../../utils/resumeParser';
 
 export const CandidateDashboard = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -25,7 +25,6 @@ export const CandidateDashboard = () => {
   const [savingProfile, setSavingProfile] = useState(false);
   const [resumeUrl, setResumeUrl] = useState('');
   const [uploading, setUploading] = useState(false);
-  const [scanningResume, setScanningResume] = useState(false);
   const [popup, setPopup] = useState<{show: boolean, type: 'success'|'error', title: string, message: string, action?: string}>({ show: false, type: 'success', title: '', message: '' });
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
@@ -120,107 +119,9 @@ export const CandidateDashboard = () => {
     fetchFreshProfile();
   }, [user, navigate]);
 
-  const applyParsedDataToProfile = (parsed: ParsedResumeData) => {
-    const updatedSections: string[] = [];
-
-    // 1. Personal Details
-    setPersonal(prev => {
-      let next = { ...prev };
-      if (parsed.phone && !prev.phone) {
-        next.phone = parsed.phone;
-        updatedSections.push('Phone');
-      }
-      if (parsed.alternatePhone && !prev.alternatePhone) {
-        next.alternatePhone = parsed.alternatePhone;
-        updatedSections.push('Alternate Phone');
-      }
-      if (parsed.dateOfBirth && !prev.dateOfBirth) {
-        next.dateOfBirth = parsed.dateOfBirth;
-        updatedSections.push('Date of Birth');
-      }
-      if (parsed.gender && !prev.gender) {
-        next.gender = parsed.gender;
-        updatedSections.push('Gender');
-      }
-      if (parsed.maritalStatus && !prev.maritalStatus) {
-        next.maritalStatus = parsed.maritalStatus;
-        updatedSections.push('Marital Status');
-      }
-      return next;
-    });
-
-    // 2. CA Portfolio
-    setCaPortfolio(prev => {
-      let next = { ...prev };
-      if (parsed.isFresherCA !== undefined) {
-        next.isFresherCA = parsed.isFresherCA;
-      }
-
-      if (parsed.big4Articleship) {
-        next.big4Articleship = parsed.big4Articleship;
-        updatedSections.push('Big 4 Articleship');
-      }
-
-      if (parsed.articleshipFirm) {
-        next.articleships = [{
-          type: 'Articleship',
-          firmName: parsed.articleshipFirm,
-          city: parsed.articleshipCity || parsed.city || '',
-          noOfPartners: '1',
-          noOfMonths: '36'
-        }];
-        updatedSections.push('Articleship Firm');
-      }
-      if (parsed.natureOfWork && !prev.natureOfWork) {
-        next.natureOfWork = parsed.natureOfWork;
-        updatedSections.push('Nature of Work');
-      }
-      if (parsed.industrialTrainee) {
-        next.industrialTrainee = parsed.industrialTrainee;
-      }
-      if (parsed.gmcsCompleted) {
-        next.gmcsCompleted = parsed.gmcsCompleted;
-      }
-      if (parsed.caFinalPercentage && !prev.caFinal.percentage) {
-        next.caFinal = { ...next.caFinal, percentage: parsed.caFinalPercentage };
-        updatedSections.push('CA Final %');
-      }
-      return next;
-    });
-
-    // 3. Experience Info
-    setExperienceInfo(prev => {
-      let next = { ...prev };
-      if (parsed.isExperienced !== undefined) {
-        next.isExperienced = parsed.isExperienced;
-      }
-      if (parsed.experienceYears && !prev.experienceYears) {
-        next.experienceYears = parsed.experienceYears;
-        updatedSections.push('Experience Years');
-      }
-      if (parsed.currentCompanyName && !prev.currentCompanyName) {
-        next.currentCompanyName = parsed.currentCompanyName;
-        updatedSections.push('Company');
-      }
-      if (parsed.currentDesignation && !prev.currentDesignation) {
-        next.currentDesignation = parsed.currentDesignation;
-        updatedSections.push('Designation');
-      }
-      if (parsed.workProfile && !prev.workProfile) {
-        next.workProfile = parsed.workProfile;
-      }
-      if (parsed.noticePeriod && !prev.noticePeriod) {
-        next.noticePeriod = parsed.noticePeriod;
-        updatedSections.push('Notice Period');
-      }
-      return next;
-    });
-
-    return updatedSections;
-  };
-
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
@@ -232,79 +133,17 @@ export const CandidateDashboard = () => {
     formData.append('resume', file);
 
     setUploading(true);
-    setScanningResume(true);
     try {
       const response = await api.post('/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
+      await authService.updateProfile({ resumeUrl: response.data.url });
       setResumeUrl(response.data.url);
-
-      let updated: string[] = [];
-      try {
-        const parsed = await parseResumeFile(file);
-        updated = applyParsedDataToProfile(parsed);
-      } catch (parseErr) {
-        console.error('Resume scanning error:', parseErr);
-      }
-
-      if (updated.length > 0) {
-        setPopup({
-          show: true,
-          type: 'success',
-          title: 'Resume Uploaded & Profile Auto-Filled!',
-          message: `Resume scanned! Auto-filled fields: ${updated.join(', ')}. Please review each section.`
-        });
-      } else {
-        setPopup({ show: true, type: 'success', title: 'Upload Successful', message: 'Your resume has been uploaded.' });
-      }
+      setPopup({ show: true, type: 'success', title: 'Resume Updated', message: 'Your new resume has been saved.' });
     } catch (error) {
       setPopup({ show: true, type: 'error', title: 'Upload Failed', message: 'Could not upload resume.' });
     } finally {
       setUploading(false);
-      setScanningResume(false);
-    }
-  };
-
-  const handleAutoFillFromResume = async () => {
-    if (!resumeUrl) {
-      setPopup({
-        show: true,
-        type: 'error',
-        title: 'No Resume Found',
-        message: 'Please upload a resume first to scan and auto-fill.'
-      });
-      return;
-    }
-
-    setScanningResume(true);
-    try {
-      const parsed = await parseResumeFromUrl(resumeUrl);
-      const updated = applyParsedDataToProfile(parsed);
-      if (updated.length > 0) {
-        setPopup({
-          show: true,
-          type: 'success',
-          title: 'Profile Auto-Filled from Resume!',
-          message: `Extracted ${updated.length} fields: ${updated.join(', ')}. Please review each step.`
-        });
-      } else {
-        setPopup({
-          show: true,
-          type: 'success',
-          title: 'Resume Analyzed',
-          message: 'Resume text was analyzed. Your existing profile fields are already populated.'
-        });
-      }
-    } catch (err) {
-      console.error('Error auto-filling from resume URL:', err);
-      setPopup({
-        show: true,
-        type: 'error',
-        title: 'Auto-Fill Notice',
-        message: 'Could not scan the remote file directly. Please select your resume file above to auto-fill.'
-      });
-    } finally {
-      setScanningResume(false);
     }
   };
 
@@ -440,11 +279,11 @@ export const CandidateDashboard = () => {
           {step === 1 && (
             <Step1Personal
               resumeUrl={resumeUrl}
-              handleFileUpload={handleFileUpload}
               uploading={uploading}
-              viewCandidateResume={() => viewCandidateResume({ ...user, resumeUrl, personalDetails: personal, caPortfolio, qualifications })}
-              handleAutoFillFromResume={handleAutoFillFromResume}
-              scanningResume={scanningResume}
+              onResumeChange={handleFileUpload}
+              onViewResume={() => viewCandidateResume({ ...user, resumeUrl, personalDetails: personal, caPortfolio, qualifications })}
+              onViewProfile={() => navigate('/candidate/resume-print')}
+              onUpdateProfile={() => { setStep(steps.length); window.scrollTo(0, 0); }}
             />
           )}
           {step === 2 && (
