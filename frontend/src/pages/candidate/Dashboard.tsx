@@ -224,56 +224,12 @@ export const CandidateDashboard = () => {
     }
   };
 
-  const isFresher = Boolean(
-    user?.caPortfolio?.isFresherCA === true || 
-    caPortfolio?.isFresherCA === true
-  );
-
-  const isExperienced = !isFresher && Boolean(
-    experienceInfo.isExperienced ||
-    user?.experienceInfo?.isExperienced ||
-    Boolean(experienceInfo.currentCompanyName) ||
-    Boolean(user?.experienceInfo?.currentCompanyName)
-  );
-
   const steps = ['Personal Details', 'Placement Preferences', 'Review & Submit'];
-
-  const calculateProfileCompletion = () => {
-    let score = 0;
-    let total = 5;
-    if (user?.firstName && user?.lastName) score += 1;
-    if (personal.phone) score += 1;
-    if (personal.currentCity) score += 1;
-    if (resumeUrl) score += 1;
-    if (isExperienced) {
-      if (experienceInfo.currentCompanyName || experienceInfo.experienceYears) score += 1;
-    } else {
-      if (caPortfolio.articleships?.[0]?.firmName || caPortfolio.natureOfWork) score += 1;
-    }
-    
-    return Math.min(100, Math.round((score / total) * 100));
-  };
-  
-  const completionPercentage = calculateProfileCompletion();
 
   return (
     <CandidateLayout>
       <div className="max-w-5xl mx-auto w-full pb-32">
-        
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8 mt-4">
-          <div className="flex justify-between items-center mb-2">
-            <h3 className="text-lg font-bold text-gray-900">Profile Completion</h3>
-            <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2.5">
-            <div className="bg-green-600 h-2.5 rounded-full transition-all duration-500 ease-in-out" style={{ width: `${completionPercentage}%` }}></div>
-          </div>
-          {completionPercentage < 100 && (
-            <p className="text-sm text-gray-500 mt-2">Complete your profile to stand out to employers.</p>
-          )}
-        </div>
-
-          <Stepper currentStep={step} totalSteps={steps.length} steps={steps} onStepClick={setStep} />
+        <Stepper currentStep={step} totalSteps={steps.length} steps={steps} onStepClick={setStep} />
 
         <div className="relative">
           {step === 1 && (

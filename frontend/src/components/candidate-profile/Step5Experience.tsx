@@ -23,12 +23,12 @@ export const Step5Experience = ({ experienceInfo, setExperienceInfo, personal, s
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-100 pb-4 mb-6">Additional Information</h3>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Campus City</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 sm:p-5">
+            <h4 className="text-sm font-semibold text-gray-900 border-b border-blue-100 pb-3 mb-4">Preferred Campus City</h4>
             <div className="grid grid-cols-2 gap-3">
               {PREFERRED_CAMPUS_CITIES.map((city) => (
-                <label key={city} className={`flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${personal.preferredCampusCity === city ? 'bg-blue-50 border-primary shadow-sm' : 'border-gray-200 hover:bg-gray-50'}`}>
+                <label key={city} className={`flex items-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${personal.preferredCampusCity === city ? 'bg-blue-50 border-primary shadow-sm' : 'bg-white border-gray-200 hover:bg-gray-50'}`}>
                   <input type="radio" name="campusCity" checked={personal.preferredCampusCity === city} onChange={() => setPersonal({...personal, preferredCampusCity: city})} className="w-4 h-4 text-primary focus:ring-primary border-gray-300" />
                   <span className="text-sm font-medium text-gray-700">{city}</span>
                 </label>
@@ -36,8 +36,8 @@ export const Step5Experience = ({ experienceInfo, setExperienceInfo, personal, s
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Job Cities (Optional)</label>
+          <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 sm:p-5">
+            <h4 className="text-sm font-semibold text-gray-900 border-b border-blue-100 pb-3 mb-4">Preferred Job Cities (Optional)</h4>
             <div className="space-y-3">
               {[1, 2, 3].map((num) => {
                 const currentVal = personal[`prefCity${num}`] || '';
